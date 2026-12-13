@@ -1,0 +1,138 @@
+import type { BookingStatus, UserRole } from './types';
+
+export const PUNJAB_CITIES = [
+  'Ludhiana',
+  'Chandigarh',
+  'Amritsar',
+  'Jalandhar',
+  'Patiala',
+  'Mohali',
+  'Bathinda',
+  'Phagwara',
+  'Hoshiarpur',
+  'Moga',
+] as const;
+
+export const ARTIST_CATEGORIES = [
+  'Singer',
+  'DJ',
+  'Live Band',
+  'Dhol Player',
+  'Bhangra Group',
+  'Stand-up Comedian',
+] as const;
+
+export const EVENT_TYPES = [
+  'Wedding',
+  'Sangeet',
+  'Reception',
+  'Corporate',
+  'Private Party',
+  'Club Night',
+] as const;
+
+export const BUDGET_RANGES = [
+  { label: 'All Budgets', min: 0, max: Number.POSITIVE_INFINITY },
+  { label: 'Under ₹25,000', min: 0, max: 25000 },
+  { label: '₹25,000 – ₹50,000', min: 25000, max: 50000 },
+  { label: '₹50,000 – ₹80,000', min: 50000, max: 80000 },
+  { label: '₹80,000+', min: 80000, max: Number.POSITIVE_INFINITY },
+] as const;
+
+export function formatINR(amount: number): string {
+  const num = Number.isFinite(amount) ? Math.round(amount) : 0;
+  return `₹${num.toLocaleString('en-IN')}`;
+}
+
+export function formatEventDate(isoString: string): string {
+  const d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) return isoString;
+  return d.toLocaleDateString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+export function formatEventTime(isoString: string): string {
+  const d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleTimeString('en-IN', {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
+export function formatRelativeTime(isoString: string): string {
+  const diffMs = Date.now() - new Date(isoString).getTime();
+  const mins = Math.max(0, Math.floor(diffMs / 60000));
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ago`;
+}
+
+export function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'SW';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+/**
+ * Normalizes an Indian mobile number into E.164 (+91XXXXXXXXXX) for Supabase Phone OTP.
+ */
+export function normalizeIndianPhone(raw: string): string {
+  const cleaned = raw.replace(/[\s\-()]/g, '');
+  if (!cleaned) return '';
+  if (cleaned.startsWith('+')) return cleaned;
+  const digits = cleaned.replace(/\D/g, '');
+  if (digits.length === 10) return `+91${digits}`;
+  if (digits.length === 11 && digits.startsWith('0')) {
+    return `+91${digits.slice(1)}`;
+  }
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return `+${digits}`;
+  }
+  return `+${digits}`;
+}
+
+export const MAX_IMAGE_UPLOAD_BYTES = 10 * 1024 * 1024;
+export const MAX_VIDEO_UPLOAD_BYTES = 50 * 1024 * 1024;
+
+export function canTransitionBookingStatus(
+  from: BookingStatus,
+  to: BookingStatus,
+  actorRole: UserRole
+): boolean {
+  if (from === to) return true;
+  if (from === 'cancelled' || from === 'completed') return false;
+  if (to === 'confirmed') return from === 'pending' && actorRole === 'artist';
+  if (to === 'completed') return from === 'confirmed';
+  if (to === 'cancelled') return from === 'pending' || from === 'confirmed';
+  return false;
+}
+
+export function isValidFutureEventDate(
+  date: Date,
+  referenceMs = Date.now()
+): boolean {
+  const time = date.getTime();
+  if (Number.isNaN(time)) return false;
+  return time >= referenceMs - 5 * 60000;
+}
+
+export function extractStoragePathFromPublicUrl(
+  url: string,
+  bucket: 'portfolios' | 'avatars'
+): string | null {
+  if (!url) return null;
+  const marker = `/storage/v1/object/public/${bucket}/`;
+  const idx = url.indexOf(marker);
+  if (idx === -1) return null;
+  const rawPath = url.slice(idx + marker.length).split('?')[0];
+  return rawPath ? decodeURIComponent(rawPath) : null;
+}

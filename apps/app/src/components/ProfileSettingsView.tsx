@@ -1,0 +1,351 @@
+import * as ImagePicker from 'expo-image-picker';
+import { useRouter } from 'expo-router';
+import {
+  BellRing,
+  Camera,
+  CheckCircle2,
+  LogOut,
+  MapPin,
+  RefreshCw,
+} from 'lucide-react-native';
+import React, { useState } from 'react';
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { PUNJAB_CITIES, getInitials, type Profile } from '@showwale/shared';
+import { AppHeader } from '@/components/AppHeader';
+import { useShowWale } from '@/context/ShowWaleContext';
+
+function ProfileForm({
+  profile,
+  mode,
+  pushStatus,
+  updateMyProfile,
+  uploadProfileAvatar,
+  enablePushNotifications,
+  onSwitchRole,
+  onSignOut,
+}: {
+  profile: Profile | null;
+  mode: 'supabase' | 'demo';
+  pushStatus: string;
+  updateMyProfile: (patch: Partial<Profile>) => Promise<{ error?: string }>;
+  uploadProfileAvatar: (
+    uri: string,
+    mimeType: string
+  ) => Promise<{ url?: string; error?: string }>;
+  enablePushNotifications: () => Promise<string>;
+  onSwitchRole: () => Promise<void>;
+  onSignOut: () => Promise<void>;
+}) {
+  const [fullName, setFullName] = useState(profile?.full_name ?? '');
+  const [phone, setPhone] = useState(profile?.phone ?? '');
+  const [city, setCity] = useState(profile?.city ?? 'Ludhiana');
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(
+    null
+  );
+
+  const handlePickAvatar = async () => {
+    setFeedback(null);
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      setFeedback({
+        ok: false,
+        msg: 'Photo library permission is needed to update your profile picture.',
+      });
+      return;
+    }
+
+    const picked = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.85,
+    });
+
+    if (picked.canceled || !picked.assets?.[0]) return;
+    const asset = picked.assets[0];
+    setUploadingPhoto(true);
+    const res = await uploadProfileAvatar(
+      asset.uri,
+      asset.mimeType || 'image/jpeg'
+    );
+    setUploadingPhoto(false);
+
+    setFeedback(
+      res.error
+        ? { ok: false, msg: res.error }
+        : { ok: true, msg: 'Profile photo updated!' }
+    );
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    setFeedback(null);
+    const res = await updateMyProfile({
+      full_name: fullName.trim(),
+      phone: phone.trim() || null,
+      city,
+    });
+    setSaving(false);
+    setFeedback(
+      res.error
+        ? { ok: false, msg: res.error }
+        : { ok: true, msg: 'Profile details saved.' }
+    );
+  };
+
+  return (
+    <ScrollView className="flex-1 px-4 pt-4">
+      <View className="max-w-3xl w-full self-center pb-14">
+        {/* Clean Account Pass Card */}
+        <View className="rounded-3xl bg-white border border-[#E5EAF2] p-5 mb-4 shadow-sm">
+          <View className="flex-row items-center gap-4">
+            <Pressable
+              disabled={uploadingPhoto}
+              onPress={() => void handlePickAvatar()}
+              className="relative"
+            >
+              {profile?.avatar_url ? (
+                <Image
+                  source={{ uri: profile.avatar_url }}
+                  className="h-20 w-20 rounded-full bg-[#F1F5F9] border-2 border-[#1B5EFF]"
+                  style={{ width: 80, height: 80, borderRadius: 40, flexShrink: 0 }}
+                  resizeMode="cover"
+                />
+              ) : (
+                <View className="h-20 w-20 rounded-full bg-[#EEF4FF] border-2 border-[#1B5EFF] items-center justify-center">
+                  <Text className="font-display text-xl font-extrabold text-[#1B5EFF]">
+                    {getInitials(profile?.full_name || 'SW')}
+                  </Text>
+                </View>
+              )}
+              <View className="absolute bottom-0 right-0 h-7 w-7 rounded-full bg-[#1B5EFF] border-2 border-white items-center justify-center">
+                <Camera size={13} color="#FFFFFF" />
+              </View>
+            </Pressable>
+
+            <View className="flex-1">
+              <View className="self-start rounded-full bg-[#EEF4FF] px-2.5 py-0.5 mb-1">
+                <Text className="text-[11px] font-bold text-[#1B5EFF]">
+                  {profile?.role === 'artist'
+                    ? 'Performing Artist'
+                    : 'Event Manager'}
+                </Text>
+              </View>
+              <Text className="font-display text-xl font-extrabold text-[#0F172A]">
+                {profile?.full_name || 'ShowWale Member'}
+              </Text>
+              <View className="flex-row items-center gap-1.5 mt-0.5">
+                <MapPin size={12} color="#64748B" />
+                <Text className="text-xs font-medium text-[#64748B]">
+                  {profile?.city || 'Punjab'} ·{' '}
+                  {mode === 'supabase' ? 'Live Sync' : 'Demo Mode'}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <Pressable
+            disabled={uploadingPhoto}
+            onPress={() => void handlePickAvatar()}
+            className="mt-4 flex-row items-center justify-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 active:opacity-80"
+          >
+            <Camera size={14} color="#0F172A" />
+            <Text className="text-xs font-bold text-[#0F172A]">
+              {uploadingPhoto ? 'Uploading Photo...' : 'Change Profile Picture'}
+            </Text>
+          </Pressable>
+
+          {mode === 'demo' && (
+            <Pressable
+              onPress={() => void onSwitchRole()}
+              className="mt-2.5 flex-row items-center justify-center gap-2 rounded-full bg-[#1B5EFF] py-3 active:opacity-85"
+            >
+              <RefreshCw size={14} color="#FFFFFF" />
+              <Text className="text-xs font-bold text-white">
+                Switch to{' '}
+                {profile?.role === 'manager'
+                  ? 'Artist Studio (Portfolio & SOS)'
+                  : 'Event Manager (Reels & Booking)'}
+              </Text>
+            </Pressable>
+          )}
+        </View>
+
+        <View className="rounded-3xl bg-white border border-[#E5EAF2] p-5 mb-4 shadow-sm">
+          <Text className="font-display text-base font-extrabold text-[#0F172A] mb-4">
+            Personal Details
+          </Text>
+
+          <Text className="text-xs font-bold text-[#475569] mb-1.5">
+            Full Name
+          </Text>
+          <TextInput
+            value={fullName}
+            onChangeText={setFullName}
+            placeholder="e.g., Harpreet Singh Gill"
+            placeholderTextColor="#94A3B8"
+            className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] mb-3"
+          />
+
+          <Text className="text-xs font-bold text-[#475569] mb-1.5">
+            Phone Number (India)
+          </Text>
+          <TextInput
+            value={phone}
+            onChangeText={setPhone}
+            placeholder="+91 98140 11223"
+            placeholderTextColor="#94A3B8"
+            keyboardType="phone-pad"
+            className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] mb-3"
+          />
+
+          <Text className="text-xs font-bold text-[#475569] mb-2">
+            Primary Punjab City
+          </Text>
+          <View className="flex-row flex-wrap gap-2 mb-4">
+            {PUNJAB_CITIES.slice(0, 7).map((item) => {
+              const selected = city === item;
+              return (
+                <Pressable
+                  key={item}
+                  onPress={() => setCity(item)}
+                  className={`rounded-full px-3.5 py-1.5 border ${
+                    selected
+                      ? 'bg-[#1B5EFF] border-[#1B5EFF]'
+                      : 'bg-[#F8FAFC] border-[#E2E8F0]'
+                  }`}
+                >
+                  <Text
+                    className={`text-xs font-bold ${
+                      selected ? 'text-white' : 'text-[#475569]'
+                    }`}
+                  >
+                    {item}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {feedback && (
+            <View
+              className={`flex-row items-center gap-2 rounded-2xl border px-3 py-2.5 mb-3 ${
+                feedback.ok
+                  ? 'bg-[#ECFDF5] border-[#A7F3D0]'
+                  : 'bg-[#FEF2F2] border-[#FECACA]'
+              }`}
+            >
+              <CheckCircle2
+                size={15}
+                color={feedback.ok ? '#047857' : '#DC2626'}
+              />
+              <Text
+                className={`text-xs font-semibold flex-1 ${
+                  feedback.ok ? 'text-[#047857]' : 'text-[#DC2626]'
+                }`}
+              >
+                {feedback.msg}
+              </Text>
+            </View>
+          )}
+
+          <Pressable
+            disabled={saving}
+            onPress={() => void handleSave()}
+            className="rounded-full bg-[#0F172A] py-3.5 items-center active:opacity-85"
+          >
+            <Text className="text-xs font-bold text-white">
+              {saving ? 'Saving...' : 'Save Account Details'}
+            </Text>
+          </Pressable>
+        </View>
+
+        <View className="rounded-3xl bg-white border border-[#E5EAF2] p-5 mb-4 shadow-sm">
+          <View className="flex-row items-center gap-2">
+            <BellRing size={18} color="#EF4444" />
+            <Text className="font-display text-base font-extrabold text-[#0F172A]">
+              SOS Alerts & Push Notifications
+            </Text>
+          </View>
+          <Text className="mt-1.5 text-xs text-[#64748B] leading-5">
+            Status:{' '}
+            <Text className="font-bold text-[#0F172A]">{pushStatus}</Text>
+          </Text>
+          <Pressable
+            onPress={() => void enablePushNotifications()}
+            className="mt-3 rounded-full border border-[#C7D7FE] bg-[#EEF4FF] py-2.5 items-center active:opacity-80"
+          >
+            <Text className="text-xs font-bold text-[#1B5EFF]">
+              Sync Push Token & SOS Channel
+            </Text>
+          </Pressable>
+        </View>
+
+        <Pressable
+          onPress={() => void onSignOut()}
+          className="flex-row items-center justify-center gap-2 rounded-full border border-[#FECACA] bg-[#FEF2F2] py-3.5 active:opacity-80"
+        >
+          <LogOut size={16} color="#DC2626" />
+          <Text className="text-xs font-bold text-[#DC2626]">Sign Out</Text>
+        </Pressable>
+      </View>
+    </ScrollView>
+  );
+}
+
+export function ProfileSettingsView() {
+  const router = useRouter();
+  const {
+    profile,
+    mode,
+    pushStatus,
+    updateMyProfile,
+    uploadProfileAvatar,
+    enablePushNotifications,
+    switchDemoRole,
+    signOut,
+  } = useShowWale();
+
+  const handleSignOut = async () => {
+    await signOut();
+    router.replace('/login');
+  };
+
+  const handleSwitchSandboxRole = async () => {
+    const nextPath =
+      profile?.role === 'manager' ? '/performer' : '/manager';
+    await switchDemoRole();
+    router.replace(nextPath);
+  };
+
+  return (
+    <View className="flex-1 bg-[#F5F7FA]">
+      <AppHeader
+        title="Profile & Settings"
+        subtitle={
+          profile?.role === 'artist' ? 'Performing Artist' : 'Event Manager'
+        }
+      />
+      <ProfileForm
+        key={`${profile?.id ?? 'anon'}-${profile?.role ?? 'none'}-${profile?.avatar_url ?? ''}`}
+        profile={profile}
+        mode={mode}
+        pushStatus={pushStatus}
+        updateMyProfile={updateMyProfile}
+        uploadProfileAvatar={uploadProfileAvatar}
+        enablePushNotifications={enablePushNotifications}
+        onSwitchRole={handleSwitchSandboxRole}
+        onSignOut={handleSignOut}
+      />
+    </View>
+  );
+}

@@ -1,0 +1,17 @@
+{
+  "name": "showwale-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ShowWale — Cross-Platform Artist Booking & SOS Event Platform (Punjab Launch)",
+  "scripts": {
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev:app": "npm --prefix apps/app run web",
+    "android": "npm --prefix apps/app run android",
+    "build:web": "npm --prefix apps/web run build",
+    "export:app": "npm --prefix apps/app run export:web",
+    "lint:web": "npm --prefix apps/web run lint",
+    "lint:app": "npm --prefix apps/app run lint",
+    "typecheck": "npm --prefix apps/web run typecheck && npm --prefix apps/app run typecheck",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
