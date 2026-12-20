@@ -4,6 +4,142 @@
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
   --font-mono: var(--font-mono);
+  /* expose theme tokens as Tailwind colors so text-ink / bg-card work */
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  /* brand: sampled from the MehfilAdda logo */
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-accent: var(--accent);
+  --color-gold: var(--gold);
+}
+
+/* ---- Theme tokens: Light (default) ---- */
+:root {
+  /* Logo rose, a deeper AA-safe rose for small text / filled buttons, logo gold */
+  --brand: #FF375C;
+  --brand-strong: #E11D48;
+  --gold: #FCB404;
+  /* rose used for text and links; lightens on dark backgrounds */
+  --accent: #E11D48;
+  --ink: #1C1418;
+  --ink-soft: #594E54;
+  --muted: #786C72;
+  --faint: #A89BA1;
+  --page: #FFF8F9;
+  --mesh-1: rgba(255, 55, 92, 0.16);
+  --mesh-2: rgba(252, 180, 4, 0.16);
+  --mesh-3: rgba(255, 55, 92, 0.08);
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --glass-nav-bg: rgba(255, 255, 255, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-highlight: rgba(255, 255, 255, 0.7);
+  --glass-shadow: rgba(28, 20, 24, 0.28);
+  --chip-strong: #1C1418;
+  --chip-strong-hover: #2D2428;
+  --chip: #F7F1F3;
+  --chip-hover: #ECE3E6;
+  --brand-tint: #FFF0F3;
+  --brand-tint-border: #FFC9D3;
+  --grid-line: rgba(28, 20, 24, 0.04);
+  --divider: rgba(28, 20, 24, 0.08);
+}
+
+/* ---- Theme tokens: Dark "Night Mehfil" ---- */
+html.dark {
+  --accent: #FF7F98;
+  --ink: #F7F1F3;
+  --ink-soft: #DACFD4;
+  --muted: #A89BA1;
+  --faint: #7E7278;
+  --page: #100B0D;
+  --mesh-1: rgba(255, 55, 92, 0.26);
+  --mesh-2: rgba(252, 180, 4, 0.12);
+  --mesh-3: rgba(255, 55, 92, 0.1);
+  --glass-bg: rgba(40, 30, 34, 0.55);
+  --glass-bg-strong: rgba(34, 25, 29, 0.74);
+  --glass-nav-bg: rgba(20, 14, 17, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-highlight: rgba(255, 255, 255, 0.12);
+  --glass-shadow: rgba(0, 0, 0, 0.5);
+  --chip-strong: #2D2428;
+  --chip-strong-hover: #43393E;
+  --chip: rgba(255, 255, 255, 0.08);
+  --chip-hover: rgba(255, 255, 255, 0.14);
+  --brand-tint: rgba(255, 55, 92, 0.2);
+  --brand-tint-border: rgba(255, 55, 92, 0.38);
+  --grid-line: rgba(255, 255, 255, 0.05);
+  --divider: rgba(255, 255, 255, 0.1);
+}
+
+/* ---- Liquid Glass foundation ---- */
+html {
+  background-color: var(--page);
+}
+body {
+  background-color: var(--page);
+  background-image:
+    radial-gradient(1100px 680px at 10% -10%, var(--mesh-1), transparent 60%),
+    radial-gradient(960px 620px at 100% 0%, var(--mesh-2), transparent 55%),
+    radial-gradient(900px 720px at 85% 108%, var(--mesh-3), transparent 55%);
+  background-attachment: fixed;
+  transition: background-color 0.4s ease;
+}
+
+/* Frosted translucent surface */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid var(--glass-border);
+}
+
+.glass-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid var(--glass-border);
+}
+
+.glass-nav {
+  background: var(--glass-nav-bg);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+
+/* Soft iOS-like depth */
+.shadow-glass {
+  box-shadow:
+    0 1px 0 0 var(--glass-highlight) inset,
+    0 18px 40px -20px var(--glass-shadow);
+}
+
+.shadow-brand {
+  box-shadow: 0 14px 30px -10px rgba(255, 55, 92, 0.5);
+}
+
+/* Accessible keyboard focus rings */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #E11D48;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }
 
 @keyframes marquee-scroll {
@@ -49,7 +185,7 @@
 
 .bg-concert-grid {
   background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 56px 56px;
 }

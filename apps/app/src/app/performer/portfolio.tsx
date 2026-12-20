@@ -37,6 +37,7 @@ import { StageReveal } from '@/components/MusicMotion';
 import { InlineReelModal } from '@/components/ReelPlayer';
 import { ServiceFeedbackModal } from '@/components/ServiceFeedbackModal';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { CONTENT_MAX_WIDTH, shadow } from '@/theme/glass';
 
 function PortfolioEditorForm({
   profile,
@@ -284,7 +285,7 @@ function PortfolioEditorForm({
     setFeedback(null);
     setSaving(true);
     const res = await saveMyPortfolio({
-      stage_name: stageName.trim() || 'ShowWale Artist',
+      stage_name: stageName.trim() || 'MehfilAdda Artist',
       category,
       bio: bio.trim(),
       experience_years: Math.max(0, Number(experienceYears) || 1),
@@ -311,41 +312,47 @@ function PortfolioEditorForm({
 
   return (
     <ScrollView className="flex-1 px-4 pt-4">
-      <View className="max-w-4xl w-full self-center pb-14">
+      <View
+        className="w-full self-center pb-14"
+        style={{ maxWidth: CONTENT_MAX_WIDTH }}
+      >
         {/* Card 1: Profile Picture + Identity */}
         <StageReveal delayMs={30}>
-          <View className="rounded-3xl bg-white border border-[#E5EAF2] p-5 mb-4 shadow-sm">
-            <Text className="font-display text-base font-extrabold text-[#0F172A] mb-3.5">
+          <View
+            className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-4"
+            style={shadow.md}
+          >
+            <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mb-3.5">
               Artist Profile Picture & Stage Identity
             </Text>
 
-            <View className="flex-row items-center gap-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 mb-4">
+            <View className="flex-row items-center gap-4 rounded-2xl bg-white/60 dark:bg-white/[0.07] border border-white/50 dark:border-white/10 p-3.5 mb-4">
               {profile?.avatar_url ? (
                 <Image
                   source={{ uri: profile.avatar_url }}
-                  className="h-16 w-16 rounded-full border-2 border-[#1B5EFF] bg-[#EEF3F8]"
+                  className="h-16 w-16 rounded-full border-2 border-[#E11D48] bg-[#F5EEF0] dark:bg-white/10"
                   style={{ width: 64, height: 64, borderRadius: 32, flexShrink: 0 }}
                   resizeMode="cover"
                 />
               ) : (
-                <View className="h-16 w-16 rounded-full bg-[#EEF4FF] border-2 border-[#1B5EFF] items-center justify-center">
-                  <Text className="font-display text-base font-extrabold text-[#1B5EFF]">
+                <View className="h-16 w-16 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border-2 border-[#E11D48] items-center justify-center">
+                  <Text className="font-display text-base font-extrabold text-[#E11D48] dark:text-[#FF8FA5]">
                     {getInitials(stageName || profile?.full_name || 'AR')}
                   </Text>
                 </View>
               )}
 
               <View className="flex-1">
-                <Text className="text-xs font-extrabold text-[#0F172A]">
+                <Text className="text-xs font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
                   Public Headshot (1:1)
                 </Text>
-                <Text className="text-[11px] text-[#64748B] mt-0.5">
+                <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1] mt-0.5">
                   Displayed on your artist card, Reels overlay & chats
                 </Text>
                 <Pressable
                   disabled={uploadingAvatar}
                   onPress={() => void handlePickAvatar()}
-                  className="self-start mt-2 flex-row items-center gap-1.5 rounded-full bg-[#1B5EFF] px-3.5 py-1.5 active:opacity-85"
+                  className="self-start mt-2 flex-row items-center gap-1.5 rounded-full bg-[#E11D48] px-3.5 py-1.5 active:opacity-85"
                 >
                   <Camera size={12} color="#FFFFFF" />
                   <Text className="text-[11px] font-bold text-white">
@@ -355,18 +362,18 @@ function PortfolioEditorForm({
               </View>
             </View>
 
-            <Text className="text-xs font-bold text-[#475569] mb-1">
+            <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
               Stage / Act Name
             </Text>
             <TextInput
               value={stageName}
               onChangeText={setStageName}
               placeholder="e.g., Sandhu Live"
-              placeholderTextColor="#94A3B8"
-              className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] mb-3"
+              placeholderTextColor="#A89BA1"
+              className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
             />
 
-            <Text className="text-xs font-bold text-[#475569] mb-1.5">
+            <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
               Category
             </Text>
             <View className="flex-row flex-wrap gap-1.5 mb-3">
@@ -376,13 +383,13 @@ function PortfolioEditorForm({
                   onPress={() => setCategory(cat)}
                   className={`rounded-full px-3 py-1.5 border ${
                     category === cat
-                      ? 'bg-[#1B5EFF] border-[#1B5EFF]'
-                      : 'bg-[#F8FAFC] border-[#E2E8F0]'
+                      ? 'bg-[#E11D48] border-[#E11D48]'
+                      : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
                   }`}
                 >
                   <Text
                     className={`text-xs font-bold ${
-                      category === cat ? 'text-white' : 'text-[#475569]'
+                      category === cat ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                     }`}
                   >
                     {cat}
@@ -393,30 +400,30 @@ function PortfolioEditorForm({
 
             <View className="flex-row gap-3 mb-3">
               <View className="flex-1">
-                <Text className="text-xs font-bold text-[#475569] mb-1">
+                <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
                   Experience (Years)
                 </Text>
                 <TextInput
                   value={experienceYears}
                   onChangeText={setExperienceYears}
                   keyboardType="numeric"
-                  className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A]"
+                  className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3]"
                 />
               </View>
               <View className="flex-1">
-                <Text className="text-xs font-bold text-[#475569] mb-1">
+                <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
                   Base Charge (INR)
                 </Text>
                 <TextInput
                   value={baseCharge}
                   onChangeText={setBaseCharge}
                   keyboardType="numeric"
-                  className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-extrabold text-[#1B5EFF]"
+                  className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm font-extrabold text-[#E11D48] dark:text-[#FF8FA5]"
                 />
               </View>
             </View>
 
-            <Text className="text-xs font-bold text-[#475569] mb-1">
+            <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
               Artist Bio & Technical Rider Summary
             </Text>
             <TextInput
@@ -425,20 +432,23 @@ function PortfolioEditorForm({
               multiline
               numberOfLines={4}
               placeholder="Describe your ensemble, setlist style, and live experience..."
-              placeholderTextColor="#94A3B8"
-              className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-sm text-[#0F172A] min-h-24"
+              placeholderTextColor="#A89BA1"
+              className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] p-3.5 text-sm text-[#1C1418] dark:text-[#F7F1F3] min-h-24"
             />
           </View>
         </StageReveal>
 
         {/* Card 2: Vertical Reels (9:16) & Stage Media */}
         <StageReveal delayMs={70}>
-          <View className="rounded-3xl bg-white border border-[#E5EAF2] p-5 mb-4 shadow-sm">
+          <View
+            className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-4"
+            style={shadow.md}
+          >
             <View className="mb-3">
-              <Text className="font-display text-base font-extrabold text-[#0F172A]">
+              <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
                 Vertical Stage Reels (9:16) & Photos
               </Text>
-              <Text className="text-xs text-[#64748B] mt-0.5">
+              <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
                 Reels uploaded here autoplay in Event Manager Reels (max 50 MB
                 video / 10 MB photo).
               </Text>
@@ -448,7 +458,7 @@ function PortfolioEditorForm({
               <Pressable
                 disabled={uploadingMedia}
                 onPress={() => void handlePickReelOrPhoto('reel')}
-                className="flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-[#1B5EFF] py-3 active:opacity-85"
+                className="flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-[#E11D48] py-3 active:opacity-85"
               >
                 <Clapperboard size={15} color="#FFFFFF" />
                 <Text className="text-xs font-bold text-white">
@@ -459,7 +469,7 @@ function PortfolioEditorForm({
               <Pressable
                 disabled={uploadingMedia}
                 onPress={() => void handlePickReelOrPhoto('image')}
-                className="flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-[#0F172A] py-3 active:opacity-85"
+                className="flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-[#1C1418] dark:bg-[#43393E] py-3 active:opacity-85"
               >
                 <ImagePlus size={15} color="#FFFFFF" />
                 <Text className="text-xs font-bold text-white">
@@ -473,20 +483,20 @@ function PortfolioEditorForm({
                 value={videoTitle}
                 onChangeText={setVideoTitle}
                 placeholder="Reel title"
-                placeholderTextColor="#94A3B8"
-                className="w-28 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-xs text-[#0F172A]"
+                placeholderTextColor="#A89BA1"
+                className="w-28 rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-3 py-2.5 text-xs text-[#1C1418] dark:text-[#F7F1F3]"
               />
               <TextInput
                 value={videoUrl}
                 onChangeText={setVideoUrl}
                 autoCapitalize="none"
                 placeholder="Or paste direct .mp4 reel URL"
-                placeholderTextColor="#94A3B8"
-                className="flex-1 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-xs text-[#0F172A]"
+                placeholderTextColor="#A89BA1"
+                className="flex-1 rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-3 py-2.5 text-xs text-[#1C1418] dark:text-[#F7F1F3]"
               />
               <Pressable
                 onPress={handleAddReelUrl}
-                className="rounded-2xl bg-[#1B5EFF] px-3.5 justify-center active:opacity-85"
+                className="rounded-2xl bg-[#E11D48] px-3.5 justify-center active:opacity-85"
               >
                 <Plus size={16} color="#FFFFFF" />
               </Pressable>
@@ -495,7 +505,7 @@ function PortfolioEditorForm({
             {/* 9:16 Portrait Reel Strip Preview */}
             {uploadedReels.length > 0 && (
               <View className="mb-4">
-                <Text className="text-xs font-bold text-[#475569] mb-2">
+                <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-2">
                   Uploaded Reels ({uploadedReels.length})
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -504,7 +514,7 @@ function PortfolioEditorForm({
                       <Pressable
                         key={`reel-${item.url}-${idx}`}
                         onPress={() => setPreviewReel(item)}
-                        className="w-28 aspect-[9/16] rounded-2xl overflow-hidden bg-[#0F172A] border border-[#E2E8F0] relative"
+                        className="w-28 aspect-[9/16] rounded-2xl overflow-hidden bg-[#1C1418] dark:bg-[#43393E] border border-white/50 dark:border-white/10 relative"
                         style={{ width: 112, height: 199, flexShrink: 0 }}
                       >
                         {item.thumbnail_url ? (
@@ -515,13 +525,13 @@ function PortfolioEditorForm({
                             resizeMode="cover"
                           />
                         ) : (
-                          <View className="flex-1 bg-[#1E293B] items-center justify-center">
-                            <Film size={24} color="#94A3B8" />
+                          <View className="flex-1 bg-[#2D2428] items-center justify-center">
+                            <Film size={24} color="#A89BA1" />
                           </View>
                         )}
                         <View className="absolute inset-0 bg-black/25 items-center justify-center">
-                          <View className="h-9 w-9 rounded-full bg-white/95 items-center justify-center">
-                            <Play size={14} color="#1B5EFF" fill="#1B5EFF" />
+                          <View className="h-9 w-9 rounded-full bg-white/95 dark:bg-[#1D1519] items-center justify-center">
+                            <Play size={14} color="#E11D48" fill="#E11D48" />
                           </View>
                         </View>
                         <Pressable
@@ -545,21 +555,21 @@ function PortfolioEditorForm({
             {uploadedPhotos.map((item, idx) => (
               <View
                 key={`${item.url}-${idx}`}
-                className="flex-row items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 mb-2"
+                className="flex-row items-center gap-3 rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] p-2.5 mb-2"
               >
                 <Image
                   source={{ uri: item.url }}
-                  className="h-12 w-16 rounded-xl bg-[#EEF3F8]"
+                  className="h-12 w-16 rounded-xl bg-[#F5EEF0] dark:bg-white/10"
                 />
                 <View className="flex-1">
                   <Text
-                    className="text-xs font-bold text-[#0F172A]"
+                    className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]"
                     numberOfLines={1}
                   >
                     {item.title || 'Stage Photo'}
                   </Text>
                   <Text
-                    className="text-[11px] text-[#64748B]"
+                    className="text-[11px] text-[#786C72] dark:text-[#A89BA1]"
                     numberOfLines={1}
                   >
                     {item.url}
@@ -570,7 +580,7 @@ function PortfolioEditorForm({
                   onPress={() => void handleDeleteMedia(item)}
                   className="p-2"
                 >
-                  <Trash2 size={15} color="#EF4444" />
+                  <Trash2 size={15} color="#F04E14" />
                 </Pressable>
               </View>
             ))}
@@ -579,12 +589,15 @@ function PortfolioEditorForm({
 
         {/* Card 3: Event Formats & Punjab Cities */}
         <StageReveal delayMs={110}>
-          <View className="rounded-3xl bg-white border border-[#E5EAF2] p-5 mb-4 shadow-sm">
-            <Text className="font-display text-base font-extrabold text-[#0F172A] mb-3">
+          <View
+            className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-4"
+            style={shadow.md}
+          >
+            <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mb-3">
               Event Types & Punjab Coverage
             </Text>
 
-            <Text className="text-xs font-bold text-[#475569] mb-2">
+            <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-2">
               Supported Events
             </Text>
             <View className="flex-row flex-wrap gap-2 mb-4">
@@ -596,13 +609,13 @@ function PortfolioEditorForm({
                     onPress={() => toggleInList(eventTypes, setEventTypes, ev)}
                     className={`rounded-full px-3.5 py-1.5 border ${
                       active
-                        ? 'bg-[#1B5EFF] border-[#1B5EFF]'
-                        : 'bg-[#F8FAFC] border-[#E2E8F0]'
+                        ? 'bg-[#E11D48] border-[#E11D48]'
+                        : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
                     }`}
                   >
                     <Text
                       className={`text-xs font-bold ${
-                        active ? 'text-white' : 'text-[#475569]'
+                        active ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                       }`}
                     >
                       {ev}
@@ -612,7 +625,7 @@ function PortfolioEditorForm({
               })}
             </View>
 
-            <Text className="text-xs font-bold text-[#475569] mb-2">
+            <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-2">
               Punjab Cities Covered
             </Text>
             <View className="flex-row flex-wrap gap-2">
@@ -626,13 +639,13 @@ function PortfolioEditorForm({
                     }
                     className={`rounded-full px-3.5 py-1.5 border ${
                       active
-                        ? 'bg-[#1B5EFF] border-[#1B5EFF]'
-                        : 'bg-[#F8FAFC] border-[#E2E8F0]'
+                        ? 'bg-[#E11D48] border-[#E11D48]'
+                        : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
                     }`}
                   >
                     <Text
                       className={`text-xs font-bold ${
-                        active ? 'text-white' : 'text-[#475569]'
+                        active ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                       }`}
                     >
                       {city}
@@ -646,21 +659,24 @@ function PortfolioEditorForm({
 
         {/* Card 4: Pricing Packages */}
         <StageReveal delayMs={140}>
-          <View className="rounded-3xl bg-white border border-[#E5EAF2] p-5 mb-4 shadow-sm">
-            <Text className="font-display text-base font-extrabold text-[#0F172A] mb-3">
+          <View
+            className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-4"
+            style={shadow.md}
+          >
+            <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mb-3">
               Pricing Packages
             </Text>
 
             {pricingTiers.map((tier, idx) => (
               <View
                 key={`${tier.name}-${idx}`}
-                className="flex-row items-center justify-between bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl px-3.5 py-2.5 mb-2"
+                className="flex-row items-center justify-between bg-white/60 dark:bg-white/[0.07] border border-white/50 dark:border-white/10 rounded-2xl px-3.5 py-2.5 mb-2"
               >
                 <View className="flex-1">
-                  <Text className="text-xs font-bold text-[#0F172A]">
+                  <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
                     {tier.name}
                   </Text>
-                  <Text className="text-xs font-extrabold text-[#1B5EFF]">
+                  <Text className="text-xs font-extrabold text-[#E11D48] dark:text-[#FF8FA5]">
                     {formatINR(tier.price)}
                   </Text>
                 </View>
@@ -670,7 +686,7 @@ function PortfolioEditorForm({
                   }
                   className="p-1.5"
                 >
-                  <Trash2 size={15} color="#EF4444" />
+                  <Trash2 size={15} color="#F04E14" />
                 </Pressable>
               </View>
             ))}
@@ -680,20 +696,20 @@ function PortfolioEditorForm({
                 value={tierName}
                 onChangeText={setTierName}
                 placeholder="Package name"
-                placeholderTextColor="#94A3B8"
-                className="flex-1 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-xs text-[#0F172A]"
+                placeholderTextColor="#A89BA1"
+                className="flex-1 rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-3 py-2.5 text-xs text-[#1C1418] dark:text-[#F7F1F3]"
               />
               <TextInput
                 value={tierPrice}
                 onChangeText={setTierPrice}
                 keyboardType="numeric"
                 placeholder="₹ Price"
-                placeholderTextColor="#94A3B8"
-                className="w-24 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-xs text-[#0F172A]"
+                placeholderTextColor="#A89BA1"
+                className="w-24 rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-3 py-2.5 text-xs text-[#1C1418] dark:text-[#F7F1F3]"
               />
               <Pressable
                 onPress={handleAddTier}
-                className="rounded-2xl bg-[#1B5EFF] px-3.5 justify-center active:opacity-85"
+                className="rounded-2xl bg-[#E11D48] px-3.5 justify-center active:opacity-85"
               >
                 <Plus size={16} color="#FFFFFF" />
               </Pressable>
@@ -703,21 +719,24 @@ function PortfolioEditorForm({
 
         {/* Card 5: Completed Events Automatically Added to Portfolio */}
         <StageReveal delayMs={165}>
-          <View className="rounded-3xl bg-white border border-[#E5EAF2] p-5 mb-4 shadow-sm">
-            <Text className="font-display text-base font-extrabold text-[#0F172A]">
+          <View
+            className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-4"
+            style={shadow.md}
+          >
+            <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
               Completed Events Portfolio ({completedEvents.length})
             </Text>
-            <Text className="text-xs text-[#64748B] mt-0.5 mb-3.5">
+            <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5 mb-3.5">
               Every completed gig is added here automatically. Rate your service
               and share feedback so Event Managers can evaluate your work.
             </Text>
 
             {completedEvents.length === 0 ? (
-              <View className="rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-5 items-center">
-                <Text className="text-xs font-bold text-[#475569]">
+              <View className="rounded-2xl border border-dashed border-white/60 dark:border-white/10 bg-white/50 dark:bg-white/[0.07] p-5 items-center">
+                <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
                   No completed events in portfolio yet
                 </Text>
-                <Text className="text-[11px] text-[#64748B] text-center mt-1">
+                <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1] text-center mt-1">
                   Once you or an Event Manager mark a gig Completed, it appears
                   here automatically for rating & showcase.
                 </Text>
@@ -741,17 +760,17 @@ function PortfolioEditorForm({
           <View
             className={`flex-row items-center gap-2 rounded-2xl border p-3.5 mb-4 ${
               feedback.ok
-                ? 'bg-[#ECFDF5] border-[#A7F3D0]'
-                : 'bg-[#FEF2F2] border-[#FECACA]'
+                ? 'bg-[#ECFDF5] dark:bg-[#10B981]/15 border-[#A7F3D0] dark:border-[#10B981]/40'
+                : 'bg-[#FFF3EC] dark:bg-[#F04E14]/15 border-[#FFD3BF] dark:border-[#F04E14]/40'
             }`}
           >
             <CheckCircle2
               size={16}
-              color={feedback.ok ? '#047857' : '#DC2626'}
+              color={feedback.ok ? '#047857' : '#C2390A'}
             />
             <Text
               className={`text-xs font-bold flex-1 ${
-                feedback.ok ? 'text-[#047857]' : 'text-[#DC2626]'
+                feedback.ok ? 'text-[#047857] dark:text-[#6EE7B7]' : 'text-[#C2390A] dark:text-[#FFAE8C]'
               }`}
             >
               {feedback.msg}
@@ -762,7 +781,8 @@ function PortfolioEditorForm({
         <Pressable
           disabled={saving}
           onPress={() => void handleSave()}
-          className="rounded-full bg-[#1B5EFF] py-4 items-center active:opacity-90"
+          className="rounded-full bg-[#E11D48] py-4 items-center active:opacity-90"
+          style={shadow.brand}
         >
           <Text className="text-xs font-bold text-white">
             {saving ? 'Saving Portfolio...' : 'Save & Publish Portfolio'}
@@ -814,7 +834,7 @@ export default function ArtistPortfolioEditorScreen() {
   } = useShowWale();
 
   return (
-    <View className="flex-1 bg-[#F5F7FA]">
+    <View className="flex-1">
       <AppHeader
         title="Portfolio & Reels"
         subtitle="Set your profile picture, upload 9:16 stage reels & pricing"

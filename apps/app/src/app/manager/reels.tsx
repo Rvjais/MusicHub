@@ -105,10 +105,10 @@ function ReelsFeedContent({
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F5F7FA]" edges={['top']}>
+    <SafeAreaView className="flex-1" edges={['top']}>
       {/* Desktop-friendly vertical 9:16 stage column; edge-to-edge on mobile */}
       <View
-        className="flex-1 w-full max-w-[440px] self-center sm:my-3 sm:rounded-3xl overflow-hidden bg-[#0F172A] relative sm:border sm:border-[#E2E8F0] shadow-xl"
+        className="flex-1 w-full max-w-[440px] self-center sm:my-3 sm:rounded-3xl overflow-hidden bg-[#1C1418] relative sm:border sm:border-white/60 shadow-xl"
         onLayout={(e) => {
           const h = e.nativeEvent.layout.height;
           if (h > 180) setViewportHeight(h);
@@ -126,7 +126,7 @@ function ReelsFeedContent({
                     onPress={() => handleSelectCategory(cat)}
                     className={`rounded-full px-3.5 py-1.5 border ${
                       active
-                        ? 'bg-[#1B5EFF] border-[#1B5EFF]'
+                        ? 'bg-[#E11D48] border-[#E11D48]'
                         : 'bg-black/45 border-white/25'
                     }`}
                   >
@@ -146,12 +146,12 @@ function ReelsFeedContent({
             <Text className="font-display text-base font-bold text-white text-center">
               No reels uploaded for {category} yet
             </Text>
-            <Text className="text-xs text-slate-300 text-center mt-1 mb-4">
+            <Text className="text-xs text-stone-300 text-center mt-1 mb-4">
               Switch category or explore all live Punjab artists directly.
             </Text>
             <Pressable
               onPress={() => handleSelectCategory('All')}
-              className="rounded-full bg-[#1B5EFF] px-5 py-2.5"
+              className="rounded-full bg-[#E11D48] px-5 py-2.5"
             >
               <Text className="text-xs font-bold text-white">Show All Reels</Text>
             </Pressable>

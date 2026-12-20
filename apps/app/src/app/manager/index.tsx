@@ -1,3 +1,4 @@
+import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
@@ -12,12 +13,16 @@ import {
   RefreshCw,
   Search,
   SlidersHorizontal,
+  Sparkles,
   Star,
   X,
 } from 'lucide-react-native';
+import { InkIcon } from '@/components/InkIcon';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import React, { useMemo, useState } from 'react';
 import {
   Image,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -38,8 +43,15 @@ import { ArtistCard, getArtistCoverUri } from '@/components/ArtistCard';
 import { PulsingDot, StageReveal } from '@/components/MusicMotion';
 import { extractArtistReels } from '@/components/ReelPlayer';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { CONTENT_MAX_WIDTH, palette, useResponsive, useAppTheme } from '@/theme/glass';
 
 export default function ManagerDiscoverScreen() {
+  const theme = useAppTheme();
+  const glassPill = {
+    backgroundColor: theme.fill.card,
+    borderWidth: 1,
+    borderColor: theme.hairline,
+  } as const;
   const router = useRouter();
   const params = useLocalSearchParams<{
     q?: string;
@@ -56,6 +68,7 @@ export default function ManagerDiscoverScreen() {
     refreshData,
     switchDemoRole,
   } = useShowWale();
+  const { isDesktop, columns } = useResponsive();
 
   const [query, setQuery] = useState(
     typeof params.q === 'string' ? params.q : ''
@@ -115,10 +128,7 @@ export default function ManagerDiscoverScreen() {
         return false;
       }
 
-      if (
-        artist.base_charge < budget.min ||
-        artist.base_charge > budget.max
-      ) {
+      if (artist.base_charge < budget.min || artist.base_charge > budget.max) {
         return false;
       }
 
@@ -165,61 +175,85 @@ export default function ManagerDiscoverScreen() {
     router.replace('/performer');
   };
 
+  const filtersActive =
+    selectedCity !== 'All' ||
+    selectedCategory !== 'All' ||
+    selectedEventType !== 'All' ||
+    budgetIdx !== 0 ||
+    query.length > 0;
+
+  const cardWidthPct =
+    columns === 1 ? '100%' : columns === 2 ? '48.8%' : '31.9%';
+
   return (
-    <SafeAreaView className="flex-1 bg-[#F5F7FA]" edges={['top']}>
-      {/* Clean Light Top Navigation Bar */}
-      <View className="px-4 pt-2.5 pb-3 border-b border-[#E5EAF2] bg-white">
-        <View className="max-w-5xl w-full self-center flex-row items-center justify-between gap-2">
+    <SafeAreaView className="flex-1" edges={['top']}>
+      {/* Glass top bar */}
+      <BlurView
+        intensity={Platform.OS === 'android' ? 0 : 36}
+        tint={theme.blurTint}
+        style={{
+          backgroundColor: Platform.OS === 'android' ? theme.barSolid : theme.bar,
+          borderBottomWidth: 0.5,
+          borderBottomColor: theme.hairline,
+        }}
+      >
+        <View
+          className="px-4 pt-2.5 pb-3 w-full self-center flex-row items-center justify-between gap-2"
+          style={{ maxWidth: CONTENT_MAX_WIDTH }}
+        >
           <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
-            <BrandLogo size={36} radius={10} />
+            {!isDesktop && <BrandLogo size={36} radius={11} />}
             <Pressable
               onPress={() => setShowCityPicker((v) => !v)}
-              className="flex-row items-center gap-2 rounded-full bg-[#F1F5F9] border border-[#E2E8F0] px-3.5 py-2 active:opacity-85 shrink"
+              className="flex-row items-center gap-2 rounded-full bg-white/70 dark:bg-white/[0.08] border border-white/60 dark:border-white/10 px-3.5 py-2 active:opacity-85 shrink"
+              style={glassPill}
             >
-              <MapPin size={14} color="#1B5EFF" />
+              <MapPin size={14} color={palette.brandStrong} />
               <Text
-                className="text-xs font-bold text-[#0F172A]"
+                className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]"
                 numberOfLines={1}
               >
                 {selectedCity === 'All'
                   ? profile?.city || 'All Punjab'
                   : selectedCity}
               </Text>
-              <ChevronDown size={14} color="#64748B" />
+              <ChevronDown size={14} color="#786C72" />
             </Pressable>
           </View>
 
           <View className="flex-row items-center gap-2 shrink-0">
-            {mode === 'demo' && (
+            {mode === 'demo' && !isDesktop && (
               <Pressable
                 onPress={() => void handleSwitchDemo()}
-                className="flex-row items-center gap-1 rounded-full bg-[#EEF4FF] border border-[#C7D7FE] px-3 py-1.5"
+                className="flex-row items-center gap-1 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFC9D3] dark:border-[#E11D48]/40 px-3 py-1.5"
               >
-                <RefreshCw size={11} color="#1B5EFF" />
-                <Text className="text-[11px] font-bold text-[#1B5EFF]">
+                <RefreshCw size={11} color={palette.brandStrong} />
+                <Text className="text-[11px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
                   Artist Mode
                 </Text>
               </Pressable>
             )}
 
+            <ThemeToggle />
+
             <Pressable
               onPress={() => router.push('/manager/sos')}
-              style={{ width: 36, height: 36 }}
-              className="rounded-full bg-[#F1F5F9] border border-[#E2E8F0] items-center justify-center"
+              style={[{ width: 38, height: 38 }, glassPill]}
+              className="rounded-full items-center justify-center"
             >
-              <Bell size={15} color="#0F172A" />
+              <InkIcon icon={Bell} size={16} />
             </Pressable>
 
             <Pressable
               onPress={() => router.push('/manager/profile')}
               style={{
-                width: 36,
-                height: 36,
-                borderRadius: 18,
+                width: 38,
+                height: 38,
+                borderRadius: 19,
                 overflow: 'hidden',
                 borderWidth: 1,
-                borderColor: '#C7D7FE',
-                backgroundColor: '#EEF4FF',
+                borderColor: theme.brandSoftBorder,
+                backgroundColor: theme.brandSoft,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
@@ -227,24 +261,27 @@ export default function ManagerDiscoverScreen() {
               {profile?.avatar_url ? (
                 <Image
                   source={{ uri: profile.avatar_url }}
-                  style={{ width: 36, height: 36 }}
+                  style={{ width: 38, height: 38 }}
                   resizeMode="cover"
                 />
               ) : (
-                <Text className="text-xs font-bold text-[#1B5EFF]">
+                <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
                   {getInitials(profile?.full_name || 'SW')}
                 </Text>
               )}
             </Pressable>
           </View>
         </View>
-      </View>
+      </BlurView>
 
-      <ScrollView className="flex-1 px-4 pt-3.5">
-        <View className="max-w-5xl w-full self-center pb-14">
+      <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16 }}>
+        <View
+          className="w-full self-center pt-4 pb-16"
+          style={{ maxWidth: CONTENT_MAX_WIDTH }}
+        >
           {showCityPicker && (
-            <View className="rounded-3xl bg-white border border-[#E5EAF2] p-4 mb-3.5 shadow-sm">
-              <Text className="text-xs font-bold text-[#475569] mb-2">
+            <View className="rounded-3xl bg-white/75 dark:bg-white/[0.08] border border-white/60 dark:border-white/10 p-4 mb-3.5" style={glassCardStyle}>
+              <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-2">
                 Select Punjab Hub
               </Text>
               <View className="flex-row flex-wrap gap-2">
@@ -257,13 +294,13 @@ export default function ManagerDiscoverScreen() {
                     }}
                     className={`rounded-full px-3 py-1.5 border ${
                       selectedCity === c
-                        ? 'bg-[#1B5EFF] border-[#1B5EFF]'
-                        : 'bg-[#F8FAFC] border-[#E2E8F0]'
+                        ? 'bg-[#E11D48] border-[#E11D48]'
+                        : 'bg-white/60 dark:bg-white/[0.07] border-[#ECE3E6] dark:border-white/10'
                     }`}
                   >
                     <Text
                       className={`text-xs font-bold ${
-                        selectedCity === c ? 'text-white' : 'text-[#475569]'
+                        selectedCity === c ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                       }`}
                     >
                       {c === 'All' ? 'All Punjab' : c}
@@ -274,73 +311,91 @@ export default function ManagerDiscoverScreen() {
             </View>
           )}
 
-          {/* Header & Reels Quick Launch */}
-          <View className="flex-row items-center justify-between mb-3">
-            <View>
-              <Text className="font-display text-2xl font-extrabold text-[#0F172A]">
-                Discover Talent
+          {/* Hero heading */}
+          <View className="flex-row items-end justify-between mb-4">
+            <View className="flex-1 pr-3">
+              <View className="flex-row items-center gap-2 mb-1.5">
+                <View className="flex-row items-center gap-1.5 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFDDE4] dark:border-[#E11D48]/40 px-2.5 py-1">
+                  <Sparkles size={11} color={palette.gold} />
+                  <Text className="text-[10.5px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
+                    Verified Punjab talent
+                  </Text>
+                </View>
+              </View>
+              <Text
+                className="font-display font-extrabold text-[#1C1418] dark:text-[#F7F1F3]"
+                style={{ fontSize: isDesktop ? 34 : 26, letterSpacing: -0.6 }}
+              >
+                Book the stage.
               </Text>
-              <Text className="text-xs text-[#64748B]">
-                Swipe Reels or filter verified Punjab performers
+              <Text className="text-sm text-[#786C72] dark:text-[#A89BA1] mt-1 max-w-xl">
+                Discover singers, DJs, dhol players & bands — watch real stage
+                reels, compare pricing, and book or SOS-rescue in minutes.
               </Text>
             </View>
             <Pressable
               onPress={() => router.push('/manager/reels')}
-              className="flex-row items-center gap-1.5 rounded-full bg-[#1B5EFF] px-3.5 py-2 active:opacity-90"
+              className="flex-row items-center gap-1.5 rounded-full bg-[#E11D48] px-4 py-2.5 active:opacity-90"
+              style={brandShadow}
             >
-              <Clapperboard size={14} color="#FFFFFF" />
+              <Clapperboard size={15} color="#FFFFFF" />
               <Text className="text-xs font-bold text-white">Watch Reels</Text>
             </Pressable>
           </View>
 
           {/* Search Bar + Filter Button */}
-          <View className="flex-row items-center gap-2 mb-3.5">
-            <View className="flex-1 flex-row items-center gap-2.5 rounded-full bg-white border border-[#E2E8F0] px-4 py-2.5 shadow-sm">
-              <Search size={17} color="#64748B" />
+          <View className="flex-row items-center gap-2 mb-4">
+            <View
+              className="flex-1 flex-row items-center gap-2.5 rounded-full bg-white/80 dark:bg-[#241B1F]/80 border border-white/70 dark:border-white/10 px-4 py-3"
+              style={glassCardStyle}
+            >
+              <Search size={17} color="#786C72" />
               <TextInput
                 value={query}
                 onChangeText={setQuery}
-                placeholder="Search Singer, DJ, Dhol, Bhangra..."
-                placeholderTextColor="#94A3B8"
-                className="flex-1 text-sm text-[#0F172A]"
+                placeholder="Search Singer, DJ, Dhol, Bhangra…"
+                placeholderTextColor="#A89BA1"
+                className="flex-1 text-sm text-[#1C1418] dark:text-[#F7F1F3]"
+                style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined}
               />
               {query.length > 0 && (
                 <Pressable onPress={() => setQuery('')}>
-                  <X size={16} color="#94A3B8" />
+                  <X size={16} color="#A89BA1" />
                 </Pressable>
               )}
             </View>
 
             <Pressable
               onPress={() => setShowMoreFilters((v) => !v)}
-              className={`h-11 w-11 rounded-full border items-center justify-center shadow-sm ${
+              className={`h-12 w-12 rounded-full border items-center justify-center ${
                 showMoreFilters
-                  ? 'bg-[#1B5EFF] border-[#1B5EFF]'
-                  : 'bg-white border-[#E2E8F0]'
+                  ? 'bg-[#E11D48] border-[#E11D48]'
+                  : 'bg-white/80 dark:bg-[#241B1F]/80 border-white/70 dark:border-white/10'
               }`}
+              style={showMoreFilters ? brandShadow : glassCardStyle}
             >
               <SlidersHorizontal
                 size={17}
-                color={showMoreFilters ? '#FFFFFF' : '#0F172A'}
+                color={showMoreFilters ? '#FFFFFF' : theme.ink}
               />
             </Pressable>
           </View>
 
-          {/* Practical Stage Reels Swipe Gallery Rail (Matching Template 2 Card Strip) */}
+          {/* Stage Reels rail */}
           {reelPreviewItems.length > 0 && (
-            <View className="mb-4">
+            <View className="mb-5">
               <View className="flex-row items-center justify-between mb-2.5">
-                <Text className="font-display text-base font-extrabold text-[#0F172A]">
+                <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
                   Stage Reels Feed
                 </Text>
                 <Pressable
                   onPress={() => router.push('/manager/reels')}
                   className="flex-row items-center gap-0.5"
                 >
-                  <Text className="text-xs font-bold text-[#1B5EFF]">
+                  <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
                     Play All Reels
                   </Text>
-                  <ChevronRight size={14} color="#1B5EFF" />
+                  <ChevronRight size={14} color={palette.brandStrong} />
                 </Pressable>
               </View>
 
@@ -357,7 +412,8 @@ export default function ManagerDiscoverScreen() {
                             params: { reelId: item.id },
                           })
                         }
-                        className="w-32 h-48 rounded-2xl overflow-hidden bg-[#0F172A] relative border border-[#E2E8F0]"
+                        className="w-32 h-48 rounded-2xl overflow-hidden bg-[#1C1418] dark:bg-[#43393E] relative border border-white/40"
+                        style={glassCardStyle}
                       >
                         <Image
                           source={{ uri: thumb }}
@@ -365,7 +421,7 @@ export default function ManagerDiscoverScreen() {
                           resizeMode="cover"
                         />
                         <LinearGradient
-                          colors={['rgba(15,23,42,0.1)', 'rgba(15,23,42,0.88)']}
+                          colors={['rgba(28,20,24,0.1)', 'rgba(28,20,24,0.88)']}
                           style={{
                             position: 'absolute',
                             left: 0,
@@ -379,8 +435,8 @@ export default function ManagerDiscoverScreen() {
                             {item.artist.category}
                           </Text>
                         </View>
-                        <View className="absolute top-2 right-2 h-6 w-6 rounded-full bg-white/90 items-center justify-center">
-                          <Play size={11} color="#1B5EFF" fill="#1B5EFF" />
+                        <View className="absolute top-2 right-2 h-6 w-6 rounded-full bg-white/90 dark:bg-[#1D1519]/95 items-center justify-center">
+                          <Play size={11} color={palette.brandStrong} fill={palette.brandStrong} />
                         </View>
                         <View className="absolute bottom-2.5 left-2.5 right-2.5">
                           <View className="flex-row items-center gap-1">
@@ -391,14 +447,10 @@ export default function ManagerDiscoverScreen() {
                               {item.artist.stage_name}
                             </Text>
                             {item.artist.is_verified && (
-                              <BadgeCheck
-                                size={12}
-                                color="#1B5EFF"
-                                fill="#FFFFFF"
-                              />
+                              <BadgeCheck size={12} color="#E11D48" fill="#FFFFFF" />
                             )}
                           </View>
-                          <Text className="text-[10px] text-slate-300 mt-0.5">
+                          <Text className="text-[10px] text-stone-300 mt-0.5">
                             {formatINR(item.artist.base_charge)}
                           </Text>
                         </View>
@@ -410,23 +462,24 @@ export default function ManagerDiscoverScreen() {
             </View>
           )}
 
-          {/* Dismissible Urgent SOS Alert Banner */}
+          {/* Urgent SOS banner */}
           {!sosBannerDismissed && (
             <Pressable
               onPress={() => router.push('/manager/sos')}
-              className="rounded-2xl bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 mb-3.5 flex-row items-center gap-3 active:opacity-90"
+              className="rounded-2xl bg-[#FFF3EC]/90 dark:bg-[#3A180C]/90 border border-[#FFD3BF] dark:border-[#F04E14]/40 px-4 py-3 mb-4 flex-row items-center gap-3 active:opacity-90"
+              style={glassCardStyle}
             >
-              <PulsingDot size={9} color="#EF4444" />
+              <PulsingDot size={9} color={palette.sos} />
               <View className="flex-1">
-                <Text className="text-xs font-bold text-[#DC2626]">
+                <Text className="text-xs font-bold text-[#C2390A] dark:text-[#FFAE8C]">
                   {openSos
                     ? `Active SOS: ${openSos.venue_address}`
                     : 'Need an urgent standby performer tonight?'}
                 </Text>
-                <Text className="text-xs text-[#7F1D1D] mt-0.5">
+                <Text className="text-xs text-[#7A2607] dark:text-[#FFD3BF] mt-0.5">
                   {openSos
                     ? `${openSos.required_category} · ${openSos.city} · ${formatINR(openSos.offered_price)}`
-                    : 'Broadcast 1-tap SOS alert to nearby verified artists'}
+                    : 'Broadcast a 1-tap SOS alert to nearby verified artists'}
                 </Text>
               </View>
               <Pressable
@@ -436,26 +489,26 @@ export default function ManagerDiscoverScreen() {
                 }}
                 className="p-1"
               >
-                <X size={15} color="#EF4444" />
+                <X size={15} color={palette.sos} />
               </Pressable>
             </Pressable>
           )}
 
           {syncError && (
-            <View className="rounded-2xl bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 mb-3.5 flex-row items-center justify-between gap-3">
-              <Text className="text-xs font-semibold text-[#DC2626] flex-1">
+            <View className="rounded-2xl bg-[#FFF3EC]/90 dark:bg-[#3A180C]/90 border border-[#FFD3BF] dark:border-[#F04E14]/40 px-4 py-3 mb-3.5 flex-row items-center justify-between gap-3">
+              <Text className="text-xs font-semibold text-[#C2390A] dark:text-[#FFAE8C] flex-1">
                 {syncError}
               </Text>
               <Pressable
                 onPress={() => void refreshData()}
-                className="rounded-full bg-[#EF4444] px-3 py-1"
+                className="rounded-full bg-[#F04E14] px-3 py-1"
               >
                 <Text className="text-[11px] font-bold text-white">Retry</Text>
               </Pressable>
             </View>
           )}
 
-          {/* Genre + Saved Shortlist Pills */}
+          {/* Category + saved pills */}
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -466,18 +519,19 @@ export default function ManagerDiscoverScreen() {
                 onPress={() => setOnlySaved((v) => !v)}
                 className={`rounded-full px-3.5 py-2 border flex-row items-center gap-1.5 ${
                   onlySaved
-                    ? 'bg-[#EF4444] border-[#EF4444]'
-                    : 'bg-white border-[#E2E8F0]'
+                    ? 'bg-[#F04E14] border-[#F04E14]'
+                    : 'bg-white/80 dark:bg-[#241B1F]/80 border-white/70 dark:border-white/10'
                 }`}
+                style={onlySaved ? undefined : glassCardStyle}
               >
                 <Heart
                   size={12}
-                  color={onlySaved ? '#FFFFFF' : '#EF4444'}
+                  color={onlySaved ? '#FFFFFF' : palette.sos}
                   fill={onlySaved ? '#FFFFFF' : 'transparent'}
                 />
                 <Text
                   className={`text-xs font-bold ${
-                    onlySaved ? 'text-white' : 'text-[#475569]'
+                    onlySaved ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                   }`}
                 >
                   Saved ({shortlistIds.length})
@@ -492,13 +546,14 @@ export default function ManagerDiscoverScreen() {
                     onPress={() => setSelectedCategory(cat)}
                     className={`rounded-full px-4 py-2 border ${
                       active
-                        ? 'bg-[#1B5EFF] border-[#1B5EFF]'
-                        : 'bg-white border-[#E2E8F0]'
+                        ? 'bg-[#E11D48] border-[#E11D48]'
+                        : 'bg-white/80 dark:bg-[#241B1F]/80 border-white/70 dark:border-white/10'
                     }`}
+                    style={active ? brandShadow : glassCardStyle}
                   >
                     <Text
                       className={`text-xs font-bold ${
-                        active ? 'text-white' : 'text-[#475569]'
+                        active ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                       }`}
                     >
                       {cat}
@@ -510,8 +565,8 @@ export default function ManagerDiscoverScreen() {
           </ScrollView>
 
           {showMoreFilters && (
-            <View className="rounded-3xl bg-white border border-[#E5EAF2] p-4 mb-4 shadow-sm">
-              <Text className="text-xs font-bold text-[#475569] mb-2">
+            <View className="rounded-3xl bg-white/75 dark:bg-white/[0.08] border border-white/60 dark:border-white/10 p-4 mb-4" style={glassCardStyle}>
+              <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-2">
                 Event Format
               </Text>
               <View className="flex-row flex-wrap gap-1.5 mb-4">
@@ -521,15 +576,13 @@ export default function ManagerDiscoverScreen() {
                     onPress={() => setSelectedEventType(ev)}
                     className={`rounded-full px-3 py-1.5 border ${
                       selectedEventType === ev
-                        ? 'bg-[#1B5EFF] border-[#1B5EFF]'
-                        : 'bg-[#F8FAFC] border-[#E2E8F0]'
+                        ? 'bg-[#E11D48] border-[#E11D48]'
+                        : 'bg-white/60 dark:bg-white/[0.07] border-[#ECE3E6] dark:border-white/10'
                     }`}
                   >
                     <Text
                       className={`text-xs font-bold ${
-                        selectedEventType === ev
-                          ? 'text-white'
-                          : 'text-[#475569]'
+                        selectedEventType === ev ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                       }`}
                     >
                       {ev}
@@ -538,7 +591,7 @@ export default function ManagerDiscoverScreen() {
                 ))}
               </View>
 
-              <Text className="text-xs font-bold text-[#475569] mb-2">
+              <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-2">
                 Budget Range (INR)
               </Text>
               <View className="flex-row flex-wrap gap-1.5 mb-4">
@@ -548,13 +601,13 @@ export default function ManagerDiscoverScreen() {
                     onPress={() => setBudgetIdx(idx)}
                     className={`rounded-full px-3 py-1.5 border ${
                       budgetIdx === idx
-                        ? 'bg-[#1B5EFF] border-[#1B5EFF]'
-                        : 'bg-[#F8FAFC] border-[#E2E8F0]'
+                        ? 'bg-[#E11D48] border-[#E11D48]'
+                        : 'bg-white/60 dark:bg-white/[0.07] border-[#ECE3E6] dark:border-white/10'
                     }`}
                   >
                     <Text
                       className={`text-xs font-bold ${
-                        budgetIdx === idx ? 'text-white' : 'text-[#475569]'
+                        budgetIdx === idx ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                       }`}
                     >
                       {range.label}
@@ -568,13 +621,13 @@ export default function ManagerDiscoverScreen() {
                   onPress={() => setOnlyAvailable((v) => !v)}
                   className={`rounded-full px-3.5 py-1.5 border ${
                     onlyAvailable
-                      ? 'bg-[#1B5EFF] border-[#1B5EFF]'
-                      : 'bg-[#F8FAFC] border-[#E2E8F0]'
+                      ? 'bg-[#E11D48] border-[#E11D48]'
+                      : 'bg-white/60 dark:bg-white/[0.07] border-[#ECE3E6] dark:border-white/10'
                   }`}
                 >
                   <Text
                     className={`text-xs font-bold ${
-                      onlyAvailable ? 'text-white' : 'text-[#475569]'
+                      onlyAvailable ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                     }`}
                   >
                     Available Only
@@ -584,19 +637,15 @@ export default function ManagerDiscoverScreen() {
             </View>
           )}
 
-          {/* Results Summary */}
+          {/* Results summary */}
           <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-xs font-bold text-[#64748B]">
+            <Text className="text-xs font-bold text-[#786C72] dark:text-[#A89BA1]">
               {filteredArtists.length} Verified Artist
               {filteredArtists.length === 1 ? '' : 's'}
             </Text>
-            {(selectedCity !== 'All' ||
-              selectedCategory !== 'All' ||
-              selectedEventType !== 'All' ||
-              budgetIdx !== 0 ||
-              query.length > 0) && (
+            {filtersActive && (
               <Pressable onPress={resetFilters}>
-                <Text className="text-xs font-bold text-[#1B5EFF]">
+                <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
                   Reset Filters
                 </Text>
               </Pressable>
@@ -604,17 +653,17 @@ export default function ManagerDiscoverScreen() {
           </View>
 
           {filteredArtists.length === 0 ? (
-            <View className="rounded-3xl border border-dashed border-[#CBD5E1] bg-white p-8 items-center mb-6">
-              <Text className="font-display text-base font-extrabold text-[#0F172A]">
+            <View className="rounded-3xl border border-dashed border-[#DACFD4] dark:border-white/15 bg-white/70 dark:bg-white/[0.08] p-8 items-center mb-6" style={glassCardStyle}>
+              <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
                 No artists match these filters
               </Text>
-              <Text className="text-xs text-[#64748B] text-center mt-1">
+              <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] text-center mt-1">
                 Clear filters or trigger an Urgent SOS Broadcast.
               </Text>
               <View className="flex-row gap-2.5 mt-4">
                 <Pressable
                   onPress={resetFilters}
-                  className="rounded-full bg-[#1B5EFF] px-5 py-2.5"
+                  className="rounded-full bg-[#E11D48] px-5 py-2.5"
                 >
                   <Text className="text-xs font-bold text-white">
                     Reset Filters
@@ -622,33 +671,41 @@ export default function ManagerDiscoverScreen() {
                 </Pressable>
                 <Pressable
                   onPress={() => router.push('/manager/sos')}
-                  className="rounded-full bg-[#EF4444] px-5 py-2.5"
+                  className="rounded-full bg-[#F04E14] px-5 py-2.5"
                 >
                   <Text className="text-xs font-bold text-white">SOS Alert</Text>
                 </Pressable>
               </View>
             </View>
           ) : (
-            filteredArtists.map((artist, idx) => (
-              <StageReveal key={artist.id} delayMs={Math.min(idx * 45, 220)}>
-                <ArtistCard
-                  artist={artist}
-                  index={idx}
-                  onPress={() => router.push(`/artist/${artist.artist_id}`)}
-                />
-              </StageReveal>
-            ))
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                justifyContent: columns === 1 ? 'flex-start' : 'space-between',
+              }}
+            >
+              {filteredArtists.map((artist, idx) => (
+                <View key={artist.id} style={{ width: cardWidthPct }}>
+                  <StageReveal delayMs={Math.min(idx * 45, 220)}>
+                    <ArtistCard
+                      artist={artist}
+                      index={idx}
+                      onPress={() => router.push(`/artist/${artist.artist_id}`)}
+                    />
+                  </StageReveal>
+                </View>
+              ))}
+            </View>
           )}
 
-          {/* Trending Lineup Strip */}
+          {/* Trending rail */}
           <View className="flex-row items-center justify-between mt-3 mb-3">
-            <Text className="font-display text-lg font-extrabold text-[#0F172A]">
+            <Text className="font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
               Trending in Punjab
             </Text>
             <Pressable onPress={resetFilters}>
-              <Text className="text-xs font-bold text-[#1B5EFF]">
-                View All →
-              </Text>
+              <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">View All →</Text>
             </Pressable>
           </View>
 
@@ -660,9 +717,10 @@ export default function ManagerDiscoverScreen() {
                   <Pressable
                     key={`trend-${artist.id}`}
                     onPress={() => router.push(`/artist/${artist.artist_id}`)}
-                    className="w-40 rounded-3xl bg-white border border-[#E5EAF2] overflow-hidden active:opacity-90 shadow-sm"
+                    className="w-40 rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 overflow-hidden active:opacity-90"
+                    style={glassCardStyle}
                   >
-                    <View className="relative h-28 bg-[#EEF3F8]">
+                    <View className="relative h-28 bg-[#F5EEF0] dark:bg-white/10">
                       <Image
                         source={{ uri: imgUri }}
                         className="w-full h-full"
@@ -677,17 +735,17 @@ export default function ManagerDiscoverScreen() {
                     </View>
                     <View className="p-3">
                       <Text
-                        className="font-display text-xs font-extrabold text-[#0F172A]"
+                        className="font-display text-xs font-extrabold text-[#1C1418] dark:text-[#F7F1F3]"
                         numberOfLines={1}
                       >
                         {artist.stage_name}
                       </Text>
-                      <Text className="text-xs font-bold text-[#1B5EFF] mt-1">
+                      <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5] mt-1">
                         {formatINR(artist.base_charge)}
                       </Text>
                       <View className="flex-row items-center gap-1 mt-1">
-                        <Star size={10} color="#F59E0B" fill="#F59E0B" />
-                        <Text className="text-[11px] text-[#64748B]">
+                        <Star size={10} color={palette.gold} fill={palette.gold} />
+                        <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1]">
                           {artist.profile?.city || 'Punjab'} ·{' '}
                           {artist.experience_years}y
                         </Text>
@@ -703,3 +761,19 @@ export default function ManagerDiscoverScreen() {
     </SafeAreaView>
   );
 }
+
+const glassCardStyle = {
+  shadowColor: '#2D2428',
+  shadowOpacity: 0.06,
+  shadowRadius: 12,
+  shadowOffset: { width: 0, height: 5 },
+  elevation: 2,
+} as const;
+
+const brandShadow = {
+  shadowColor: '#E11D48',
+  shadowOpacity: 0.3,
+  shadowRadius: 14,
+  shadowOffset: { width: 0, height: 8 },
+  elevation: 5,
+} as const;

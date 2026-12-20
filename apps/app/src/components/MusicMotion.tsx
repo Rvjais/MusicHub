@@ -59,7 +59,7 @@ function SingleBar({
 
 export function AppAudioBars({
   bars = 8,
-  color = '#1B5EFF',
+  color = '#E11D48',
   height = 20,
 }: {
   bars?: number;
@@ -84,7 +84,7 @@ export function AppAudioBars({
 
 export function SpinningDisc({
   size = 16,
-  color = '#1B5EFF',
+  color = '#E11D48',
 }: {
   size?: number;
   color?: string;
@@ -112,7 +112,7 @@ export function SpinningDisc({
 
 export function PulsingDot({
   size = 8,
-  color = '#EF4444',
+  color = '#F04E14',
 }: {
   size?: number;
   color?: string;

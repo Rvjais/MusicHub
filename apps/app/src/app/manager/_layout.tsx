@@ -8,20 +8,19 @@ import {
   UserCircle,
 } from 'lucide-react-native';
 import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ResponsiveTabBar } from '@/components/ResponsiveTabBar';
+import { BrandedLoader } from '@/components/GlassSkeleton';
+import { ScreenBackground } from '@/components/glass';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { palette, useAppTheme, useResponsive } from '@/theme/glass';
 
 export default function ManagerTabsLayout() {
   const { loading, profile, unreadMessagesCount, sosAlerts } = useShowWale();
-  const insets = useSafeAreaInsets();
+  const { isDesktop } = useResponsive();
+  const theme = useAppTheme();
 
   if (loading) {
-    return (
-      <View className="flex-1 bg-[#F5F7FA] items-center justify-center">
-        <ActivityIndicator color="#1B5EFF" size="large" />
-      </View>
-    );
+    return <BrandedLoader />;
   }
 
   if (!profile) {
@@ -37,21 +36,16 @@ export default function ManagerTabsLayout() {
 
   return (
     <Tabs
+      tabBar={(props) => <ResponsiveTabBar {...props} isDesktop={isDesktop} />}
+      // On web every tab scene stays mounted and stacked, so each one needs its
+      // own opaque backdrop or the inactive tabs show through the active one.
+      screenLayout={({ children }) => <ScreenBackground>{children}</ScreenBackground>}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#1B5EFF',
-        tabBarInactiveTintColor: '#94A3B8',
-        tabBarStyle: {
-          backgroundColor: '#FFFFFF',
-          borderTopColor: '#E5EAF2',
-          height: 64 + insets.bottom,
-          paddingBottom: Math.max(8, insets.bottom),
-          paddingTop: 7,
-        },
-        tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: '700',
-        },
+        tabBarPosition: isDesktop ? 'left' : 'bottom',
+        sceneStyle: { backgroundColor: theme.page },
+        tabBarActiveTintColor: theme.accentText,
+        tabBarInactiveTintColor: '#9E9197',
       }}
     >
       <Tabs.Screen
@@ -75,9 +69,8 @@ export default function ManagerTabsLayout() {
         options={{
           title: 'SOS',
           tabBarBadge: openSosCount > 0 ? openSosCount : undefined,
-          tabBarBadgeStyle: { backgroundColor: '#EF4444', color: '#FFFFFF' },
           tabBarIcon: ({ color, size }) => (
-            <Radio size={size} color={color === '#1B5EFF' ? '#EF4444' : color} />
+            <Radio size={size} color={color === theme.accentText ? palette.sos : color} />
           ),
         }}
       />
@@ -95,7 +88,6 @@ export default function ManagerTabsLayout() {
         options={{
           title: 'Chat',
           tabBarBadge: unreadMessagesCount > 0 ? unreadMessagesCount : undefined,
-          tabBarBadgeStyle: { backgroundColor: '#1B5EFF', color: '#FFFFFF' },
           tabBarIcon: ({ color, size }) => (
             <MessageSquare size={size} color={color} />
           ),

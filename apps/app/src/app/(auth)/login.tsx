@@ -21,6 +21,14 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { StageReveal } from '@/components/MusicMotion';
 import { useShowWale } from '@/context/ShowWaleContext';
 
+const authShadow = {
+  shadowColor: '#2D2428',
+  shadowOpacity: 0.1,
+  shadowRadius: 22,
+  shadowOffset: { width: 0, height: 12 },
+  elevation: 4,
+} as const;
+
 export default function LoginScreen() {
   const router = useRouter();
   const {
@@ -98,7 +106,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F5F7FA]">
+    <SafeAreaView className="flex-1">
       <ScrollView
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
         className="flex-1 px-4 py-6"
@@ -106,38 +114,38 @@ export default function LoginScreen() {
         <View className="max-w-md w-full self-center pb-8">
           {/* Clean Brand Header Card */}
           <View className="items-center mb-5">
-            <View className="mb-3 shadow-md">
+            <View className="mb-3 rounded-2xl shadow-md">
               <BrandLogo size={64} radius={16} />
             </View>
-            <View className="flex-row items-center gap-2 rounded-full bg-[#EEF4FF] border border-[#C7D7FE] px-3.5 py-1.5 mb-2.5">
-              <Sparkles size={13} color="#1B5EFF" />
-              <Text className="text-[11px] font-bold text-[#1B5EFF]">
+            <View className="flex-row items-center gap-2 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFC9D3] dark:border-[#E11D48]/40 px-3.5 py-1.5 mb-2.5">
+              <Sparkles size={13} color="#FCB404" />
+              <Text className="text-[11px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
                 Punjab Live Booking & Reels
               </Text>
             </View>
 
-            <Text className="font-display text-3xl font-extrabold text-[#0F172A] tracking-tight">
-              Show<Text className="text-[#1B5EFF]">Wale</Text>
+            <Text className="font-display text-3xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3] tracking-tight">
+              Mehfil<Text className="text-[#E11D48] dark:text-[#FF8FA5]">Adda</Text>
             </Text>
-            <Text className="text-xs text-[#64748B] mt-1 text-center">
+            <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-1 text-center">
               Ludhiana · Chandigarh · Amritsar · Jalandhar · Patiala
             </Text>
           </View>
 
           <StageReveal delayMs={40}>
             {/* Instant Preview Card */}
-            <View className="mb-4 rounded-3xl border border-[#E5EAF2] bg-white p-5 shadow-sm">
+            <View className="mb-4 rounded-3xl border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 p-5" style={authShadow}>
               <View className="flex-row items-center justify-between mb-2">
-                <Text className="font-display text-sm font-extrabold text-[#0F172A]">
+                <Text className="font-display text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
                   {mode === 'demo' ? 'Quick Demo Access' : 'Instant Preview'}
                 </Text>
-                <View className="rounded-full bg-[#EEF4FF] px-2.5 py-0.5">
-                  <Text className="text-[10px] font-bold text-[#1B5EFF]">
+                <View className="rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 px-2.5 py-0.5">
+                  <Text className="text-[10px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
                     1-Tap Launch
                   </Text>
                 </View>
               </View>
-              <Text className="text-xs text-[#64748B] leading-5 mb-4">
+              <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] leading-5 mb-4">
                 {mode === 'demo'
                   ? 'Explore artist Reels, profile discovery, direct booking, or urgent SOS rescue:'
                   : 'Preview either role immediately or sign in with your account below:'}
@@ -146,7 +154,7 @@ export default function LoginScreen() {
               <View className="flex-row gap-2.5">
                 <Pressable
                   onPress={() => void handleDemoEnter('manager')}
-                  className="flex-1 rounded-2xl bg-[#1B5EFF] p-3.5 active:opacity-90"
+                  className="flex-1 rounded-2xl bg-[#E11D48] p-3.5 active:opacity-90"
                 >
                   <Briefcase size={16} color="#FFFFFF" />
                   <Text className="font-display text-xs font-extrabold text-white mt-2">
@@ -159,13 +167,13 @@ export default function LoginScreen() {
 
                 <Pressable
                   onPress={() => void handleDemoEnter('artist')}
-                  className="flex-1 rounded-2xl bg-[#0F172A] p-3.5 active:opacity-90"
+                  className="flex-1 rounded-2xl bg-[#1C1418] dark:bg-[#43393E] p-3.5 active:opacity-90"
                 >
                   <Music2 size={16} color="#FFFFFF" />
                   <Text className="font-display text-xs font-extrabold text-white mt-2">
                     Artist Studio
                   </Text>
-                  <Text className="text-[11px] text-slate-300 mt-0.5">
+                  <Text className="text-[11px] text-stone-300 mt-0.5">
                     Reels, Photo & SOS
                   </Text>
                 </Pressable>
@@ -174,36 +182,36 @@ export default function LoginScreen() {
           </StageReveal>
 
           <StageReveal delayMs={100}>
-            <View className="bg-white border border-[#E5EAF2] rounded-3xl p-6 shadow-sm">
+            <View className="bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 rounded-3xl p-6" style={authShadow}>
               <View className="flex-row items-center justify-between mb-4">
                 <View>
-                  <Text className="font-display text-xl font-extrabold text-[#0F172A]">
+                  <Text className="font-display text-xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
                     Sign In
                   </Text>
-                  <Text className="text-xs text-[#64748B] mt-0.5">
+                  <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
                     Access your Organizer or Performing Artist workspace
                   </Text>
                 </View>
                 <BrandLogo size={40} radius={10} />
               </View>
 
-              <View className="flex-row bg-[#F1F5F9] rounded-full p-1 mb-5">
+              <View className="flex-row bg-white/60 dark:bg-white/[0.07] border border-white/50 dark:border-white/10 rounded-full p-1 mb-5">
                 <Pressable
                   onPress={() => {
                     setAuthMethod('email');
                     setErrorMsg(null);
                   }}
                   className={`flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-full ${
-                    authMethod === 'email' ? 'bg-[#1B5EFF]' : ''
+                    authMethod === 'email' ? 'bg-[#E11D48]' : ''
                   }`}
                 >
                   <Mail
                     size={13}
-                    color={authMethod === 'email' ? '#FFFFFF' : '#64748B'}
+                    color={authMethod === 'email' ? '#FFFFFF' : '#786C72'}
                   />
                   <Text
                     className={`text-xs font-bold ${
-                      authMethod === 'email' ? 'text-white' : 'text-[#64748B]'
+                      authMethod === 'email' ? 'text-white' : 'text-[#786C72] dark:text-[#A89BA1]'
                     }`}
                   >
                     Email
@@ -215,16 +223,16 @@ export default function LoginScreen() {
                     setErrorMsg(null);
                   }}
                   className={`flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-full ${
-                    authMethod === 'otp' ? 'bg-[#1B5EFF]' : ''
+                    authMethod === 'otp' ? 'bg-[#E11D48]' : ''
                   }`}
                 >
                   <Phone
                     size={13}
-                    color={authMethod === 'otp' ? '#FFFFFF' : '#64748B'}
+                    color={authMethod === 'otp' ? '#FFFFFF' : '#786C72'}
                   />
                   <Text
                     className={`text-xs font-bold ${
-                      authMethod === 'otp' ? 'text-white' : 'text-[#64748B]'
+                      authMethod === 'otp' ? 'text-white' : 'text-[#786C72] dark:text-[#A89BA1]'
                     }`}
                   >
                     Phone OTP
@@ -234,7 +242,7 @@ export default function LoginScreen() {
 
               {authMethod === 'email' ? (
                 <View>
-                  <Text className="text-xs font-bold text-[#475569] mb-1.5">
+                  <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
                     Email Address
                   </Text>
                   <TextInput
@@ -242,12 +250,12 @@ export default function LoginScreen() {
                     onChangeText={setEmail}
                     autoCapitalize="none"
                     keyboardType="email-address"
-                    placeholder="harpreet.events@showwale.in"
-                    placeholderTextColor="#94A3B8"
-                    className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] mb-3.5"
+                    placeholder="you@example.com"
+                    placeholderTextColor="#A89BA1"
+                    className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3.5"
                   />
 
-                  <Text className="text-xs font-bold text-[#475569] mb-1.5">
+                  <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
                     Password
                   </Text>
                   <TextInput
@@ -255,14 +263,14 @@ export default function LoginScreen() {
                     onChangeText={setPassword}
                     secureTextEntry
                     placeholder="Enter password"
-                    placeholderTextColor="#94A3B8"
-                    className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] mb-5"
+                    placeholderTextColor="#A89BA1"
+                    className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-5"
                   />
 
                   <Pressable
                     disabled={submitting}
                     onPress={() => void handleEmailLogin()}
-                    className="rounded-full bg-[#0F172A] py-3.5 flex-row items-center justify-center gap-2 active:opacity-85"
+                    className="rounded-full bg-[#1C1418] dark:bg-[#43393E] py-3.5 flex-row items-center justify-center gap-2 active:opacity-85"
                   >
                     <KeyRound size={15} color="#FFFFFF" />
                     <Text className="text-xs font-bold text-white">
@@ -272,7 +280,7 @@ export default function LoginScreen() {
                 </View>
               ) : (
                 <View>
-                  <Text className="text-xs font-bold text-[#475569] mb-1.5">
+                  <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
                     Mobile Number
                   </Text>
                   <TextInput
@@ -280,13 +288,13 @@ export default function LoginScreen() {
                     onChangeText={setPhone}
                     keyboardType="phone-pad"
                     placeholder="+91 98140 11223"
-                    placeholderTextColor="#94A3B8"
-                    className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] mb-3.5"
+                    placeholderTextColor="#A89BA1"
+                    className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3.5"
                   />
 
                   {otpSent && (
                     <>
-                      <Text className="text-xs font-bold text-[#475569] mb-1.5">
+                      <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
                         6-Digit SMS OTP
                       </Text>
                       <TextInput
@@ -294,8 +302,8 @@ export default function LoginScreen() {
                         onChangeText={setOtpCode}
                         keyboardType="number-pad"
                         placeholder="123456"
-                        placeholderTextColor="#94A3B8"
-                        className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] mb-4"
+                        placeholderTextColor="#A89BA1"
+                        className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-4"
                       />
                     </>
                   )}
@@ -305,7 +313,7 @@ export default function LoginScreen() {
                     onPress={() =>
                       void (otpSent ? handleVerifyOtp() : handleSendOtp())
                     }
-                    className="rounded-full bg-[#0F172A] py-3.5 items-center active:opacity-85"
+                    className="rounded-full bg-[#1C1418] dark:bg-[#43393E] py-3.5 items-center active:opacity-85"
                   >
                     <Text className="text-xs font-bold text-white">
                       {submitting
@@ -319,29 +327,29 @@ export default function LoginScreen() {
               )}
 
               {errorMsg && (
-                <View className="mt-4 flex-row items-start gap-2 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] p-3">
-                  <ShieldAlert size={16} color="#DC2626" />
-                  <Text className="text-xs font-semibold text-[#DC2626] flex-1">
+                <View className="mt-4 flex-row items-start gap-2 rounded-2xl bg-[#FFF3EC] dark:bg-[#F04E14]/15 border border-[#FFD3BF] dark:border-[#F04E14]/40 p-3">
+                  <ShieldAlert size={16} color="#C2390A" />
+                  <Text className="text-xs font-semibold text-[#C2390A] dark:text-[#FFAE8C] flex-1">
                     {errorMsg}
                   </Text>
                 </View>
               )}
 
               {infoMsg && (
-                <View className="mt-4 rounded-2xl bg-[#EEF4FF] border border-[#C7D7FE] p-3">
-                  <Text className="text-xs font-semibold text-[#1B5EFF]">
+                <View className="mt-4 rounded-2xl bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFC9D3] dark:border-[#E11D48]/40 p-3">
+                  <Text className="text-xs font-semibold text-[#E11D48] dark:text-[#FF8FA5]">
                     {infoMsg}
                   </Text>
                 </View>
               )}
 
-              <View className="flex-row items-center justify-center gap-1.5 mt-5 pt-4 border-t border-[#E5EAF2]">
-                <Text className="text-xs text-[#64748B]">
-                  New to ShowWale?
+              <View className="flex-row items-center justify-center gap-1.5 mt-5 pt-4 border-t border-[#EEE5E8] dark:border-white/10">
+                <Text className="text-xs text-[#786C72] dark:text-[#A89BA1]">
+                  New to MehfilAdda?
                 </Text>
                 <Link href="/register" asChild>
                   <Pressable>
-                    <Text className="text-xs font-bold text-[#1B5EFF]">
+                    <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
                       Create Account
                     </Text>
                   </Pressable>

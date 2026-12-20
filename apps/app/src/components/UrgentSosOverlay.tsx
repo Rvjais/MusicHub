@@ -41,10 +41,19 @@ export function UrgentSosOverlay() {
 
   return (
     <Modal visible transparent animationType="fade">
-      <View className="flex-1 bg-slate-950/60 items-center justify-center p-5">
-        <View className="w-full max-w-md rounded-3xl bg-white border border-[#FECACA] p-6 shadow-2xl">
+      <View className="flex-1 bg-stone-950/60 items-center justify-center p-5">
+        <View
+          className="w-full max-w-md rounded-3xl bg-white/90 border border-[#FFD3BF] p-6"
+          style={{
+            shadowColor: '#F04E14',
+            shadowOpacity: 0.28,
+            shadowRadius: 28,
+            shadowOffset: { width: 0, height: 14 },
+            elevation: 12,
+          }}
+        >
           <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center gap-1.5 bg-[#EF4444] px-3 py-1 rounded-full">
+            <View className="flex-row items-center gap-1.5 bg-[#F04E14] px-3 py-1 rounded-full">
               <Radio size={12} color="#FFFFFF" />
               <Text className="text-[11px] font-bold text-white">
                 Urgent SOS Broadcast
@@ -52,48 +61,48 @@ export function UrgentSosOverlay() {
             </View>
             <Pressable
               onPress={dismissUrgentSos}
-              className="h-8 w-8 rounded-full bg-[#F1F5F9] items-center justify-center"
+              className="h-8 w-8 rounded-full bg-[#F7F1F3] items-center justify-center"
             >
-              <X size={16} color="#0F172A" />
+              <X size={16} color="#1C1418" />
             </Pressable>
           </View>
 
           <View className="mt-4 flex-row items-center justify-between gap-2">
-            <Text className="font-display text-2xl font-extrabold text-[#0F172A] flex-1">
+            <Text className="font-display text-2xl font-extrabold text-[#1C1418] flex-1">
               {incomingUrgentSos.required_category} needed in{' '}
               {incomingUrgentSos.city}
             </Text>
-            <AppAudioBars bars={5} height={22} color="#EF4444" />
+            <AppAudioBars bars={5} height={22} color="#F04E14" />
           </View>
 
-          <View className="mt-4 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] p-4">
+          <View className="mt-4 rounded-2xl bg-[#FFF3EC] border border-[#FFD3BF] p-4">
             <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-bold text-[#DC2626]">
+              <Text className="text-xs font-bold text-[#C2390A]">
                 Guaranteed Payout
               </Text>
-              <Text className="font-display text-2xl font-extrabold text-[#0F172A]">
+              <Text className="font-display text-2xl font-extrabold text-[#1C1418]">
                 {formatINR(incomingUrgentSos.offered_price)}
               </Text>
             </View>
 
             <View className="flex-row items-center gap-1.5 mt-3">
-              <MapPin size={14} color="#DC2626" />
-              <Text className="text-sm font-semibold text-[#0F172A] flex-1">
+              <MapPin size={14} color="#C2390A" />
+              <Text className="text-sm font-semibold text-[#1C1418] flex-1">
                 {incomingUrgentSos.venue_address}, {incomingUrgentSos.city}
               </Text>
             </View>
 
             {incomingUrgentSos.notes ? (
-              <Text className="mt-2 text-xs text-[#475569] leading-5">
+              <Text className="mt-2 text-xs text-[#594E54] leading-5">
                 {incomingUrgentSos.notes}
               </Text>
             ) : null}
           </View>
 
           {errorMsg ? (
-            <View className="mt-3 flex-row items-center gap-2 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] px-3 py-2">
-              <ShieldAlert size={16} color="#DC2626" />
-              <Text className="text-xs font-semibold text-[#DC2626] flex-1">
+            <View className="mt-3 flex-row items-center gap-2 rounded-2xl bg-[#FFF3EC] border border-[#FFD3BF] px-3 py-2">
+              <ShieldAlert size={16} color="#C2390A" />
+              <Text className="text-xs font-semibold text-[#C2390A] flex-1">
                 {errorMsg}
               </Text>
             </View>
@@ -103,7 +112,7 @@ export function UrgentSosOverlay() {
             <Pressable
               disabled={claiming}
               onPress={() => void handleClaim()}
-              className="flex-row items-center justify-center gap-2 rounded-full bg-[#EF4444] py-4 active:opacity-85"
+              className="flex-row items-center justify-center gap-2 rounded-full bg-[#F04E14] py-4 active:opacity-85"
             >
               <Zap size={17} color="#FFFFFF" />
               <Text className="text-sm font-bold text-white">
@@ -113,9 +122,9 @@ export function UrgentSosOverlay() {
 
             <Pressable
               onPress={dismissUrgentSos}
-              className="items-center justify-center rounded-full bg-[#F1F5F9] py-3"
+              className="items-center justify-center rounded-full bg-[#F7F1F3] py-3"
             >
-              <Text className="text-xs font-bold text-[#475569]">
+              <Text className="text-xs font-bold text-[#594E54]">
                 Dismiss Alert
               </Text>
             </Pressable>

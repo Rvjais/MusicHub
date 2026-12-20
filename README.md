@@ -1,6 +1,6 @@
-# ShowWale — Cross-Platform Artist Booking & SOS Event Platform (Punjab Launch)
+# MehfilAdda — Cross-Platform Artist Booking & SOS Event Platform (Punjab Launch)
 
-ShowWale connects **Event Managers (Clients)** and **Performing Artists** across **Punjab, India** (Ludhiana, Chandigarh, Amritsar, Jalandhar, Patiala, Mohali, Bathinda) with instant artist discovery, verified stage portfolios, real-time 1-on-1 chat, and an atomic **Emergency SOS Artist Replacement** broadcast system.
+MehfilAdda connects **Event Managers (Clients)** and **Performing Artists** across **Punjab, India** (Ludhiana, Chandigarh, Amritsar, Jalandhar, Patiala, Mohali, Bathinda) with instant artist discovery, verified stage portfolios, real-time 1-on-1 chat, and an atomic **Emergency SOS Artist Replacement** broadcast system.
 
 ## Monorepo Architecture
 

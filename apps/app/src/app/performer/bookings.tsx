@@ -7,6 +7,7 @@ import { AppHeader } from '@/components/AppHeader';
 import { BookingCard } from '@/components/BookingCard';
 import { ServiceFeedbackModal } from '@/components/ServiceFeedbackModal';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { CONTENT_MAX_WIDTH, useResponsive } from '@/theme/glass';
 
 const TABS: { key: 'all' | BookingStatus; label: string }[] = [
   { key: 'all', label: 'All Gigs' },
@@ -17,6 +18,7 @@ const TABS: { key: 'all' | BookingStatus; label: string }[] = [
 
 export default function ArtistBookingsScreen() {
   const router = useRouter();
+  const { columns } = useResponsive();
   const {
     bookings,
     profile,
@@ -88,14 +90,17 @@ export default function ArtistBookingsScreen() {
   };
 
   return (
-    <View className="flex-1 bg-[#F5F7FA]">
+    <View className="flex-1">
       <AppHeader
         title="Bookings & Calendar"
         subtitle="Completed gigs automatically join your portfolio with service ratings"
       />
 
       <ScrollView className="flex-1 px-4 pt-4">
-        <View className="max-w-5xl w-full self-center pb-14">
+        <View
+          className="w-full self-center pb-14"
+          style={{ maxWidth: CONTENT_MAX_WIDTH }}
+        >
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -110,13 +115,13 @@ export default function ArtistBookingsScreen() {
                     onPress={() => setTab(t.key)}
                     className={`rounded-full px-4 py-1.5 border ${
                       active
-                        ? 'bg-[#1B5EFF] border-[#1B5EFF]'
-                        : 'bg-white border-[#E2E8F0]'
+                        ? 'bg-[#E11D48] border-[#E11D48]'
+                        : 'bg-white/70 dark:bg-white/[0.08] border-white/60 dark:border-white/10'
                     }`}
                   >
                     <Text
                       className={`text-xs font-bold ${
-                        active ? 'text-white' : 'text-[#475569]'
+                        active ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                       }`}
                     >
                       {t.label}
@@ -128,37 +133,56 @@ export default function ArtistBookingsScreen() {
           </ScrollView>
 
           {artistBookings.length === 0 ? (
-            <View className="rounded-3xl border border-dashed border-[#CBD5E1] bg-white p-8 items-center">
-              <CalendarDays size={28} color="#94A3B8" />
-              <Text className="font-display text-base font-extrabold text-[#0F172A] mt-3">
+            <View className="rounded-3xl border border-dashed border-[#DACFD4] dark:border-white/15 bg-white/70 dark:bg-white/[0.08] p-8 items-center">
+              <CalendarDays size={28} color="#A89BA1" />
+              <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mt-3">
                 No gigs in this view
               </Text>
-              <Text className="text-xs text-[#64748B] text-center mt-1">
+              <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] text-center mt-1">
                 New client requests and SOS claims appear here automatically.
               </Text>
             </View>
           ) : (
-            artistBookings.map((booking) => {
-              const entry = completedEventsByBooking.get(booking.id);
-              const hasArtistFeedback = Boolean(entry?.artist_rating);
-              return (
-                <BookingCard
-                  key={booking.id}
-                  booking={booking}
-                  viewerRole="artist"
-                  hasArtistFeedback={hasArtistFeedback}
-                  onChat={() => router.push(`/chat/${booking.manager_id}`)}
-                  onUpdateStatus={(status) =>
-                    void handleStatusChange(booking, status)
-                  }
-                  onRateService={() => {
-                    setFeedbackError(null);
-                    setJustCompleted(false);
-                    setFeedbackTarget(booking);
-                  }}
-                />
-              );
-            })
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                justifyContent: columns === 1 ? 'flex-start' : 'space-between',
+              }}
+            >
+              {artistBookings.map((booking) => {
+                const entry = completedEventsByBooking.get(booking.id);
+                const hasArtistFeedback = Boolean(entry?.artist_rating);
+                return (
+                  <View
+                    key={booking.id}
+                    style={{
+                      width:
+                        columns === 1
+                          ? '100%'
+                          : columns === 2
+                            ? '48.8%'
+                            : '31.9%',
+                    }}
+                  >
+                    <BookingCard
+                      booking={booking}
+                      viewerRole="artist"
+                      hasArtistFeedback={hasArtistFeedback}
+                      onChat={() => router.push(`/chat/${booking.manager_id}`)}
+                      onUpdateStatus={(status) =>
+                        void handleStatusChange(booking, status)
+                      }
+                      onRateService={() => {
+                        setFeedbackError(null);
+                        setJustCompleted(false);
+                        setFeedbackTarget(booking);
+                      }}
+                    />
+                  </View>
+                );
+              })}
+            </View>
           )}
         </View>
       </ScrollView>

@@ -1,6 +1,7 @@
 import { CheckCircle2, Star, X } from 'lucide-react-native';
+import { InkIcon } from '@/components/InkIcon';
 import React, { useState } from 'react';
-import { Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, Text, TextInput, View } from 'react-native';
 
 interface ServiceFeedbackModalProps {
   visible: boolean;
@@ -44,33 +45,42 @@ function ServiceFeedbackForm({
   const [comment, setComment] = useState(initialComment || '');
 
   return (
-    <View className="flex-1 bg-slate-950/55 justify-end sm:justify-center p-4">
-      <View className="bg-white border border-[#E5EAF2] rounded-3xl p-6 max-w-md w-full self-center shadow-2xl">
+    <View className="flex-1 bg-stone-950/55 justify-end sm:justify-center p-4">
+      <View
+        className="bg-white/90 dark:bg-[#1D1519]/95 border border-white/60 dark:border-white/10 rounded-3xl p-6 max-w-md w-full self-center"
+        style={{
+          shadowColor: '#1C1418',
+          shadowOpacity: 0.18,
+          shadowRadius: 34,
+          shadowOffset: { width: 0, height: 18 },
+          elevation: 12,
+        }}
+      >
         <View className="flex-row items-start justify-between gap-3">
           <View className="flex-1">
-            <Text className="font-display text-lg font-extrabold text-[#0F172A]">
+            <Text className="font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
               {title}
             </Text>
-            <Text className="text-xs text-[#64748B] mt-0.5">{subtitle}</Text>
+            <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">{subtitle}</Text>
           </View>
           <Pressable
             onPress={onClose}
-            className="h-8 w-8 rounded-full bg-[#F1F5F9] items-center justify-center"
+            className="h-8 w-8 rounded-full bg-[#F7F1F3] dark:bg-white/10 items-center justify-center"
           >
-            <X size={15} color="#0F172A" />
+            <InkIcon icon={X} size={15} />
           </Pressable>
         </View>
 
         {helperNote ? (
-          <View className="mt-3 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] px-3 py-2 flex-row items-center gap-2">
+          <View className="mt-3 rounded-2xl bg-[#ECFDF5] dark:bg-[#10B981]/15 border border-[#A7F3D0] dark:border-[#10B981]/40 px-3 py-2 flex-row items-center gap-2">
             <CheckCircle2 size={14} color="#047857" />
-            <Text className="text-[11px] font-bold text-[#047857] flex-1">
+            <Text className="text-[11px] font-bold text-[#047857] dark:text-[#6EE7B7] flex-1">
               {helperNote}
             </Text>
           </View>
         ) : null}
 
-        <Text className="text-xs font-bold text-[#475569] mt-4 mb-1.5">
+        <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mt-4 mb-1.5">
           Star Rating ({RATING_LABELS[rating] || 'Select rating'})
         </Text>
         <View className="flex-row gap-2 mb-4">
@@ -82,14 +92,14 @@ function ServiceFeedbackForm({
             >
               <Star
                 size={28}
-                color={n <= rating ? '#F59E0B' : '#CBD5E1'}
-                fill={n <= rating ? '#F59E0B' : 'transparent'}
+                color={n <= rating ? '#FCB404' : '#DACFD4'}
+                fill={n <= rating ? '#FCB404' : 'transparent'}
               />
             </Pressable>
           ))}
         </View>
 
-        <Text className="text-xs font-bold text-[#475569] mb-1.5">
+        <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
           Performance & Service Feedback
         </Text>
         <TextInput
@@ -98,12 +108,15 @@ function ServiceFeedbackForm({
           multiline
           numberOfLines={4}
           placeholder={placeholder}
-          placeholderTextColor="#94A3B8"
-          className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-sm text-[#0F172A] min-h-24 mb-4"
+          placeholderTextColor="#A89BA1"
+          className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] p-3.5 text-sm text-[#1C1418] dark:text-[#F7F1F3] min-h-24 mb-4"
+          style={
+            Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined
+          }
         />
 
         {errorMessage ? (
-          <Text className="text-xs font-bold text-[#DC2626] mb-3">
+          <Text className="text-xs font-bold text-[#C2390A] dark:text-[#FFAE8C] mb-3">
             {errorMessage}
           </Text>
         ) : null}
@@ -111,16 +124,16 @@ function ServiceFeedbackForm({
         <View className="flex-row gap-2.5">
           <Pressable
             onPress={onClose}
-            className="flex-1 rounded-full bg-[#F1F5F9] py-3 items-center"
+            className="flex-1 rounded-full bg-[#F7F1F3] dark:bg-white/10 py-3 items-center"
           >
-            <Text className="text-xs font-bold text-[#475569]">
+            <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
               {cancelLabel}
             </Text>
           </Pressable>
           <Pressable
             disabled={saving}
             onPress={() => void onSubmit(rating, comment)}
-            className="flex-1 rounded-full bg-[#1B5EFF] py-3 items-center active:opacity-90"
+            className="flex-1 rounded-full bg-[#E11D48] py-3 items-center active:opacity-90"
           >
             <Text className="text-xs font-bold text-white">
               {saving ? 'Saving...' : submitLabel}

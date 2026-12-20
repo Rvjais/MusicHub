@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Built Expo web app, copied in by scripts/build-with-app.mjs.
+    "public/app/**",
   ]),
 ]);
 

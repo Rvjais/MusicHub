@@ -9,6 +9,7 @@ import {
   Paperclip,
   Send,
 } from 'lucide-react-native';
+import { InkIcon } from '@/components/InkIcon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Image,
@@ -28,6 +29,7 @@ import {
   getInitials,
 } from '@showwale/shared';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { CONTENT_MAX_WIDTH, shadow } from '@/theme/glass';
 
 export default function DirectChatScreen() {
   const router = useRouter();
@@ -65,7 +67,7 @@ export default function DirectChatScreen() {
     (sharedBooking?.manager_id === peerId
       ? sharedBooking.manager?.full_name
       : sharedBooking?.artist?.full_name) ||
-    'ShowWale Partner';
+    'MehfilAdda Partner';
 
   const peerSubtitle = peerArtist
     ? `${peerArtist.category} · ${peerArtist.profile?.city || 'Punjab'}`
@@ -125,16 +127,19 @@ export default function DirectChatScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F5F7FA]" edges={['top', 'bottom']}>
-      {/* Clean Light Chat Header */}
-      <View className="bg-white px-4 py-3 border-b border-[#E5EAF2]">
-        <View className="max-w-4xl w-full self-center flex-row items-center justify-between gap-2">
+    <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
+      {/* Translucent glass chat header */}
+      <View className="bg-white/70 dark:bg-white/[0.08] px-4 py-3 border-b border-[#EEE5E8] dark:border-white/10">
+        <View
+          className="w-full self-center flex-row items-center justify-between gap-2"
+          style={{ maxWidth: CONTENT_MAX_WIDTH }}
+        >
           <View className="flex-row items-center gap-2.5 flex-1">
             <Pressable
               onPress={() => router.back()}
-              className="h-9 w-9 rounded-full bg-[#F1F5F9] border border-[#E2E8F0] items-center justify-center"
+              className="h-9 w-9 rounded-full bg-[#F7F1F3] dark:bg-white/10 border border-[#ECE3E6] dark:border-white/10 items-center justify-center"
             >
-              <ArrowLeft size={17} color="#0F172A" />
+              <InkIcon icon={ArrowLeft} size={17} />
             </Pressable>
 
             <Pressable
@@ -146,13 +151,13 @@ export default function DirectChatScreen() {
               {peerAvatar ? (
                 <Image
                   source={{ uri: peerAvatar }}
-                  className="h-10 w-10 rounded-full bg-[#EEF3F8] border border-[#E2E8F0]"
+                  className="h-10 w-10 rounded-full bg-[#F5EEF0] dark:bg-white/10 border border-[#ECE3E6] dark:border-white/10"
                   style={{ width: 40, height: 40, borderRadius: 20, flexShrink: 0 }}
                   resizeMode="cover"
                 />
               ) : (
-                <View className="h-10 w-10 rounded-full bg-[#EEF4FF] items-center justify-center">
-                  <Text className="text-xs font-extrabold text-[#1B5EFF]">
+                <View className="h-10 w-10 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 items-center justify-center">
+                  <Text className="text-xs font-extrabold text-[#E11D48] dark:text-[#FF8FA5]">
                     {getInitials(peerName)}
                   </Text>
                 </View>
@@ -163,14 +168,14 @@ export default function DirectChatScreen() {
             <View className="flex-1">
               <View className="flex-row items-center gap-1.5">
                 <Text
-                  className="font-display text-sm font-extrabold text-[#0F172A]"
+                  className="font-display text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]"
                   numberOfLines={1}
                 >
                   {peerName}
                 </Text>
-                <BadgeCheck size={14} color="#1B5EFF" fill="#EEF4FF" />
+                <BadgeCheck size={14} color="#E11D48" fill="#FFF0F3" />
               </View>
-              <Text className="text-[11px] text-[#64748B]" numberOfLines={1}>
+              <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1]" numberOfLines={1}>
                 {peerSubtitle}
               </Text>
             </View>
@@ -191,39 +196,40 @@ export default function DirectChatScreen() {
           className="px-4 pt-3"
         >
           <View
-            className={`max-w-4xl w-full self-center flex-row items-center justify-between rounded-2xl bg-white border px-3.5 py-2.5 shadow-sm ${
+            className={`w-full self-center flex-row items-center justify-between rounded-2xl bg-white/80 dark:bg-[#241B1F]/80 border px-3.5 py-2.5 ${
               sharedBooking.is_sos_booking
-                ? 'border-[#FECACA]'
-                : 'border-[#E5EAF2]'
+                ? 'border-[#FFD3BF] dark:border-[#F04E14]/40'
+                : 'border-white/60 dark:border-white/10'
             }`}
+            style={{ maxWidth: CONTENT_MAX_WIDTH, ...shadow.sm }}
           >
             <View className="flex-row items-center gap-2.5 flex-1">
               <View
                 className={`h-8 w-8 rounded-xl items-center justify-center ${
-                  sharedBooking.is_sos_booking ? 'bg-[#FEF2F2]' : 'bg-[#EEF4FF]'
+                  sharedBooking.is_sos_booking ? 'bg-[#FFF3EC] dark:bg-[#F04E14]/15' : 'bg-[#FFF0F3] dark:bg-[#E11D48]/20'
                 }`}
               >
                 <Calendar
                   size={14}
-                  color={sharedBooking.is_sos_booking ? '#EF4444' : '#1B5EFF'}
+                  color={sharedBooking.is_sos_booking ? '#F04E14' : '#E11D48'}
                 />
               </View>
               <View className="flex-1">
                 <Text
-                  className="text-xs font-extrabold text-[#0F172A]"
+                  className="text-xs font-extrabold text-[#1C1418] dark:text-[#F7F1F3]"
                   numberOfLines={1}
                 >
                   {sharedBooking.is_sos_booking ? 'SOS Gig' : 'Booking'} ·{' '}
                   {sharedBooking.venue_address}
                 </Text>
-                <Text className="text-[11px] text-[#64748B]">
+                <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1]">
                   {formatEventDate(sharedBooking.event_date)} ·{' '}
                   {formatINR(sharedBooking.agreed_price)} (
                   {sharedBooking.status})
                 </Text>
               </View>
             </View>
-            <ChevronRight size={15} color="#94A3B8" />
+            <ChevronRight size={15} color="#A89BA1" />
           </View>
         </Pressable>
       )}
@@ -237,19 +243,19 @@ export default function DirectChatScreen() {
           className="flex-1 px-4 pt-4"
           contentContainerStyle={{ paddingBottom: 16 }}
         >
-          <View className="max-w-4xl w-full self-center">
-            <View className="self-center rounded-full border border-[#E2E8F0] bg-white px-3 py-1 mb-4">
-              <Text className="text-[11px] font-bold text-[#64748B]">
+          <View className="w-full self-center" style={{ maxWidth: CONTENT_MAX_WIDTH }}>
+            <View className="self-center rounded-full border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 px-3 py-1 mb-4">
+              <Text className="text-[11px] font-bold text-[#786C72] dark:text-[#A89BA1]">
                 Today
               </Text>
             </View>
 
             {threadMessages.length === 0 ? (
-              <View className="rounded-3xl border border-dashed border-[#CBD5E1] bg-white p-6 items-center mt-4">
-                <Text className="font-display text-base font-extrabold text-[#0F172A]">
+              <View className="rounded-3xl border border-dashed border-[#DACFD4] dark:border-white/15 bg-white/70 dark:bg-white/[0.08] p-6 items-center mt-4">
+                <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
                   Coordinate with {peerName}
                 </Text>
-                <Text className="text-xs text-[#64748B] text-center mt-1.5 leading-5">
+                <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] text-center mt-1.5 leading-5">
                   Lock song requests, soundcheck times, green room access, or
                   urgent dispatch logistics in real time.
                 </Text>
@@ -266,7 +272,7 @@ export default function DirectChatScreen() {
                   >
                     {!isMine && (
                       <View
-                        className="h-7 w-7 rounded-full overflow-hidden bg-[#EEF4FF] items-center justify-center mb-4"
+                        className="h-7 w-7 rounded-full overflow-hidden bg-[#FFF0F3] dark:bg-[#E11D48]/20 items-center justify-center mb-4"
                         style={{ width: 28, height: 28, borderRadius: 14, overflow: 'hidden', flexShrink: 0 }}
                       >
                         {peerAvatar ? (
@@ -277,7 +283,7 @@ export default function DirectChatScreen() {
                             resizeMode="cover"
                           />
                         ) : (
-                          <Text className="text-[10px] font-bold text-[#1B5EFF]">
+                          <Text className="text-[10px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
                             {getInitials(peerName)}
                           </Text>
                         )}
@@ -292,19 +298,19 @@ export default function DirectChatScreen() {
                       <View
                         className={`rounded-2xl px-4 py-3 ${
                           isMine
-                            ? 'bg-[#1B5EFF] rounded-br-sm'
-                            : 'bg-white border border-[#E2E8F0] rounded-bl-sm'
+                            ? 'bg-[#E11D48] rounded-br-sm'
+                            : 'bg-white/85 dark:bg-[#241B1F]/90 border border-white/60 dark:border-white/10 rounded-bl-sm'
                         }`}
                       >
                         <Text
                           className={`text-sm leading-5 ${
-                            isMine ? 'text-white' : 'text-[#0F172A]'
+                            isMine ? 'text-white' : 'text-[#1C1418] dark:text-[#F7F1F3]'
                           }`}
                         >
                           {msg.content}
                         </Text>
                       </View>
-                      <Text className="text-[10px] text-[#94A3B8] mt-1 px-1">
+                      <Text className="text-[10px] text-[#A89BA1] dark:text-[#786C72] mt-1 px-1">
                         {formatRelativeTime(msg.created_at)}
                       </Text>
                     </View>
@@ -315,34 +321,38 @@ export default function DirectChatScreen() {
           </View>
         </ScrollView>
 
-        {/* Quick Contract Chip + Input Bar */}
-        <View className="border-t border-[#E5EAF2] bg-white px-4 pt-2.5 pb-3">
-          <View className="max-w-4xl w-full self-center">
+        {/* Quick Contract Chip + Glass Composer Bar */}
+        <View
+          className="border-t border-[#EEE5E8] dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 px-4 pt-2.5 pb-3"
+          style={shadow.md}
+        >
+          <View className="w-full self-center" style={{ maxWidth: CONTENT_MAX_WIDTH }}>
             <View className="flex-row justify-end mb-2">
               <Pressable
                 onPress={handleSendQuickContract}
-                className="flex-row items-center gap-1.5 rounded-full bg-[#EEF4FF] border border-[#C7D7FE] px-3 py-1.5 active:opacity-80"
+                className="flex-row items-center gap-1.5 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFC9D3] dark:border-[#E11D48]/40 px-3 py-1.5 active:opacity-80"
               >
-                <FileText size={12} color="#1B5EFF" />
-                <Text className="text-[11px] font-bold text-[#1B5EFF]">
+                <FileText size={12} color="#E11D48" />
+                <Text className="text-[11px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
                   Quick Contract
                 </Text>
               </Pressable>
             </View>
 
             <View className="flex-row items-center gap-2">
-              <View className="flex-1 flex-row items-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2">
+              <View className="flex-1 flex-row items-center rounded-full border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-2">
                 <TextInput
                   value={draft}
                   onChangeText={setDraft}
                   onSubmitEditing={() => void handleSend()}
                   placeholder="Type a message..."
-                  placeholderTextColor="#94A3B8"
-                  className="flex-1 text-sm text-[#0F172A] py-1"
+                  placeholderTextColor="#A89BA1"
+                  className="flex-1 text-sm text-[#1C1418] dark:text-[#F7F1F3] py-1"
+                  style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined}
                 />
                 <View className="flex-row items-center gap-2.5 pl-2">
-                  <Mic size={16} color="#94A3B8" />
-                  <Paperclip size={16} color="#94A3B8" />
+                  <Mic size={16} color="#A89BA1" />
+                  <Paperclip size={16} color="#A89BA1" />
                 </View>
               </View>
 
@@ -351,13 +361,13 @@ export default function DirectChatScreen() {
                 onPress={() => void handleSend()}
                 className={`h-11 w-11 rounded-full items-center justify-center active:opacity-85 ${
                   draft.trim()
-                    ? 'bg-[#1B5EFF]'
-                    : 'bg-[#F1F5F9] border border-[#E2E8F0]'
+                    ? 'bg-[#E11D48]'
+                    : 'bg-[#F7F1F3] dark:bg-white/10 border border-[#ECE3E6] dark:border-white/10'
                 }`}
               >
                 <Send
                   size={17}
-                  color={draft.trim() ? '#FFFFFF' : '#94A3B8'}
+                  color={draft.trim() ? '#FFFFFF' : '#A89BA1'}
                 />
               </Pressable>
             </View>

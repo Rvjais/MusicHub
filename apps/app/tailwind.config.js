@@ -7,14 +7,16 @@ module.exports = {
     extend: {
       colors: {
         brand: {
-          canvas: '#F5F7FA',
+          canvas: '#FBF7F8',
           card: '#FFFFFF',
-          soft: '#EFF3F8',
-          blue: '#1B5EFF',
-          blueDark: '#1246CC',
-          ink: '#0F172A',
-          muted: '#64748B',
-          sos: '#EF4444',
+          soft: '#F5EEF0',
+          rose: '#FF375C',
+          roseStrong: '#E11D48',
+          roseDeep: '#BE123C',
+          gold: '#FCB404',
+          ink: '#1C1418',
+          muted: '#786C72',
+          sos: '#F04E14',
         },
       },
       fontFamily: {

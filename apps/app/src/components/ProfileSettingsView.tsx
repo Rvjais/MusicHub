@@ -8,6 +8,8 @@ import {
   MapPin,
   RefreshCw,
 } from 'lucide-react-native';
+import { InkIcon } from '@/components/InkIcon';
+import { SocialLinks } from '@/components/SocialLinks';
 import React, { useState } from 'react';
 import {
   Image,
@@ -20,6 +22,7 @@ import {
 import { PUNJAB_CITIES, getInitials, type Profile } from '@showwale/shared';
 import { AppHeader } from '@/components/AppHeader';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { CONTENT_MAX_WIDTH, shadow } from '@/theme/glass';
 
 function ProfileForm({
   profile,
@@ -104,9 +107,15 @@ function ProfileForm({
 
   return (
     <ScrollView className="flex-1 px-4 pt-4">
-      <View className="max-w-3xl w-full self-center pb-14">
+      <View
+        className="w-full self-center pb-14"
+        style={{ maxWidth: CONTENT_MAX_WIDTH }}
+      >
         {/* Clean Account Pass Card */}
-        <View className="rounded-3xl bg-white border border-[#E5EAF2] p-5 mb-4 shadow-sm">
+        <View
+          className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-4"
+          style={shadow.md}
+        >
           <View className="flex-row items-center gap-4">
             <Pressable
               disabled={uploadingPhoto}
@@ -116,36 +125,36 @@ function ProfileForm({
               {profile?.avatar_url ? (
                 <Image
                   source={{ uri: profile.avatar_url }}
-                  className="h-20 w-20 rounded-full bg-[#F1F5F9] border-2 border-[#1B5EFF]"
+                  className="h-20 w-20 rounded-full bg-[#F7F1F3] dark:bg-white/10 border-2 border-[#E11D48]"
                   style={{ width: 80, height: 80, borderRadius: 40, flexShrink: 0 }}
                   resizeMode="cover"
                 />
               ) : (
-                <View className="h-20 w-20 rounded-full bg-[#EEF4FF] border-2 border-[#1B5EFF] items-center justify-center">
-                  <Text className="font-display text-xl font-extrabold text-[#1B5EFF]">
+                <View className="h-20 w-20 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border-2 border-[#E11D48] items-center justify-center">
+                  <Text className="font-display text-xl font-extrabold text-[#E11D48] dark:text-[#FF8FA5]">
                     {getInitials(profile?.full_name || 'SW')}
                   </Text>
                 </View>
               )}
-              <View className="absolute bottom-0 right-0 h-7 w-7 rounded-full bg-[#1B5EFF] border-2 border-white items-center justify-center">
+              <View className="absolute bottom-0 right-0 h-7 w-7 rounded-full bg-[#E11D48] border-2 border-white items-center justify-center">
                 <Camera size={13} color="#FFFFFF" />
               </View>
             </Pressable>
 
             <View className="flex-1">
-              <View className="self-start rounded-full bg-[#EEF4FF] px-2.5 py-0.5 mb-1">
-                <Text className="text-[11px] font-bold text-[#1B5EFF]">
+              <View className="self-start rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 px-2.5 py-0.5 mb-1">
+                <Text className="text-[11px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
                   {profile?.role === 'artist'
                     ? 'Performing Artist'
                     : 'Event Manager'}
                 </Text>
               </View>
-              <Text className="font-display text-xl font-extrabold text-[#0F172A]">
-                {profile?.full_name || 'ShowWale Member'}
+              <Text className="font-display text-xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
+                {profile?.full_name || 'MehfilAdda Member'}
               </Text>
               <View className="flex-row items-center gap-1.5 mt-0.5">
-                <MapPin size={12} color="#64748B" />
-                <Text className="text-xs font-medium text-[#64748B]">
+                <MapPin size={12} color="#786C72" />
+                <Text className="text-xs font-medium text-[#786C72] dark:text-[#A89BA1]">
                   {profile?.city || 'Punjab'} ·{' '}
                   {mode === 'supabase' ? 'Live Sync' : 'Demo Mode'}
                 </Text>
@@ -156,10 +165,10 @@ function ProfileForm({
           <Pressable
             disabled={uploadingPhoto}
             onPress={() => void handlePickAvatar()}
-            className="mt-4 flex-row items-center justify-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 active:opacity-80"
+            className="mt-4 flex-row items-center justify-center gap-2 rounded-full border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] py-2.5 active:opacity-80"
           >
-            <Camera size={14} color="#0F172A" />
-            <Text className="text-xs font-bold text-[#0F172A]">
+            <InkIcon icon={Camera} size={14} />
+            <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
               {uploadingPhoto ? 'Uploading Photo...' : 'Change Profile Picture'}
             </Text>
           </Pressable>
@@ -167,7 +176,7 @@ function ProfileForm({
           {mode === 'demo' && (
             <Pressable
               onPress={() => void onSwitchRole()}
-              className="mt-2.5 flex-row items-center justify-center gap-2 rounded-full bg-[#1B5EFF] py-3 active:opacity-85"
+              className="mt-2.5 flex-row items-center justify-center gap-2 rounded-full bg-[#E11D48] py-3 active:opacity-85"
             >
               <RefreshCw size={14} color="#FFFFFF" />
               <Text className="text-xs font-bold text-white">
@@ -180,35 +189,38 @@ function ProfileForm({
           )}
         </View>
 
-        <View className="rounded-3xl bg-white border border-[#E5EAF2] p-5 mb-4 shadow-sm">
-          <Text className="font-display text-base font-extrabold text-[#0F172A] mb-4">
+        <View
+          className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-4"
+          style={shadow.md}
+        >
+          <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mb-4">
             Personal Details
           </Text>
 
-          <Text className="text-xs font-bold text-[#475569] mb-1.5">
+          <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
             Full Name
           </Text>
           <TextInput
             value={fullName}
             onChangeText={setFullName}
             placeholder="e.g., Harpreet Singh Gill"
-            placeholderTextColor="#94A3B8"
-            className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] mb-3"
+            placeholderTextColor="#A89BA1"
+            className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
           />
 
-          <Text className="text-xs font-bold text-[#475569] mb-1.5">
+          <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
             Phone Number (India)
           </Text>
           <TextInput
             value={phone}
             onChangeText={setPhone}
             placeholder="+91 98140 11223"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor="#A89BA1"
             keyboardType="phone-pad"
-            className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#0F172A] mb-3"
+            className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
           />
 
-          <Text className="text-xs font-bold text-[#475569] mb-2">
+          <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-2">
             Primary Punjab City
           </Text>
           <View className="flex-row flex-wrap gap-2 mb-4">
@@ -220,13 +232,13 @@ function ProfileForm({
                   onPress={() => setCity(item)}
                   className={`rounded-full px-3.5 py-1.5 border ${
                     selected
-                      ? 'bg-[#1B5EFF] border-[#1B5EFF]'
-                      : 'bg-[#F8FAFC] border-[#E2E8F0]'
+                      ? 'bg-[#E11D48] border-[#E11D48]'
+                      : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
                   }`}
                 >
                   <Text
                     className={`text-xs font-bold ${
-                      selected ? 'text-white' : 'text-[#475569]'
+                      selected ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                     }`}
                   >
                     {item}
@@ -240,17 +252,17 @@ function ProfileForm({
             <View
               className={`flex-row items-center gap-2 rounded-2xl border px-3 py-2.5 mb-3 ${
                 feedback.ok
-                  ? 'bg-[#ECFDF5] border-[#A7F3D0]'
-                  : 'bg-[#FEF2F2] border-[#FECACA]'
+                  ? 'bg-[#ECFDF5] dark:bg-[#10B981]/15 border-[#A7F3D0] dark:border-[#10B981]/40'
+                  : 'bg-[#FFF3EC] dark:bg-[#F04E14]/15 border-[#FFD3BF] dark:border-[#F04E14]/40'
               }`}
             >
               <CheckCircle2
                 size={15}
-                color={feedback.ok ? '#047857' : '#DC2626'}
+                color={feedback.ok ? '#047857' : '#C2390A'}
               />
               <Text
                 className={`text-xs font-semibold flex-1 ${
-                  feedback.ok ? 'text-[#047857]' : 'text-[#DC2626]'
+                  feedback.ok ? 'text-[#047857] dark:text-[#6EE7B7]' : 'text-[#C2390A] dark:text-[#FFAE8C]'
                 }`}
               >
                 {feedback.msg}
@@ -261,7 +273,7 @@ function ProfileForm({
           <Pressable
             disabled={saving}
             onPress={() => void handleSave()}
-            className="rounded-full bg-[#0F172A] py-3.5 items-center active:opacity-85"
+            className="rounded-full bg-[#1C1418] dark:bg-[#43393E] py-3.5 items-center active:opacity-85"
           >
             <Text className="text-xs font-bold text-white">
               {saving ? 'Saving...' : 'Save Account Details'}
@@ -269,33 +281,38 @@ function ProfileForm({
           </Pressable>
         </View>
 
-        <View className="rounded-3xl bg-white border border-[#E5EAF2] p-5 mb-4 shadow-sm">
+        <View
+          className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-4"
+          style={shadow.md}
+        >
           <View className="flex-row items-center gap-2">
-            <BellRing size={18} color="#EF4444" />
-            <Text className="font-display text-base font-extrabold text-[#0F172A]">
+            <BellRing size={18} color="#F04E14" />
+            <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
               SOS Alerts & Push Notifications
             </Text>
           </View>
-          <Text className="mt-1.5 text-xs text-[#64748B] leading-5">
+          <Text className="mt-1.5 text-xs text-[#786C72] dark:text-[#A89BA1] leading-5">
             Status:{' '}
-            <Text className="font-bold text-[#0F172A]">{pushStatus}</Text>
+            <Text className="font-bold text-[#1C1418] dark:text-[#F7F1F3]">{pushStatus}</Text>
           </Text>
           <Pressable
             onPress={() => void enablePushNotifications()}
-            className="mt-3 rounded-full border border-[#C7D7FE] bg-[#EEF4FF] py-2.5 items-center active:opacity-80"
+            className="mt-3 rounded-full border border-[#FFC9D3] dark:border-[#E11D48]/40 bg-[#FFF0F3] dark:bg-[#E11D48]/20 py-2.5 items-center active:opacity-80"
           >
-            <Text className="text-xs font-bold text-[#1B5EFF]">
+            <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
               Sync Push Token & SOS Channel
             </Text>
           </Pressable>
         </View>
 
+        <SocialLinks />
+
         <Pressable
           onPress={() => void onSignOut()}
-          className="flex-row items-center justify-center gap-2 rounded-full border border-[#FECACA] bg-[#FEF2F2] py-3.5 active:opacity-80"
+          className="flex-row items-center justify-center gap-2 rounded-full border border-[#FFD3BF] dark:border-[#F04E14]/40 bg-[#FFF3EC] dark:bg-[#F04E14]/15 py-3.5 active:opacity-80"
         >
-          <LogOut size={16} color="#DC2626" />
-          <Text className="text-xs font-bold text-[#DC2626]">Sign Out</Text>
+          <LogOut size={16} color="#C2390A" />
+          <Text className="text-xs font-bold text-[#C2390A] dark:text-[#FFAE8C]">Sign Out</Text>
         </Pressable>
       </View>
     </ScrollView>
@@ -328,7 +345,7 @@ export function ProfileSettingsView() {
   };
 
   return (
-    <View className="flex-1 bg-[#F5F7FA]">
+    <View className="flex-1">
       <AppHeader
         title="Profile & Settings"
         subtitle={

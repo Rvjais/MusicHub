@@ -1,5 +1,6 @@
 import { Redirect, Stack } from 'expo-router';
 import React from 'react';
+import { ScreenBackground } from '@/components/glass/ScreenBackground';
 import { useShowWale } from '@/context/ShowWaleContext';
 
 export default function AuthLayout() {
@@ -12,5 +13,14 @@ export default function AuthLayout() {
     return <Redirect href="/performer" />;
   }
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  // Opaque themed backdrop per screen (a nested Stack otherwise paints the
+  // navigator's default grey card behind login / register).
+  return (
+    <Stack
+      screenOptions={{ headerShown: false }}
+      screenLayout={({ children }) => (
+        <ScreenBackground>{children}</ScreenBackground>
+      )}
+    />
+  );
 }

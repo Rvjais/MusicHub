@@ -2,7 +2,7 @@
   "name": "showwale-monorepo",
   "version": "1.0.0",
   "private": true,
-  "description": "ShowWale — Cross-Platform Artist Booking & SOS Event Platform (Punjab Launch)",
+  "description": "MehfilAdda — Cross-Platform Artist Booking & SOS Event Platform (Punjab Launch)",
   "scripts": {
     "dev:web": "npm --prefix apps/web run dev",
     "dev:app": "npm --prefix apps/app run web",

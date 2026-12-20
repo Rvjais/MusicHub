@@ -160,7 +160,7 @@ export function ReelVideoCard({
   return (
     <View
       style={{ height }}
-      className="w-full relative bg-[#0B1120] overflow-hidden"
+      className="w-full relative bg-[#150F12] overflow-hidden"
     >
       {/* Video / Fallback Stage Surface */}
       {reel.isDirectVideo && isActive ? (
@@ -185,7 +185,7 @@ export function ReelVideoCard({
 
       {/* Subtle top & bottom gradient scrims for practical readability */}
       <LinearGradient
-        colors={['rgba(15,23,42,0.52)', 'transparent', 'rgba(15,23,42,0.92)']}
+        colors={['rgba(28,20,24,0.52)', 'transparent', 'rgba(28,20,24,0.92)']}
         locations={[0, 0.42, 1]}
         style={{
           position: 'absolute',
@@ -205,9 +205,9 @@ export function ReelVideoCard({
         {(manuallyPaused || !reel.isDirectVideo) && (
           <View className="h-16 w-16 rounded-full bg-white/90 items-center justify-center shadow-lg">
             {reel.isDirectVideo ? (
-              <Play size={26} color="#0F172A" fill="#0F172A" />
+              <Play size={26} color="#1C1418" fill="#1C1418" />
             ) : (
-              <ExternalLink size={24} color="#0F172A" />
+              <ExternalLink size={24} color="#1C1418" />
             )}
           </View>
         )}
@@ -249,7 +249,7 @@ export function ReelVideoCard({
       <View className="absolute right-3.5 bottom-28 items-center gap-3.5">
         <Pressable onPress={onOpenProfile} className="items-center">
           <View
-            className="h-11 w-11 rounded-full border-2 border-white overflow-hidden bg-slate-800 items-center justify-center"
+            className="h-11 w-11 rounded-full border-2 border-white overflow-hidden bg-stone-800 items-center justify-center"
             style={{ width: 44, height: 44, borderRadius: 22, overflow: 'hidden', flexShrink: 0 }}
           >
             {avatarUri ? (
@@ -265,7 +265,7 @@ export function ReelVideoCard({
               </Text>
             )}
           </View>
-          <View className="bg-[#1B5EFF] rounded-full px-1.5 py-0.5 -mt-2 border border-white">
+          <View className="bg-[#E11D48] rounded-full px-1.5 py-0.5 -mt-2 border border-white">
             <Text className="text-[9px] font-extrabold text-white">VIEW</Text>
           </View>
         </Pressable>
@@ -275,7 +275,7 @@ export function ReelVideoCard({
             <View
               className={`h-11 w-11 rounded-full border items-center justify-center ${
                 isSaved
-                  ? 'bg-[#EF4444] border-[#EF4444]'
+                  ? 'bg-[#F04E14] border-[#F04E14]'
                   : 'bg-white/20 border-white/25'
               }`}
             >
@@ -335,7 +335,7 @@ export function ReelVideoCard({
             {reel.artist.stage_name}
           </Text>
           {reel.artist.is_verified && (
-            <BadgeCheck size={17} color="#1B5EFF" fill="#FFFFFF" />
+            <BadgeCheck size={17} color="#E11D48" fill="#FFFFFF" />
           )}
         </Pressable>
 
@@ -346,12 +346,12 @@ export function ReelVideoCard({
             </Text>
           </View>
           <View className="flex-row items-center gap-1">
-            <MapPin size={11} color="#CBD5E1" />
-            <Text className="text-[11px] font-medium text-slate-200">
+            <MapPin size={11} color="#DACFD4" />
+            <Text className="text-[11px] font-medium text-stone-200">
               {reel.artist.profile?.city || 'Punjab'}
             </Text>
           </View>
-          <View className="rounded-full bg-[#1B5EFF] px-2.5 py-0.5">
+          <View className="rounded-full bg-[#E11D48] px-2.5 py-0.5">
             <Text className="text-[11px] font-bold text-white">
               {formatINR(reel.artist.base_charge)} base
             </Text>
@@ -359,7 +359,7 @@ export function ReelVideoCard({
         </View>
 
         {reel.media.title ? (
-          <Text className="text-xs text-slate-200 mb-3" numberOfLines={2}>
+          <Text className="text-xs text-stone-200 mb-3" numberOfLines={2}>
             {reel.media.title}
           </Text>
         ) : null}
@@ -369,15 +369,15 @@ export function ReelVideoCard({
             onPress={onOpenProfile}
             className="flex-row items-center gap-1.5 rounded-full bg-white px-4 py-2.5 active:opacity-85"
           >
-            <UserRound size={14} color="#0F172A" />
-            <Text className="text-xs font-bold text-[#0F172A]">
+            <UserRound size={14} color="#1C1418" />
+            <Text className="text-xs font-bold text-[#1C1418]">
               View Profile
             </Text>
           </Pressable>
 
           <Pressable
             onPress={onBookNow}
-            className="flex-row items-center gap-1.5 rounded-full bg-[#1B5EFF] px-4 py-2.5 active:opacity-90"
+            className="flex-row items-center gap-1.5 rounded-full bg-[#E11D48] px-4 py-2.5 active:opacity-90"
           >
             <CalendarCheck size={14} color="#FFFFFF" />
             <Text className="text-xs font-bold text-white">Book Artist</Text>
@@ -426,8 +426,8 @@ export function InlineReelModal({
       onRequestClose={onClose}
     >
       <View className="flex-1 bg-black/85 items-center justify-center p-4">
-        <View className="w-full max-w-sm rounded-3xl overflow-hidden bg-[#0F172A] border border-white/15">
-          <View className="flex-row items-center justify-between px-4 py-3 bg-[#0F172A] border-b border-white/10">
+        <View className="w-full max-w-sm rounded-3xl overflow-hidden bg-[#1C1418] border border-white/15">
+          <View className="flex-row items-center justify-between px-4 py-3 bg-[#1C1418] border-b border-white/10">
             <Text
               className="text-xs font-bold text-white flex-1 pr-3"
               numberOfLines={1}
@@ -453,13 +453,13 @@ export function InlineReelModal({
               />
             ) : (
               <View className="p-6 items-center">
-                <Text className="text-xs text-slate-300 text-center mb-4">
+                <Text className="text-xs text-stone-300 text-center mb-4">
                   This reel is hosted on an external platform.
                 </Text>
                 {videoUrl ? (
                   <Pressable
                     onPress={() => void Linking.openURL(videoUrl)}
-                    className="rounded-full bg-[#1B5EFF] px-5 py-2.5"
+                    className="rounded-full bg-[#E11D48] px-5 py-2.5"
                   >
                     <Text className="text-xs font-bold text-white">
                       Open Video Link

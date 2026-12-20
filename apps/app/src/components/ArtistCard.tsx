@@ -31,10 +31,17 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
   return (
     <Pressable
       onPress={onPress}
-      className="bg-white rounded-3xl overflow-hidden border border-[#E5EAF2] mb-4 active:opacity-95 shadow-sm"
+      className="bg-white/80 dark:bg-[#241B1F]/80 rounded-3xl overflow-hidden border border-white/60 dark:border-white/10 mb-4 active:opacity-95"
+      style={{
+        shadowColor: '#2D2428',
+        shadowOpacity: 0.08,
+        shadowRadius: 18,
+        shadowOffset: { width: 0, height: 9 },
+        elevation: 3,
+      }}
     >
-      {/* Clean Showcase Hero Image */}
-      <View className="relative h-56 bg-[#EEF3F8]">
+      {/* Showcase hero image */}
+      <View className="relative h-56 bg-[#F5EEF0] dark:bg-white/10">
         <Image
           source={{ uri: coverUri }}
           className="w-full h-full"
@@ -44,7 +51,7 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
         <View className="absolute top-3.5 left-3.5 right-3.5 flex-row items-center justify-between gap-2">
           <View className="flex-row items-center gap-1.5">
             {artist.is_sos_available && (
-              <View className="bg-[#EF4444] px-2.5 py-1 rounded-full">
+              <View className="bg-[#F04E14] px-2.5 py-1 rounded-full">
                 <Text className="text-[11px] font-bold text-white">
                   SOS Ready
                 </Text>
@@ -60,9 +67,9 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
             )}
           </View>
 
-          <View className="bg-white/95 px-2.5 py-1 rounded-full flex-row items-center gap-1">
-            <Star size={12} color="#F59E0B" fill="#F59E0B" />
-            <Text className="text-xs font-bold text-[#0F172A]">
+          <View className="bg-white/95 dark:bg-[#1D1519] px-2.5 py-1 rounded-full flex-row items-center gap-1">
+            <Star size={12} color="#FCB404" fill="#FCB404" />
+            <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
               {Number(artist.rating_avg).toFixed(1)}
             </Text>
           </View>
@@ -73,30 +80,30 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
         <View className="flex-row items-center gap-3">
           <Image
             source={{ uri: avatarUri }}
-            className="h-11 w-11 rounded-full bg-[#EEF3F8] border border-[#E2E8F0]"
+            className="h-11 w-11 rounded-full bg-[#F5EEF0] dark:bg-white/10 border border-[#ECE3E6] dark:border-white/10"
             style={{ width: 44, height: 44, borderRadius: 22, flexShrink: 0 }}
             resizeMode="cover"
           />
           <View className="flex-1">
             <View className="flex-row items-center gap-1.5">
               <Text
-                className="font-display text-lg font-extrabold text-[#0F172A] tracking-tight"
+                className="font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3] tracking-tight"
                 numberOfLines={1}
               >
                 {artist.stage_name}
               </Text>
               {artist.is_verified && (
-                <BadgeCheck size={17} color="#1B5EFF" fill="#EEF4FF" />
+                <BadgeCheck size={17} color="#E11D48" fill="#FFF0F3" />
               )}
             </View>
 
             <View className="flex-row items-center gap-1.5 mt-0.5">
-              <Text className="text-xs font-semibold text-[#1B5EFF]">
+              <Text className="text-xs font-semibold text-[#E11D48] dark:text-[#FF8FA5]">
                 {artist.category}
               </Text>
-              <Text className="text-xs text-[#94A3B8]">·</Text>
-              <MapPin size={11} color="#64748B" />
-              <Text className="text-xs text-[#64748B]">
+              <Text className="text-xs text-[#A89BA1] dark:text-[#786C72]">·</Text>
+              <MapPin size={11} color="#786C72" />
+              <Text className="text-xs text-[#786C72] dark:text-[#A89BA1]">
                 {artist.profile?.city || artist.cities_covered?.[0]} ·{' '}
                 {artist.experience_years} yrs exp
               </Text>
@@ -104,7 +111,7 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
           </View>
         </View>
 
-        <Text className="text-xs text-[#64748B] leading-5 mt-3" numberOfLines={2}>
+        <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] leading-5 mt-3" numberOfLines={2}>
           {artist.bio || 'Verified Punjab live performer available for bookings.'}
         </Text>
 
@@ -112,26 +119,26 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
           {(artist.event_types || []).slice(0, 3).map((ev) => (
             <View
               key={ev}
-              className="bg-[#F1F5F9] px-2.5 py-1 rounded-full"
+              className="bg-[#F7F1F3] dark:bg-white/10 px-2.5 py-1 rounded-full"
             >
-              <Text className="text-[11px] font-semibold text-[#475569]">
+              <Text className="text-[11px] font-semibold text-[#594E54] dark:text-[#DACFD4]">
                 {ev}
               </Text>
             </View>
           ))}
         </View>
 
-        <View className="flex-row items-center justify-between border-t border-[#E5EAF2] pt-3.5 mt-4">
+        <View className="flex-row items-center justify-between border-t border-[#EEE5E8] dark:border-white/10 pt-3.5 mt-4">
           <View>
-            <Text className="text-[11px] font-medium text-[#64748B]">
+            <Text className="text-[11px] font-medium text-[#786C72] dark:text-[#A89BA1]">
               Starting from
             </Text>
-            <Text className="font-display text-lg font-extrabold text-[#0F172A]">
+            <Text className="font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
               {formatINR(artist.base_charge)}
             </Text>
           </View>
 
-          <View className="rounded-full bg-[#1B5EFF] px-4 py-2.5 flex-row items-center gap-1.5">
+          <View className="rounded-full bg-[#E11D48] px-4 py-2.5 flex-row items-center gap-1.5">
             <Text className="text-xs font-bold text-white">View Profile</Text>
             <ArrowUpRight size={14} color="#FFFFFF" />
           </View>

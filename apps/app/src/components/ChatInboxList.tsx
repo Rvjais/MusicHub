@@ -5,53 +5,71 @@ import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { formatRelativeTime, getInitials } from '@showwale/shared';
 import { AppHeader } from '@/components/AppHeader';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { CONTENT_MAX_WIDTH, shadow, useResponsive } from '@/theme/glass';
 
 export function ChatInboxList({ title }: { title: string }) {
   const router = useRouter();
   const { conversations, profile } = useShowWale();
+  const { columns } = useResponsive();
+  const gridColumns = Math.min(columns, 2);
 
   return (
-    <View className="flex-1 bg-[#F5F7FA]">
+    <View className="flex-1">
       <AppHeader
         title={title}
         subtitle="Direct event logistics & backstage messaging"
       />
       <ScrollView className="flex-1 px-4 pt-4">
-        <View className="max-w-5xl w-full self-center pb-12">
+        <View
+          className="w-full self-center pb-12"
+          style={{ maxWidth: CONTENT_MAX_WIDTH }}
+        >
           {conversations.length === 0 ? (
-            <View className="mt-10 items-center rounded-3xl border border-dashed border-[#CBD5E1] bg-white p-8">
-              <View className="h-14 w-14 rounded-2xl bg-[#EEF4FF] items-center justify-center">
-                <MessageSquareText size={26} color="#1B5EFF" />
+            <View className="mt-10 items-center rounded-3xl border border-dashed border-[#DACFD4] dark:border-white/15 bg-white/70 dark:bg-white/[0.08] p-8">
+              <View className="h-14 w-14 rounded-2xl bg-[#FFF0F3] dark:bg-[#E11D48]/20 items-center justify-center">
+                <MessageSquareText size={26} color="#E11D48" />
               </View>
-              <Text className="mt-4 font-display text-lg font-extrabold text-[#0F172A]">
+              <Text className="mt-4 font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
                 No conversations yet
               </Text>
-              <Text className="mt-1 text-center text-sm text-[#64748B]">
+              <Text className="mt-1 text-center text-sm text-[#786C72] dark:text-[#A89BA1]">
                 {profile?.role === 'manager'
                   ? 'Open any Punjab artist profile or Reel and tap Message to discuss setlists and rates.'
                   : 'Incoming manager inquiries and SOS gig threads appear here automatically.'}
               </Text>
             </View>
           ) : (
-            conversations.map((thread) => {
-              const displayName =
-                thread.peerStageName || thread.peer.full_name;
-              return (
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                justifyContent:
+                  gridColumns === 1 ? 'flex-start' : 'space-between',
+              }}
+            >
+              {conversations.map((thread) => {
+                const displayName =
+                  thread.peerStageName || thread.peer.full_name;
+                return (
+                  <View
+                    key={thread.peer.id}
+                    style={{ width: gridColumns === 1 ? '100%' : '48.8%' }}
+                  >
                 <Pressable
-                  key={thread.peer.id}
                   onPress={() => router.push(`/chat/${thread.peer.id}`)}
-                  className="flex-row items-center gap-3.5 bg-white rounded-3xl border border-[#E5EAF2] p-4 mb-3 active:opacity-90 shadow-sm"
+                  className="flex-row items-center gap-3.5 bg-white/80 dark:bg-[#241B1F]/80 rounded-3xl border border-white/60 dark:border-white/10 p-4 mb-3 active:opacity-90"
+                  style={shadow.sm}
                 >
                   {thread.peer.avatar_url ? (
                     <Image
                       source={{ uri: thread.peer.avatar_url }}
-                      className="h-12 w-12 rounded-full bg-[#F1F5F9] border border-[#E2E8F0]"
+                      className="h-12 w-12 rounded-full bg-[#F7F1F3] dark:bg-white/10 border border-[#ECE3E6] dark:border-white/10"
                       style={{ width: 48, height: 48, borderRadius: 24, flexShrink: 0 }}
                       resizeMode="cover"
                     />
                   ) : (
-                    <View className="h-12 w-12 rounded-full bg-[#EEF4FF] items-center justify-center">
-                      <Text className="text-sm font-extrabold text-[#1B5EFF]">
+                    <View className="h-12 w-12 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 items-center justify-center">
+                      <Text className="text-sm font-extrabold text-[#E11D48] dark:text-[#FF8FA5]">
                         {getInitials(displayName)}
                       </Text>
                     </View>
@@ -60,17 +78,17 @@ export function ChatInboxList({ title }: { title: string }) {
                   <View className="flex-1">
                     <View className="flex-row items-center justify-between gap-2">
                       <Text
-                        className="text-sm font-extrabold text-[#0F172A] flex-1"
+                        className="text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3] flex-1"
                         numberOfLines={1}
                       >
                         {displayName}
                       </Text>
-                      <Text className="text-[11px] font-medium text-[#94A3B8]">
+                      <Text className="text-[11px] font-medium text-[#A89BA1] dark:text-[#786C72]">
                         {formatRelativeTime(thread.lastMessage.created_at)}
                       </Text>
                     </View>
 
-                    <Text className="text-xs font-semibold text-[#1B5EFF] mt-0.5">
+                    <Text className="text-xs font-semibold text-[#E11D48] dark:text-[#FF8FA5] mt-0.5">
                       {thread.peerCategory
                         ? `${thread.peerCategory} · ${thread.peer.city}`
                         : `Event Manager · ${thread.peer.city}`}
@@ -80,15 +98,15 @@ export function ChatInboxList({ title }: { title: string }) {
                       <Text
                         className={`text-xs flex-1 ${
                           thread.unreadCount > 0
-                            ? 'font-bold text-[#0F172A]'
-                            : 'text-[#64748B]'
+                            ? 'font-bold text-[#1C1418] dark:text-[#F7F1F3]'
+                            : 'text-[#786C72] dark:text-[#A89BA1]'
                         }`}
                         numberOfLines={1}
                       >
                         {thread.lastMessage.content}
                       </Text>
                       {thread.unreadCount > 0 && (
-                        <View className="min-w-5 h-5 px-1.5 rounded-full bg-[#1B5EFF] items-center justify-center">
+                        <View className="min-w-5 h-5 px-1.5 rounded-full bg-[#E11D48] items-center justify-center">
                           <Text className="text-[11px] font-bold text-white">
                             {thread.unreadCount}
                           </Text>
@@ -97,8 +115,10 @@ export function ChatInboxList({ title }: { title: string }) {
                     </View>
                   </View>
                 </Pressable>
-              );
-            })
+                  </View>
+                );
+              })}
+            </View>
           )}
         </View>
       </ScrollView>

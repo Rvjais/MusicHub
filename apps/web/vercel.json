@@ -1,0 +1,4 @@
+{
+  "installCommand": "npm install && npm install --prefix ../app",
+  "buildCommand": "npm run build:vercel"
+}

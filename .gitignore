@@ -18,6 +18,8 @@ expo-env.d.ts
 # Next.js
 apps/web/.next/
 apps/web/out/
+# Expo web app copied in by apps/web/scripts/build-with-app.mjs
+apps/web/public/app/
 
 # Environment variables
 .env

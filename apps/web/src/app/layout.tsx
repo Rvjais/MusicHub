@@ -21,17 +21,17 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ShowWale — Book Verified Punjab Artists, Stage Reels & Urgent SOS",
+  title: "MehfilAdda — Book Verified Punjab Artists, Stage Reels & Urgent SOS",
   description:
     "Search Punjab Singers, DJs, Live Bands, Dhol Squads & Comedians across Ludhiana, Chandigarh, Amritsar, Jalandhar & Patiala. Watch live Reels and launch the booking app.",
   openGraph: {
-    title: "ShowWale — Punjab Live Artist Booking & Urgent SOS",
+    title: "MehfilAdda — Punjab Live Artist Booking & Urgent SOS",
     description:
       "Browse verified artists, watch stage Reels, and launch directly into bookings & 90-second SOS rescue.",
     type: "website",
     locale: "en_IN",
-    siteName: "ShowWale",
-    images: ["/brand-logo.png"],
+    siteName: "MehfilAdda",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "MehfilAdda" }],
   },
 };
 
@@ -44,8 +44,17 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${plusJakarta.variable} ${plusJakartaDisplay.variable} ${jetbrainsMono.variable} scroll-smooth antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-screen bg-[#F5F7FA] text-[#0F172A] font-sans selection:bg-[#1B5EFF] selection:text-white overflow-x-hidden">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(localStorage.getItem('showwale-theme')==='dark'){document.documentElement.classList.add('dark')}}catch(e){}",
+          }}
+        />
+      </head>
+      <body className="min-h-screen text-ink font-sans selection:bg-[#E11D48] selection:text-white overflow-x-hidden">
         {children}
       </body>
     </html>

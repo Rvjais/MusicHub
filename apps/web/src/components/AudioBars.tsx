@@ -7,7 +7,7 @@ const HEIGHTS = [
 
 export function AudioBars({
   bars = 24,
-  colorClass = "bg-[#1B5EFF]",
+  colorClass = "bg-[#E11D48]",
   heightClass = "h-8",
 }: {
   bars?: number;

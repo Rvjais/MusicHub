@@ -17,9 +17,7 @@ export function BrandLogo({
         borderRadius: radius,
         overflow: 'hidden',
         flexShrink: 0,
-        borderWidth: 1,
-        borderColor: '#E2E8F0',
-        backgroundColor: '#1B5EFF',
+        backgroundColor: '#FF375C',
       }}
     >
       <Image
