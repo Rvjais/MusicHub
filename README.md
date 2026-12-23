@@ -27,9 +27,10 @@ ShowWale/
 ## Key Features Implemented
 
 ### 1. Marketing Website (`apps/web`)
-- Localized Punjab event-industry landing page with SEO metadata, `sitemap.xml`, and `robots.txt`.
-- Interactive Punjab artist roster filterable by category (`Singer`, `DJ`, `Live Band`, `Dhol Player`, `Bhangra Group`, `Stand-up Comedian`) and Punjab city.
-- Live SOS Rescue Dispatch simulator card & direct launch links into the Expo Web App.
+- Photo-led landing page with a scroll-driven 3D stage and a short curtain-opening animation (once per tab, skipped for reduced motion).
+- About, Contact and policy pages (`/legal/terms`, `privacy`, `cancellations`, `artist-terms`, `guidelines`), SEO metadata, `sitemap.xml` and `robots.txt`.
+- **Business details live in `apps/web/src/lib/site.ts`.** Blank fields are hidden. The contact form appears once `email` or `whatsapp` is set.
+- The artist spotlight appears once the database has at least three artists. Browsing and booking stay in the app.
 
 ### 2. Unified Web & Android Application (`apps/app`)
 - **Authentication & Role Routing:** Email + password sign-up and sign-in (with an optional confirmation email, controlled by Supabase's "Confirm email" setting), routing dynamically to `/manager` or `/performer`. Phone/SMS OTP was removed from the UI; the old helpers are still in `ShowWaleContext` but nothing calls them. Includes **Interactive Punjab Sandbox Mode** when Supabase credentials are not yet configured so every workflow can be tested immediately.

@@ -20,7 +20,7 @@ import {
  * live from the DOM:
  *   • the hero box   ([data-stage-anchor="hero"]) where all models cluster
  *   • its own box    ([data-stage-anchor="<id>"]) beside its feature copy
- * Scrolling the first screen spreads the cluster out to the screen edges,
+ * Scrolling the first screen spreads the cluster out past the screen edges,
  * where each instrument waits. When its own section scrolls into view it
  * flies in and docks next to the text that describes it, then travels with
  * that section.
@@ -41,12 +41,12 @@ interface ModelDef {
 }
 
 const MODELS: ModelDef[] = [
-  { id: "mic", node: <Microphone />, cluster: [0, 0.1, 0.7], clusterScale: 1.12, fan: [0, -0.2] },
+  { id: "mic", node: <Microphone />, cluster: [0, 0.1, 0.7], clusterScale: 1.12, fan: [0.98, -0.2] },
   { id: "guitar", node: <Guitar />, cluster: [-1.55, 0.2, -0.2], clusterScale: 1.05, fan: [-0.98, 0.3] },
   { id: "headphones", node: <Headphones />, cluster: [1.5, 0.45, -0.1], clusterScale: 0.92, fan: [0.98, 0.42] },
   { id: "dhol", node: <Dhol />, cluster: [0.95, -0.85, 0.4], clusterScale: 0.82, fan: [-0.98, -0.5] },
   { id: "flute", node: <Flute />, cluster: [-0.8, -0.95, 0.5], clusterScale: 0.82, fan: [0.98, -0.22] },
-  { id: "cards", node: <BookingCards />, cluster: [2.75, -0.45, -0.5], clusterScale: 0.72, fan: [0.97, -0.8] },
+  { id: "cards", node: <BookingCards />, cluster: [2.75, -0.45, -0.5], clusterScale: 0.72, fan: [-0.97, -0.8] },
 ];
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -77,6 +77,8 @@ function StageModels({ reducedMotion }: { reducedMotion: boolean }) {
   }, []);
 
   useFrame((state, delta) => {
+    // Hold the entrance until the opening curtain is up.
+    if (!document.documentElement.classList.contains("boot-done")) return;
     const now = state.clock.elapsedTime;
     if (started.current === null) started.current = now;
     const sinceStart = now - started.current;
@@ -125,10 +127,10 @@ function StageModels({ reducedMotion }: { reducedMotion: boolean }) {
       const clusterScale = clusterUnit * model.clusterScale * 0.92;
       const homeScale = home.fit / 2.9;
 
-      // On narrow screens there is no margin to wait in, so park off-screen.
+      // Wait just past the screen edge so nothing floats over the copy.
       const narrow = size.width < 900;
       // (2.1× keeps even the widest model fully past the edge on phones.)
-      const fx = model.fan[0] * (narrow ? 2.1 : 1) * (viewport.width / 2);
+      const fx = model.fan[0] * (narrow ? 2.1 : 1.45) * (viewport.width / 2);
       const fy = model.fan[1] * (viewport.height / 2);
       const fanScale = viewport.height * 0.062;
 
@@ -200,7 +202,7 @@ export default function StageScene() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed inset-0 z-0"
+      className="pointer-events-none fixed inset-0 z-10"
       style={{ contain: "strict" }}
     >
       <Canvas

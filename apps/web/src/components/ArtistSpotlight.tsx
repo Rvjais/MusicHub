@@ -25,34 +25,36 @@ function getArtistCovers(artist: ArtistListing): string[] {
 export function ArtistSpotlight({
   artists,
   appUrl,
+  sample,
 }: {
   artists: ArtistListing[];
   appUrl: string;
+  /** True when these are example profiles rather than live ones. */
+  sample: boolean;
 }) {
   const picks = artists.slice(0, 3);
-  if (picks.length === 0) return null;
+  // A half-empty row looks broken, so wait until there are three to show.
+  if (picks.length < 3) return null;
 
   return (
-    <section id="artists" className="relative py-16 sm:py-28">
+    <section id="artists" className="relative z-20 py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <div className="max-w-xl">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
-              A taste of the roster
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-              Three acts from the Punjab roster.
+            <h2 className="font-display text-4xl font-extrabold leading-none tracking-tight text-ink sm:text-6xl">
+              {sample ? "What a profile looks like" : "On MehfilAdda now"}
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-              This is only a preview. The full roster — with stage Reels,
-              packages and live availability — opens inside the MehfilAdda app.
+            <p className="mt-4 text-base leading-relaxed text-muted">
+              {sample
+                ? "Three sample profiles. Real ones, with Reels, packages and dates, are in the app."
+                : "Three acts to start with. Everyone else, with Reels, packages and dates, is in the app."}
             </p>
           </div>
           <a
             href={appUrl}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--divider)] bg-[var(--chip)] px-5 py-3 text-xs font-bold text-ink transition hover:border-[#E11D48] hover:text-accent"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--divider)] bg-[var(--chip)] px-6 py-3.5 text-sm font-bold text-ink transition hover:border-[#E11D48] hover:text-accent"
           >
-            See everyone in the app
+            See all artists
             <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         </div>
@@ -86,10 +88,13 @@ export function ArtistSpotlight({
                       <MapPin className="h-3.5 w-3.5" />
                       {artist.profile?.city ?? artist.cities_covered?.[0] ?? "Punjab"}
                     </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Star className="h-3.5 w-3.5 fill-[#FCB404] text-[#FCB404]" />
-                      {Number(artist.rating_avg).toFixed(1)}
-                    </span>
+                    {/* New profiles start with a default score; only show earned ones */}
+                    {artist.review_count > 0 && (
+                      <span className="inline-flex items-center gap-1">
+                        <Star className="h-3.5 w-3.5 fill-[#FCB404] text-[#FCB404]" />
+                        {Number(artist.rating_avg).toFixed(1)}
+                      </span>
+                    )}
                   </p>
                 </div>
               </div>

@@ -1,17 +1,17 @@
 import type { MetadataRoute } from "next";
+import { LEGAL_LINKS, getSiteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL &&
-      `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
-    "https://showwale.in";
+  const siteUrl = getSiteUrl();
+  const page = (path: string, priority: number) => ({
+    url: `${siteUrl}${path}`,
+    lastModified: new Date(),
+    priority,
+  });
   return [
-    {
-      url: siteUrl,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 1,
-    },
+    page("", 1),
+    page("/about", 0.6),
+    page("/contact", 0.6),
+    ...LEGAL_LINKS.map((l) => page(l.href, 0.3)),
   ];
 }

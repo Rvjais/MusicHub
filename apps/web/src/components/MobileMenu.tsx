@@ -74,14 +74,14 @@ export function MobileMenu({ links, appUrl, artistSignupUrl }: MobileMenuProps) 
               onClick={close}
               className="flex items-center justify-center rounded-full border border-[var(--divider)] bg-[var(--chip)] px-5 py-3 text-sm font-bold text-ink transition hover:border-[#E11D48] hover:text-accent"
             >
-              For Artists — get listed
+              List your act
             </a>
             <a
               href={appUrl}
               onClick={close}
               className="flex items-center justify-center gap-1.5 rounded-full bg-[#E11D48] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#BE123C]"
             >
-              Open Web App
+              Open the app
               <ArrowUpRight className="h-4 w-4" />
             </a>
           </div>
