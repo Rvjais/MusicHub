@@ -134,33 +134,27 @@ function SosBroadcastForm({
         <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
           Event Type
         </Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          className="mb-3"
-        >
-          <View className="flex-row gap-1.5">
-            {EVENT_TYPES.map((ev) => (
-              <Pressable
-                key={ev}
-                onPress={() => setEventType(ev)}
-                className={`rounded-full px-3.5 py-2 border ${
-                  eventType === ev
-                    ? 'bg-[#E11D48] border-[#E11D48]'
-                    : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
+        <View className="flex-row flex-wrap gap-1.5 mb-3">
+          {EVENT_TYPES.map((ev) => (
+            <Pressable
+              key={ev}
+              onPress={() => setEventType(ev)}
+              className={`rounded-full px-3.5 py-2 border ${
+                eventType === ev
+                  ? 'bg-[#E11D48] border-[#E11D48]'
+                  : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
+              }`}
+            >
+              <Text
+                className={`text-xs font-bold ${
+                  eventType === ev ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                 }`}
               >
-                <Text
-                  className={`text-xs font-bold ${
-                    eventType === ev ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
-                  }`}
-                >
-                  {ev}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        </ScrollView>
+                {ev}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
 
         <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
           Required Category
@@ -173,7 +167,7 @@ function SosBroadcastForm({
                 setCategory(cat);
                 onCategoryChange(cat);
               }}
-              className={`rounded-full px-3 py-1.5 border ${
+              className={`rounded-full px-3.5 py-2 border ${
                 category === cat
                   ? 'bg-[#F04E14] border-[#F04E14]'
                   : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
@@ -193,33 +187,27 @@ function SosBroadcastForm({
         <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
           Punjab City
         </Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          className="mb-3"
-        >
-          <View className="flex-row gap-1.5">
-            {PUNJAB_CITIES.slice(0, 7).map((c) => (
-              <Pressable
-                key={c}
-                onPress={() => setCity(c)}
-                className={`rounded-full px-3 py-1.5 border ${
-                  city === c
-                    ? 'bg-[#E11D48] border-[#E11D48]'
-                    : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
+        <View className="flex-row flex-wrap gap-1.5 mb-3">
+          {PUNJAB_CITIES.slice(0, 7).map((c) => (
+            <Pressable
+              key={c}
+              onPress={() => setCity(c)}
+              className={`rounded-full px-3.5 py-2 border ${
+                city === c
+                  ? 'bg-[#E11D48] border-[#E11D48]'
+                  : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
+              }`}
+            >
+              <Text
+                className={`text-xs font-bold ${
+                  city === c ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                 }`}
               >
-                <Text
-                  className={`text-xs font-bold ${
-                    city === c ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
-                  }`}
-                >
-                  {c}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        </ScrollView>
+                {c}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
 
         <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
           Venue Address

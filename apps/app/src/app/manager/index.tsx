@@ -68,7 +68,13 @@ export default function ManagerDiscoverScreen() {
     refreshData,
     switchDemoRole,
   } = useShowWale();
-  const { isDesktop, columns } = useResponsive();
+  const { isDesktop, columns, width } = useResponsive();
+  // Phones: icon-only mode switch so the city picker keeps its label.
+  const compact = width < 520;
+  // Small phones: drop the logo (and below 380px the bell, which duplicates
+  // the SOS tab) so the city pill keeps room for the city name.
+  const showHeaderLogo = !isDesktop && width >= 400;
+  const showBell = width >= 380;
 
   const [query, setQuery] = useState(
     typeof params.q === 'string' ? params.q : ''
@@ -202,7 +208,7 @@ export default function ManagerDiscoverScreen() {
           style={{ maxWidth: CONTENT_MAX_WIDTH }}
         >
           <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
-            {!isDesktop && <BrandLogo size={36} radius={11} />}
+            {showHeaderLogo && <BrandLogo size={36} radius={11} />}
             <Pressable
               onPress={() => setShowCityPicker((v) => !v)}
               className="flex-row items-center gap-2 rounded-full bg-white/70 dark:bg-white/[0.08] border border-white/60 dark:border-white/10 px-3.5 py-2 active:opacity-85 shrink"
@@ -211,6 +217,7 @@ export default function ManagerDiscoverScreen() {
               <MapPin size={14} color={palette.brandStrong} />
               <Text
                 className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]"
+                style={{ flexShrink: 1 }}
                 numberOfLines={1}
               >
                 {selectedCity === 'All'
@@ -225,24 +232,35 @@ export default function ManagerDiscoverScreen() {
             {mode === 'demo' && !isDesktop && (
               <Pressable
                 onPress={() => void handleSwitchDemo()}
-                className="flex-row items-center gap-1 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFC9D3] dark:border-[#E11D48]/40 px-3 py-1.5"
+                accessibilityRole="button"
+                accessibilityLabel="Switch to artist view"
+                style={compact ? { width: 38, height: 38 } : undefined}
+                className={`flex-row items-center justify-center gap-1 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFC9D3] dark:border-[#E11D48]/40 ${
+                  compact ? '' : 'px-3 py-1.5'
+                }`}
               >
-                <RefreshCw size={11} color={palette.brandStrong} />
-                <Text className="text-[11px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-                  Artist Mode
-                </Text>
+                <RefreshCw size={compact ? 15 : 11} color={palette.brandStrong} />
+                {!compact && (
+                  <Text className="text-[11px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
+                    Artist Mode
+                  </Text>
+                )}
               </Pressable>
             )}
 
             <ThemeToggle />
 
-            <Pressable
-              onPress={() => router.push('/manager/sos')}
-              style={[{ width: 38, height: 38 }, glassPill]}
-              className="rounded-full items-center justify-center"
-            >
-              <InkIcon icon={Bell} size={16} />
-            </Pressable>
+            {showBell && (
+              <Pressable
+                onPress={() => router.push('/manager/sos')}
+                accessibilityRole="button"
+                accessibilityLabel="SOS alerts"
+                style={[{ width: 38, height: 38 }, glassPill]}
+                className="rounded-full items-center justify-center"
+              >
+                <InkIcon icon={Bell} size={16} />
+              </Pressable>
+            )}
 
             <Pressable
               onPress={() => router.push('/manager/profile')}
@@ -311,9 +329,11 @@ export default function ManagerDiscoverScreen() {
             </View>
           )}
 
-          {/* Hero heading */}
-          <View className="flex-row items-end justify-between mb-4">
-            <View className="flex-1 pr-3">
+          {/* Hero heading — the Reels button drops below the copy on phones */}
+          <View
+            className={`mb-4 ${compact ? '' : 'flex-row items-end justify-between'}`}
+          >
+            <View className={compact ? '' : 'flex-1 pr-3'}>
               <View className="flex-row items-center gap-2 mb-1.5">
                 <View className="flex-row items-center gap-1.5 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFDDE4] dark:border-[#E11D48]/40 px-2.5 py-1">
                   <Sparkles size={11} color={palette.gold} />
@@ -335,7 +355,9 @@ export default function ManagerDiscoverScreen() {
             </View>
             <Pressable
               onPress={() => router.push('/manager/reels')}
-              className="flex-row items-center gap-1.5 rounded-full bg-[#E11D48] px-4 py-2.5 active:opacity-90"
+              className={`flex-row items-center gap-1.5 rounded-full bg-[#E11D48] px-4 py-2.5 active:opacity-90 ${
+                compact ? 'self-start mt-3' : ''
+              }`}
               style={brandShadow}
             >
               <Clapperboard size={15} color="#FFFFFF" />

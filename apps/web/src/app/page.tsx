@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { ArtistSpotlight } from "@/components/ArtistSpotlight";
 import { LiveStageMonitor } from "@/components/LiveStageMonitor";
+import { MobileMenu } from "@/components/MobileMenu";
 import { StageCanvas } from "@/components/StageCanvas";
 import {
   Faq,
@@ -24,6 +25,13 @@ const MARQUEE_ITEMS = [
   "90s Urgent SOS Rescue",
 ];
 
+const NAV_LINKS = [
+  { href: "#stage", label: "The Stage" },
+  { href: "#how", label: "How it works" },
+  { href: "#artists", label: "Artists" },
+  { href: "#sos-board", label: "SOS Rescue" },
+];
+
 export const dynamic = "force-dynamic";
 
 export default async function MarketingLandingPage() {
@@ -39,9 +47,9 @@ export default async function MarketingLandingPage() {
 
       {/* Glass Top Navigation */}
       <header className="glass-nav sticky top-0 z-50 border-b border-white/50">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-7">
-            <a href="#" className="flex items-center gap-2.5">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-7">
+            <a href="#" className="flex shrink-0 items-center gap-2.5">
               <Image
                 src="/brand-logo.png"
                 alt="MehfilAdda"
@@ -49,42 +57,44 @@ export default async function MarketingLandingPage() {
                 height={34}
                 className="h-8.5 w-8.5 rounded-xl object-cover shadow-xs"
               />
-              <span className="font-display text-lg font-extrabold tracking-tight text-ink">
+              <span className="whitespace-nowrap font-display text-lg font-extrabold tracking-tight text-ink">
                 Mehfil<span className="text-accent">Adda</span>
               </span>
             </a>
 
-            <nav className="hidden items-center gap-6 text-xs font-bold text-muted sm:flex">
-              <a href="#stage" className="hover:text-accent transition">
-                The Stage
-              </a>
-              <a href="#how" className="hover:text-accent transition">
-                How it works
-              </a>
-              <a href="#artists" className="hover:text-accent transition">
-                Artists
-              </a>
-              <a href="#sos-board" className="hover:text-accent transition">
-                SOS Rescue
-              </a>
+            <nav className="hidden items-center gap-6 whitespace-nowrap text-xs font-bold text-muted lg:flex">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="py-2 transition hover:text-accent"
+                >
+                  {link.label}
+                </a>
+              ))}
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
             <a
               href={artistSignupUrl}
-              className="hidden rounded-full border border-[var(--divider)] bg-[var(--chip)] px-4 py-2 text-xs font-bold text-ink transition hover:border-[#E11D48] hover:text-accent sm:inline-flex"
+              className="hidden whitespace-nowrap rounded-full border border-[var(--divider)] bg-[var(--chip)] px-4 py-2.5 text-xs font-bold text-ink transition hover:border-[#E11D48] hover:text-accent lg:inline-flex"
             >
               For Artists
             </a>
             <a
               href={appUrl}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#E11D48] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#BE123C]"
+              className="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-[#E11D48] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#BE123C] sm:inline-flex"
             >
               Open Web App
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
+            <MobileMenu
+              links={NAV_LINKS}
+              appUrl={appUrl}
+              artistSignupUrl={artistSignupUrl}
+            />
           </div>
         </div>
       </header>
@@ -116,9 +126,9 @@ export default async function MarketingLandingPage() {
         <LiveStageMonitor appBaseUrl={appUrl} />
 
         {/* Artist call-to-action */}
-        <section className="relative py-20">
+        <section className="relative py-14 sm:py-20">
           <div className="mx-auto max-w-5xl px-4 sm:px-6">
-            <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#FF4D6D] via-[#E11D48] to-[#BE123C] px-7 py-12 text-center text-white shadow-brand sm:px-14 sm:py-16">
+            <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#FF4D6D] via-[#E11D48] to-[#BE123C] px-5 py-12 text-center text-white shadow-brand sm:px-14 sm:py-16">
               <div className="bg-concert-grid absolute inset-0 opacity-30" />
               <Sparkle className="absolute left-[9%] top-9 h-7 w-7 opacity-90" />
               <Sparkle className="absolute right-[11%] top-16 h-4 w-4 opacity-80" />
@@ -183,19 +193,19 @@ export default async function MarketingLandingPage() {
           <div className="flex flex-wrap items-center justify-center gap-3">
             <a
               href={reelsUrl}
-              className="rounded-full border border-[var(--divider)] bg-[var(--chip)] px-5 py-2.5 text-xs font-bold text-ink hover:border-[#E11D48] hover:text-accent transition"
+              className="rounded-full border border-[var(--divider)] bg-[var(--chip)] px-5 py-3 text-xs font-bold text-ink hover:border-[#E11D48] hover:text-accent transition"
             >
               Watch Stage Reels
             </a>
             <a
               href={artistSignupUrl}
-              className="rounded-full border border-[var(--divider)] bg-[var(--chip)] px-5 py-2.5 text-xs font-bold text-ink hover:border-[#E11D48] hover:text-accent transition"
+              className="rounded-full border border-[var(--divider)] bg-[var(--chip)] px-5 py-3 text-xs font-bold text-ink hover:border-[#E11D48] hover:text-accent transition"
             >
               Artist Onboarding
             </a>
             <a
               href={appUrl}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#E11D48] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#BE123C]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#E11D48] px-6 py-3 text-xs font-bold text-white transition hover:bg-[#BE123C]"
             >
               Open Web App
               <ArrowUpRight className="h-4 w-4" />

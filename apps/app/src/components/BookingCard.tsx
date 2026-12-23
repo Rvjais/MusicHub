@@ -152,8 +152,10 @@ export function BookingCard({
         ) : null}
       </View>
 
-      <View className="flex-row items-center justify-between mt-3 pt-3 border-t border-white/60 dark:border-white/10">
-        <View>
+      {/* Fee + actions: the buttons wrap onto extra rows on narrow phones
+          instead of running off the card. */}
+      <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2.5 mt-3 pt-3 border-t border-white/60 dark:border-white/10">
+        <View className="shrink-0">
           <Text className="text-[11px] font-medium text-[#786C72] dark:text-[#A89BA1]">
             Agreed Fee
           </Text>
@@ -162,7 +164,10 @@ export function BookingCard({
           </Text>
         </View>
 
-        <View className="flex-row items-center gap-2 flex-wrap justify-end">
+        <View
+          className="flex-row items-center gap-2 flex-wrap justify-end"
+          style={{ flexShrink: 1, maxWidth: '100%' }}
+        >
           <Pressable
             onPress={onChat}
             className="flex-row items-center gap-1.5 rounded-full bg-[#F7F1F3] dark:bg-white/10 border border-[#ECE3E6] dark:border-white/10 px-3.5 py-2 active:opacity-80"

@@ -21,6 +21,7 @@ import {
   Image,
   Linking,
   Modal,
+  Platform,
   Pressable,
   Text,
   View,
@@ -76,6 +77,24 @@ export function extractArtistReels(
     });
   }
   return items;
+}
+
+// On web, expo-video calls HTMLVideoElement.play() without handling the
+// promise it returns. When a reel scrolls away (or autoplay is blocked) the
+// browser rejects that promise with a harmless AbortError/NotAllowedError,
+// which otherwise surfaces as an "Uncaught (in promise)" error. Swallow only
+// those two media-playback rejections.
+if (Platform.OS === 'web' && typeof window !== 'undefined') {
+  window.addEventListener('unhandledrejection', (event) => {
+    const reason = event.reason as { name?: string; message?: string } | undefined;
+    if (
+      reason &&
+      (reason.name === 'AbortError' || reason.name === 'NotAllowedError') &&
+      /play\(\)|media|user didn't interact/i.test(String(reason.message ?? ''))
+    ) {
+      event.preventDefault();
+    }
+  });
 }
 
 function syncVideoPlayback(

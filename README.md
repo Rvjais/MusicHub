@@ -32,7 +32,7 @@ ShowWale/
 - Live SOS Rescue Dispatch simulator card & direct launch links into the Expo Web App.
 
 ### 2. Unified Web & Android Application (`apps/app`)
-- **Authentication & Role Routing:** Email/Password + Phone OTP (`signInWithOtp` / `verifyOtp`) routing dynamically to `/manager` or `/performer`. Includes **Interactive Punjab Sandbox Mode** when Supabase credentials are not yet configured so every workflow can be tested immediately.
+- **Authentication & Role Routing:** Email + password sign-up and sign-in (with an optional confirmation email, controlled by Supabase's "Confirm email" setting), routing dynamically to `/manager` or `/performer`. Phone/SMS OTP was removed from the UI; the old helpers are still in `ShowWaleContext` but nothing calls them. Includes **Interactive Punjab Sandbox Mode** when Supabase credentials are not yet configured so every workflow can be tested immediately.
 - **Event Manager Interface:**
   - Discover Punjab artists by city, category, event type, INR budget range, and SOS availability.
   - Artist Profile view with gallery, performance video reels, pricing tiers, reviews, direct chat, and booking request modal.

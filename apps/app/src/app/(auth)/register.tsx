@@ -2,6 +2,7 @@ import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ArrowLeft,
   Briefcase,
+  MailCheck,
   Music2,
   ShieldAlert,
   UserPlus,
@@ -50,9 +51,11 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
   const handleRegister = async () => {
     setErrorMsg(null);
+    setInfoMsg(null);
     if (!fullName.trim() || !email.trim() || password.length < 6) {
       setErrorMsg(
         'Enter your full name, valid email, and a password of at least 6 characters.'
@@ -73,7 +76,11 @@ export default function RegisterScreen() {
     });
     setSubmitting(false);
 
-    if (res.error) {
+    if (res.error?.startsWith('Account created')) {
+      // Email confirmation is on: the account exists, the user just has to
+      // click the link in their inbox. That's a success, not an error.
+      setInfoMsg(res.error);
+    } else if (res.error) {
       setErrorMsg(res.error);
     } else {
       router.replace('/');
@@ -199,7 +206,7 @@ export default function RegisterScreen() {
             )}
 
             <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
-              Phone Number
+              Phone Number (optional)
             </Text>
             <TextInput
               value={phone}
@@ -242,6 +249,9 @@ export default function RegisterScreen() {
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="email"
+              textContentType="emailAddress"
               keyboardType="email-address"
               placeholder="name@example.com"
               placeholderTextColor="#A89BA1"
@@ -255,10 +265,21 @@ export default function RegisterScreen() {
               value={password}
               onChangeText={setPassword}
               secureTextEntry
+              autoComplete="new-password"
+              textContentType="newPassword"
               placeholder="••••••••"
               placeholderTextColor="#A89BA1"
               className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-5"
             />
+
+            {infoMsg && (
+              <View className="mb-4 flex-row items-start gap-2 rounded-2xl bg-[#ECFDF5] dark:bg-[#10B981]/15 border border-[#A7F3D0] dark:border-[#10B981]/40 p-3">
+                <MailCheck size={16} color="#047857" />
+                <Text className="text-xs font-semibold text-[#047857] dark:text-[#6EE7B7] flex-1">
+                  {infoMsg}
+                </Text>
+              </View>
+            )}
 
             {errorMsg && (
               <View className="mb-4 flex-row items-start gap-2 rounded-2xl bg-[#FFF3EC] dark:bg-[#F04E14]/15 border border-[#FFD3BF] dark:border-[#F04E14]/40 p-3">
@@ -299,7 +320,7 @@ export default function RegisterScreen() {
                 Already registered?
               </Text>
               <Link href="/login" asChild>
-                <Pressable>
+                <Pressable hitSlop={12} className="py-2">
                   <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
                     Sign In
                   </Text>

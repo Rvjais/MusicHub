@@ -127,7 +127,8 @@ function StageModels({ reducedMotion }: { reducedMotion: boolean }) {
 
       // On narrow screens there is no margin to wait in, so park off-screen.
       const narrow = size.width < 900;
-      const fx = model.fan[0] * (narrow ? 1.45 : 1) * (viewport.width / 2);
+      // (2.1× keeps even the widest model fully past the edge on phones.)
+      const fx = model.fan[0] * (narrow ? 2.1 : 1) * (viewport.width / 2);
       const fy = model.fan[1] * (viewport.height / 2);
       const fanScale = viewport.height * 0.062;
 

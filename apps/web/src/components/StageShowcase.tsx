@@ -125,11 +125,11 @@ function Pedestal() {
 export function StageHero({ appUrl }: { appUrl: string }) {
   return (
     <section className="relative flex min-h-[calc(100svh-4rem)] flex-col items-center px-4 pb-10 pt-12 text-center sm:px-6 sm:pt-14">
-      <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-ink-soft">
-        <Sparkle className="h-3 w-3" />
+      <span className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-soft sm:px-4 sm:tracking-[0.16em]">
+        <Sparkle className="h-3 w-3 shrink-0" />
         Punjab&apos;s live-entertainment network
       </span>
-      <h1 className="mt-5 max-w-4xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-ink sm:text-6xl lg:text-7xl">
+      <h1 className="mt-5 max-w-4xl font-display text-[2.15rem] font-extrabold leading-[1.05] min-[380px]:text-4xl tracking-tight text-ink sm:text-6xl lg:text-7xl">
         Every sound your event needs.{" "}
         <span className="bg-gradient-to-r from-[#FF375C] via-[#FA4545] to-[#F4691E] bg-clip-text text-transparent">
           One stage.
@@ -137,7 +137,7 @@ export function StageHero({ appUrl }: { appUrl: string }) {
       </h1>
 
       {/* All six instruments gather here, then spread out as you scroll */}
-      <div className="relative my-2 w-full max-w-5xl flex-1 basis-[38svh]" style={{ minHeight: 260 }}>
+      <div className="relative my-2 w-full max-w-5xl flex-1 basis-[34svh] sm:basis-[38svh]" style={{ minHeight: 240 }}>
         <Pedestal />
         <div data-stage-anchor="hero" className="absolute inset-0" />
       </div>
@@ -175,10 +175,10 @@ export function StageFeatures({ appUrl }: { appUrl: string }) {
         return (
           <section
             key={f.id}
-            className="mx-auto grid min-h-[66svh] max-w-7xl items-center gap-6 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8"
+            className="mx-auto grid max-w-7xl items-center gap-4 px-4 py-8 sm:gap-6 sm:px-6 sm:py-10 lg:min-h-[66svh] lg:grid-cols-2 lg:gap-12 lg:px-8"
           >
             <div
-              className={`relative h-[300px] sm:h-[380px] lg:h-[460px] ${
+              className={`relative h-[230px] sm:h-[320px] lg:h-[460px] ${
                 modelLeft ? "lg:order-1" : "lg:order-2"
               }`}
             >
@@ -213,7 +213,7 @@ export function StageFeatures({ appUrl }: { appUrl: string }) {
                 {f.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="glass rounded-full px-3 py-1 text-[11px] font-bold text-ink-soft"
+                    className="glass rounded-full px-3 py-1.5 text-xs font-bold text-ink-soft"
                   >
                     {tag}
                   </span>
@@ -238,7 +238,7 @@ export function StageFeatures({ appUrl }: { appUrl: string }) {
 
 export function HowItWorks() {
   return (
-    <section id="how" className="relative py-20 sm:py-24">
+    <section id="how" className="relative py-14 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
@@ -248,9 +248,9 @@ export function HowItWorks() {
             From first look to final bow in three steps.
           </h2>
         </div>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+        <div className="mt-10 grid gap-4 sm:gap-5 lg:grid-cols-3">
           {STEPS.map((step, i) => (
-            <div key={step.title} className="glass shadow-glass rounded-3xl p-7">
+            <div key={step.title} className="glass shadow-glass rounded-3xl p-6 sm:p-7">
               <div className="flex items-center justify-between">
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E11D48] text-white shadow-brand">
                   <step.icon className="h-5 w-5" />
@@ -292,21 +292,21 @@ const FAQS = [
 
 export function Faq() {
   return (
-    <section id="faq" className="relative py-20 sm:py-24">
+    <section id="faq" className="relative py-14 sm:py-24">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <h2 className="text-center font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
           Questions, answered.
         </h2>
         <div className="mt-8 space-y-3">
           {FAQS.map((item) => (
-            <details key={item.q} className="glass group rounded-2xl px-6 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-ink sm:text-base">
+            <details key={item.q} className="glass group rounded-2xl">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-bold text-ink sm:px-6 sm:text-base [&::-webkit-details-marker]:hidden">
                 {item.q}
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--chip)] text-lg leading-none text-ink transition group-open:rotate-45">
+                <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--chip)] text-lg leading-none text-ink transition group-open:rotate-45">
                   +
                 </span>
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-muted">{item.a}</p>
+              <p className="px-5 pb-5 text-sm leading-relaxed text-muted sm:px-6">{item.a}</p>
             </details>
           ))}
         </div>

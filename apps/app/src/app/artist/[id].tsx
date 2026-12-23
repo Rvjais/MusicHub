@@ -386,12 +386,7 @@ function ArtistDetailContent({
                 </View>
 
                 {/* Quick Event Type Selector Pills (Pill Picker) */}
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  className="mt-4"
-                >
-                  <View className="flex-row gap-2">
+                <View className="flex-row flex-wrap gap-2 mt-4">
                     {(artist.event_types || ['Wedding', 'Sangeet']).map(
                       (ev) => {
                         const selected = eventType === ev;
@@ -416,8 +411,7 @@ function ArtistDetailContent({
                         );
                       }
                     )}
-                  </View>
-                </ScrollView>
+                </View>
 
                 {/* 4-Column Telemetry Strip (Clean Soft Tiles) */}
                 <View className="mt-4 rounded-2xl bg-white/60 dark:bg-white/[0.07] border border-white/50 dark:border-white/10 py-3 px-2 flex-row items-center">
@@ -468,9 +462,9 @@ function ArtistDetailContent({
                   {(
                     [
                       { key: 'about', label: 'About' },
-                      { key: 'videos', label: 'Stage Reels' },
+                      { key: 'videos', label: 'Reels' },
                       { key: 'experience', label: 'Packages' },
-                      { key: 'reviews', label: 'Events & Reviews' },
+                      { key: 'reviews', label: 'Reviews' },
                     ] as { key: ProfileTab; label: string }[]
                   ).map((tab) => {
                     const active = activeTab === tab.key;
@@ -478,7 +472,9 @@ function ArtistDetailContent({
                       <Pressable
                         key={tab.key}
                         onPress={() => setActiveTab(tab.key)}
-                        className={`flex-1 pb-3 items-center border-b-2 ${
+                        accessibilityRole="tab"
+                        accessibilityState={{ selected: active }}
+                        className={`flex-1 pt-2 pb-3 items-center border-b-2 ${
                           active ? 'border-[#E11D48]' : 'border-transparent'
                         }`}
                       >
