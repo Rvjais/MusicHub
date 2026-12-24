@@ -5,14 +5,15 @@ import type { ComponentProps, ReactNode } from "react";
 import { useGlassReady } from "@/lib/glassReady";
 import { GlassLayer } from "./liquid-glass/glass-layer";
 
-/** Brand colours for the glass. `clear` bends the page behind it (over photos and
- * in the header); `quiet` is the secondary button on plain sections. */
+/** Brand colours for the glass. `clear` is see-through and painted with CSS: the
+ * kit redraws the page behind clear glass during a scroll, which stutters.
+ * `quiet` is the secondary button on plain sections. */
 const TONES = {
   brand: "bg-[#E11D48] text-white",
   sos: "bg-[#D13C08] text-white",
   quiet: "border border-[var(--divider)] bg-[var(--chip-solid)] text-ink",
   clear:
-    "border border-[var(--glass-border)] bg-[var(--glass-bg)] text-ink data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-[#1C1418]",
+    "glass-clear text-ink transition-transform duration-200 hover:scale-[1.04] active:scale-[0.97] motion-reduce:transform-none",
 } as const;
 
 /** The kit's own button heights: 40, 48 and 64px. */
@@ -32,10 +33,9 @@ const look = (tone: keyof typeof TONES, size: keyof typeof SIZES, className: str
   `inline-flex shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-full font-bold [&_svg]:shrink-0 ${SIZES[size]} ${TONES[tone]} ${className}`;
 
 /** The glass itself. Must be the first child of an element with `data-glass-host`. */
-function Glass({ tone }: { tone: keyof typeof TONES }) {
+function Glass() {
   const ready = useGlassReady();
   if (!ready) return null;
-  if (tone === "clear") return <GlassLayer material="clear" surface="liquid" tint={0.2} blur={2} />;
   return <GlassLayer material="tinted" surface="liquid" />;
 }
 
@@ -55,10 +55,10 @@ export function GlassCta({
   children: ReactNode;
   onClick?: () => void;
 }) {
-  const props = { href, onClick, className: look(tone, size, className), "data-glass-host": "" };
+  const props = { href, onClick, className: look(tone, size, className), "data-glass-host": tone === "clear" ? undefined : "" };
   const content = (
     <>
-      <Glass tone={tone} />
+      {tone !== "clear" && <Glass />}
       {children}
       {icon}
     </>
@@ -77,8 +77,8 @@ export function GlassAction({
   ...rest
 }: GlassLook & ComponentProps<"button">) {
   return (
-    <button type={type} data-glass-host="" className={look(tone, size, className)} {...rest}>
-      <Glass tone={tone} />
+    <button type={type} data-glass-host={tone === "clear" ? undefined : ""} className={look(tone, size, className)} {...rest}>
+      {tone !== "clear" && <Glass />}
       {children}
     </button>
   );

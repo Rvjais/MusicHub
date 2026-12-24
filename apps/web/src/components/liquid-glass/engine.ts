@@ -618,6 +618,9 @@ export const SPRINGS = {
  * is let go on it. No other glass is pulled, and `on: false` here turns it off everywhere. The motion and its numbers are those of Glass HQ's liquid-glass 0.0.2 (MIT,
  * https://github.com/Glass-HQ/liquid-glass). Read on every frame: do not tune them casually.
  */
+/** Not in the original kit: `on: false` stops every glass on the page being redrawn on each move of the mouse. */
+export const CURSOR_LIGHT = { on: true }
+
 export const PULL = {
   on: true,
   /**
@@ -3798,7 +3801,7 @@ function createEngine(): GlassEngine | null {
   window.addEventListener(
     'pointermove',
     (e) => {
-      if (e.pointerType !== 'mouse') return
+      if (!CURSOR_LIGHT.on || e.pointerType !== 'mouse') return
       pointer.x = e.clientX
       pointer.y = e.clientY
       pointer.active = true

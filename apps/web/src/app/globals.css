@@ -89,15 +89,20 @@ html.dark,
 /* ---- Liquid Glass foundation ---- */
 html {
   background-color: var(--page);
+  transition: background-color 0.4s ease;
 }
-body {
-  background-color: var(--page);
+/* The colour mesh is a fixed layer of its own: background-attachment: fixed
+   would repaint it on every frame of a scroll. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image:
     radial-gradient(1100px 680px at 10% -10%, var(--mesh-1), transparent 60%),
     radial-gradient(960px 620px at 100% 0%, var(--mesh-2), transparent 55%),
     radial-gradient(900px 720px at 85% 108%, var(--mesh-3), transparent 55%);
-  background-attachment: fixed;
-  transition: background-color 0.4s ease;
 }
 
 /* Frosted translucent surface */
@@ -119,6 +124,33 @@ body {
   background: var(--glass-nav-bg);
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+
+/* Clear glass for buttons and tiles: painted, so scrolling past costs nothing. */
+.glass-clear {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 1px var(--glass-highlight),
+    inset 0 -8px 14px -10px var(--glass-highlight),
+    0 8px 18px -12px var(--glass-shadow);
+}
+
+/* FAQ answers open smoothly where the browser can animate to `auto` height. */
+@media (prefers-reduced-motion: no-preference) {
+  .faq-item {
+    interpolate-size: allow-keywords;
+  }
+  .faq-item::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.28s cubic-bezier(0.3, 0.9, 0.4, 1),
+      content-visibility 0.28s allow-discrete;
+  }
+  .faq-item[open]::details-content {
+    height: auto;
+  }
 }
 
 /* Soft iOS-like depth */

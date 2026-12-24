@@ -1,6 +1,6 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
-import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
+import { Pressable, type PressableProps } from 'react-native';
+import { GlassShine } from './GlassShine';
 
 export interface GlassPressableProps extends Omit<PressableProps, 'children'> {
   children?: React.ReactNode;
@@ -23,26 +23,10 @@ export function GlassPressable({
   corner = 999,
   ...rest
 }: GlassPressableProps) {
-  const shine = material === 'tinted' ? 0.3 : 0.5;
   return (
     <Pressable {...rest}>
-      <View
-        pointerEvents="none"
-        style={[StyleSheet.absoluteFill, styles.clip, { borderRadius: corner }]}
-      >
-        <LinearGradient
-          colors={[`rgba(255,255,255,${shine})`, 'rgba(255,255,255,0.04)', 'rgba(255,255,255,0.12)']}
-          locations={[0, 0.55, 1]}
-          style={StyleSheet.absoluteFill}
-        />
-        <View style={[StyleSheet.absoluteFill, styles.rim, { borderRadius: corner }]} />
-      </View>
+      <GlassShine strength={material === 'tinted' ? 0.3 : 0.5} corner={corner} />
       {children}
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  clip: { overflow: 'hidden' },
-  rim: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)' },
-});

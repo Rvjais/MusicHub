@@ -49,7 +49,7 @@ export function Hero({
             </GlassCta>
             <GlassCta
               href={artistSignupUrl}
-              size="xl" tone="clear"
+              size="xl" tone="clear" className="backdrop-blur-md"
             >
               List your act
             </GlassCta>

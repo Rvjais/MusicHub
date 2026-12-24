@@ -1433,7 +1433,10 @@ export function GlassLayer({
     target.addEventListener('pointerleave', onLeave)
     const io = new IntersectionObserver(([entry]) => {
       view.visible = entry.isIntersecting
-      dirty()
+      // Not in the original kit: tinted glass keeps its picture while out of sight, so it is not
+      // read and drawn again each time it scrolls back in (a change made meanwhile left it dirty).
+      if (clear || (view.visible && !ready)) dirty()
+      else if (view.visible && view.dirty) engine.wake()
     })
     io.observe(host)
     const ro = new ResizeObserver(dirty)
