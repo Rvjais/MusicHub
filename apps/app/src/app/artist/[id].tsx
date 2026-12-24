@@ -15,6 +15,7 @@ import {
   X,
   Zap,
 } from 'lucide-react-native';
+import { GlassPressable } from '@/components/glass';
 import { InkIcon } from '@/components/InkIcon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -56,17 +57,14 @@ type ProfileTab = 'about' | 'videos' | 'experience' | 'reviews';
 function ArtistDetailContent({
   artist,
   profile,
-  mode,
   artistReviews,
   initialBookingOpen,
   isSaved,
   onToggleSave,
   createBooking,
-  enterDemoAs,
 }: {
   artist: ArtistListing;
   profile: Profile | null;
-  mode: 'supabase' | 'demo';
   artistReviews: Review[];
   initialBookingOpen: boolean;
   isSaved: boolean;
@@ -74,7 +72,6 @@ function ArtistDetailContent({
   createBooking: (
     input: CreateBookingInput
   ) => Promise<{ error?: string }>;
-  enterDemoAs: (role: 'manager' | 'artist') => Promise<void>;
 }) {
   const theme = useAppTheme();
   const router = useRouter();
@@ -112,34 +109,33 @@ function ArtistDetailContent({
 
   const coverUri = getArtistCoverUri(artist);
   const avatarUri = artist.profile?.avatar_url || coverUri;
+  // The database gives new artists a default score; only show earned ones.
+  const ratingLabel =
+    artist.review_count > 0 ? Number(artist.rating_avg).toFixed(2) : 'New';
 
-  const ensureManagerAccess = async (): Promise<boolean> => {
+  const ensureSignedIn = (): boolean => {
     if (!profile) {
-      if (mode === 'supabase') {
-        router.push('/login');
-        return false;
-      }
-      await enterDemoAs('manager');
-      return true;
+      router.push('/login');
+      return false;
     }
     return true;
   };
 
-  const openBookingWithPrice = async (price: number) => {
-    const allowed = await ensureManagerAccess();
+  const openBookingWithPrice = (price: number) => {
+    const allowed = ensureSignedIn();
     if (!allowed) return;
     setOfferPrice(String(price));
     setBookingError(
       profile?.role === 'artist'
-        ? 'Artist accounts cannot create manager bookings. Switch to an Event Manager account.'
+        ? 'Artist accounts cannot create manager bookings. Sign in with an Event Manager account.'
         : null
     );
     setBookingSuccess(false);
     setBookingModalOpen(true);
   };
 
-  const handleMessageArtist = async () => {
-    const allowed = await ensureManagerAccess();
+  const handleMessageArtist = () => {
+    const allowed = ensureSignedIn();
     if (!allowed) return;
     router.push(`/chat/${artist.artist_id}`);
   };
@@ -158,13 +154,11 @@ function ArtistDetailContent({
     setBookingError(null);
     if (profile?.role === 'artist') {
       setBookingError(
-        'Artist accounts cannot send booking requests. Switch to an Event Manager account.'
+        'Artist accounts cannot send booking requests. Sign in with an Event Manager account.'
       );
       return;
     }
-    if (!profile && mode === 'demo') {
-      await enterDemoAs('manager');
-    }
+    if (!ensureSignedIn()) return;
     if (!venueAddress.trim()) {
       setBookingError('Enter the venue / palace address in Punjab.');
       return;
@@ -223,11 +217,6 @@ function ArtistDetailContent({
         ...ev,
         manager_rating: ev.manager_rating ?? rev.rating,
         manager_feedback: ev.manager_feedback ?? rev.comment,
-        manager_name:
-          ev.manager_name ||
-          rev.manager?.full_name ||
-          rev.reviewer_name ||
-          'Event Organizer',
       };
     });
   }, [artist.completed_events, artistReviews]);
@@ -311,7 +300,7 @@ function ArtistDetailContent({
                     />
                   </Pressable>
                   <Pressable
-                    onPress={() => void handleMessageArtist()}
+                    onPress={() => handleMessageArtist()}
                     className="h-10 w-10 rounded-full bg-white/95 dark:bg-[#1D1519] border border-[#ECE3E6] dark:border-white/10 items-center justify-center shadow-sm"
                   >
                     <InkIcon icon={Share2} size={15} />
@@ -352,7 +341,7 @@ function ArtistDetailContent({
                   <View className="flex-row items-center gap-1 rounded-full bg-[#FFF8E1] dark:bg-[#FCB404]/15 border border-[#FFE08A] dark:border-[#FCB404]/40 px-2.5 py-1">
                     <Star size={12} color="#FCB404" fill="#FCB404" />
                     <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
-                      {Number(artist.rating_avg).toFixed(2)}
+                      {ratingLabel}
                     </Text>
                   </View>
                 </View>
@@ -419,7 +408,7 @@ function ArtistDetailContent({
                     <View className="flex-row items-center gap-1">
                       <Star size={12} color="#FCB404" fill="#FCB404" />
                       <Text className="text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                        {Number(artist.rating_avg).toFixed(2)}
+                        {ratingLabel}
                       </Text>
                     </View>
                     <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1] mt-0.5">
@@ -667,7 +656,7 @@ function ArtistDetailContent({
                     ).map((tier, idx) => (
                       <Pressable
                         key={`${tier.name}-${idx}`}
-                        onPress={() => void openBookingWithPrice(tier.price)}
+                        onPress={() => openBookingWithPrice(tier.price)}
                         className="flex-row items-center justify-between rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] p-4 mb-2.5 active:opacity-85"
                       >
                         <View className="flex-1 pr-3">
@@ -701,7 +690,7 @@ function ArtistDetailContent({
                         <View className="flex-row items-center gap-1">
                           <Star size={12} color="#FCB404" fill="#FCB404" />
                           <Text className="text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                            {Number(artist.rating_avg).toFixed(2)}
+                            {ratingLabel}
                           </Text>
                         </View>
                         <Text className="text-[10px] text-[#786C72] dark:text-[#A89BA1] mt-0.5">
@@ -782,22 +771,22 @@ function ArtistDetailContent({
           className="w-full self-center flex-row items-center gap-3"
           style={{ maxWidth: CONTENT_MAX_WIDTH }}
         >
-          <Pressable
-            onPress={() => void handleMessageArtist()}
+          <GlassPressable
+            onPress={() => handleMessageArtist()}
             className="flex-1 flex-row items-center justify-center gap-2 rounded-full bg-[#1A1417] py-3.5 active:opacity-85"
           >
             <MessageSquare size={16} color="#FFFFFF" />
             <Text className="text-xs font-bold text-white">Message</Text>
-          </Pressable>
+          </GlassPressable>
 
-          <Pressable
-            onPress={() => void openBookingWithPrice(artist.base_charge)}
+          <GlassPressable
+            onPress={() => openBookingWithPrice(artist.base_charge)}
             className="flex-1 flex-row items-center justify-center gap-2 rounded-full bg-[#E11D48] py-3.5 active:opacity-90"
             style={shadow.brand}
           >
             <Zap size={15} color="#FFFFFF" fill="#FFFFFF" />
             <Text className="text-xs font-bold text-white">Instant Book</Text>
-          </Pressable>
+          </GlassPressable>
         </View>
       </View>
 
@@ -832,12 +821,12 @@ function ArtistDetailContent({
                   Send an official offer & lock event stage logistics
                 </Text>
               </View>
-              <Pressable
+              <GlassPressable
                 onPress={() => setBookingModalOpen(false)}
-                className="h-9 w-9 rounded-full bg-[#F7F1F3] dark:bg-white/10 items-center justify-center"
+                className="h-9 w-9 rounded-full bg-white dark:bg-[#2D2428] items-center justify-center"
               >
                 <InkIcon icon={X} size={16} />
-              </Pressable>
+              </GlassPressable>
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false}>
@@ -998,7 +987,7 @@ function ArtistDetailContent({
                 </View>
               )}
 
-              <Pressable
+              <GlassPressable
                 disabled={submitting}
                 onPress={() => void handleSubmitBooking()}
                 className="flex-row items-center justify-center gap-2 rounded-full bg-[#E11D48] py-4 active:opacity-90"
@@ -1007,7 +996,7 @@ function ArtistDetailContent({
                 <Text className="text-xs font-bold text-white">
                   {submitting ? 'Sending Request...' : 'Send Booking Request'}
                 </Text>
-              </Pressable>
+              </GlassPressable>
             </ScrollView>
           </View>
         </View>
@@ -1022,12 +1011,11 @@ export default function ArtistProfileDetailScreen() {
   const {
     artists,
     profile,
-    mode,
     reviewsByArtist,
     shortlistIds,
     toggleShortlist,
     createBooking,
-    enterDemoAs,
+    loadArtistReviews,
   } = useShowWale();
 
   const artist = useMemo(
@@ -1035,6 +1023,11 @@ export default function ArtistProfileDetailScreen() {
       artists.find((a) => a.artist_id === id || a.id === id) ?? null,
     [artists, id]
   );
+
+  const artistId = artist?.artist_id;
+  useEffect(() => {
+    if (artistId) void loadArtistReviews(artistId);
+  }, [artistId, loadArtistReviews]);
 
   const artistReviews = useMemo(
     () => (artist ? reviewsByArtist[artist.artist_id] ?? [] : []),
@@ -1048,12 +1041,12 @@ export default function ArtistProfileDetailScreen() {
           <Text className="font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
             Artist not found
           </Text>
-          <Pressable
+          <GlassPressable
             onPress={() => router.replace('/')}
             className="mt-4 rounded-full bg-[#E11D48] px-5 py-2.5"
           >
             <Text className="text-xs font-bold text-white">Return Home</Text>
-          </Pressable>
+          </GlassPressable>
         </View>
       </SafeAreaView>
     );
@@ -1064,13 +1057,11 @@ export default function ArtistProfileDetailScreen() {
       key={`${artist.id}-${book ?? ''}`}
       artist={artist}
       profile={profile}
-      mode={mode}
       artistReviews={artistReviews}
       initialBookingOpen={book === '1'}
       isSaved={shortlistIds.includes(artist.artist_id)}
       onToggleSave={() => toggleShortlist(artist.artist_id)}
       createBooking={createBooking}
-      enterDemoAs={enterDemoAs}
     />
   );
 }

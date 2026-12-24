@@ -3,12 +3,13 @@ import { CalendarX2, Radio } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { Booking, BookingStatus } from '@showwale/shared';
+import { GlassPressable } from '@/components/glass';
 import { AppHeader } from '@/components/AppHeader';
 import { BookingCard } from '@/components/BookingCard';
 import { PulsingDot } from '@/components/MusicMotion';
 import { ServiceFeedbackModal } from '@/components/ServiceFeedbackModal';
 import { useShowWale } from '@/context/ShowWaleContext';
-import { CONTENT_MAX_WIDTH, useResponsive } from '@/theme/glass';
+import { CONTENT_MAX_WIDTH, useResponsive, useTabBarSpace } from '@/theme/glass';
 
 const STATUS_FILTERS: ('all' | BookingStatus)[] = [
   'all',
@@ -19,6 +20,7 @@ const STATUS_FILTERS: ('all' | BookingStatus)[] = [
 ];
 
 export default function ManagerBookingsScreen() {
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const { columns } = useResponsive();
   const {
@@ -65,7 +67,7 @@ export default function ManagerBookingsScreen() {
       bookingId: reviewTarget.id,
       artistId: reviewTarget.artist_id,
       rating,
-      comment: comment.trim() || 'Outstanding live performance in Punjab!',
+      comment: comment.trim(),
     });
     setSavingReview(false);
     if (res.error) {
@@ -84,8 +86,8 @@ export default function ManagerBookingsScreen() {
 
       <ScrollView className="flex-1 px-4 pt-4">
         <View
-          className="w-full self-center pb-14"
-          style={{ maxWidth: CONTENT_MAX_WIDTH }}
+          className="w-full self-center"
+          style={{ paddingBottom: tabBarSpace + 24, maxWidth: CONTENT_MAX_WIDTH }}
         >
           <View className="rounded-3xl bg-[#FFF3EC] dark:bg-[#F04E14]/15 border border-[#FFD3BF] dark:border-[#F04E14]/40 p-4 mb-4 flex-row items-center justify-between gap-3">
             <View className="flex-1">
@@ -100,13 +102,13 @@ export default function ManagerBookingsScreen() {
                 instant replacement.
               </Text>
             </View>
-            <Pressable
+            <GlassPressable
               onPress={() => router.push('/manager/sos')}
               className="rounded-full bg-[#F04E14] px-4 py-2.5 flex-row items-center gap-1.5 active:opacity-85"
             >
               <Radio size={12} color="#FFFFFF" />
               <Text className="text-xs font-bold text-white">SOS</Text>
-            </Pressable>
+            </GlassPressable>
           </View>
 
           <ScrollView
@@ -149,14 +151,14 @@ export default function ManagerBookingsScreen() {
               <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] text-center mt-1">
                 Explore Punjab artists & Reels to lock your event lineup.
               </Text>
-              <Pressable
+              <GlassPressable
                 onPress={() => router.push('/manager')}
                 className="mt-4 rounded-full bg-[#E11D48] px-5 py-2.5"
               >
                 <Text className="text-xs font-bold text-white">
                   Explore Artists
                 </Text>
-              </Pressable>
+              </GlassPressable>
             </View>
           ) : (
             <View

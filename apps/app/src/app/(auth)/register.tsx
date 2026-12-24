@@ -7,6 +7,7 @@ import {
   ShieldAlert,
   UserPlus,
 } from 'lucide-react-native';
+import { GlassPressable } from '@/components/glass';
 import { InkIcon } from '@/components/InkIcon';
 import React, { useState } from 'react';
 import {
@@ -39,7 +40,7 @@ export default function RegisterScreen() {
   const initialRole: UserRole =
     params.role === 'artist' ? 'artist' : 'manager';
 
-  const { signUpWithEmail, enterDemoAs } = useShowWale();
+  const { signUpWithEmail } = useShowWale();
 
   const [role, setRole] = useState<UserRole>(initialRole);
   const [fullName, setFullName] = useState('');
@@ -290,7 +291,7 @@ export default function RegisterScreen() {
               </View>
             )}
 
-            <Pressable
+            <GlassPressable
               disabled={submitting}
               onPress={() => void handleRegister()}
               className="rounded-full bg-[#E11D48] py-4 flex-row items-center justify-center gap-2 active:opacity-90"
@@ -301,19 +302,7 @@ export default function RegisterScreen() {
                   ? 'Creating Account...'
                   : `Sign Up as ${role === 'artist' ? 'Artist' : 'Event Manager'}`}
               </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={async () => {
-                await enterDemoAs(role);
-                router.replace(role === 'artist' ? '/performer' : '/manager');
-              }}
-              className="mt-4 items-center py-2"
-            >
-              <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-                Or preview {role === 'artist' ? 'Artist' : 'Manager'} Demo →
-              </Text>
-            </Pressable>
+            </GlassPressable>
 
             <View className="flex-row items-center justify-center gap-1.5 mt-3 pt-4 border-t border-white/60 dark:border-white/10">
               <Text className="text-xs text-[#786C72] dark:text-[#A89BA1]">

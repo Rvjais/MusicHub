@@ -10,13 +10,13 @@ import {
   Heart,
   MapPin,
   Play,
-  RefreshCw,
   Search,
   SlidersHorizontal,
   Sparkles,
   Star,
   X,
 } from 'lucide-react-native';
+import { GlassPressable } from '@/components/glass';
 import { InkIcon } from '@/components/InkIcon';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import React, { useMemo, useState } from 'react';
@@ -43,9 +43,10 @@ import { ArtistCard, getArtistCoverUri } from '@/components/ArtistCard';
 import { PulsingDot, StageReveal } from '@/components/MusicMotion';
 import { extractArtistReels } from '@/components/ReelPlayer';
 import { useShowWale } from '@/context/ShowWaleContext';
-import { CONTENT_MAX_WIDTH, palette, useResponsive, useAppTheme } from '@/theme/glass';
+import { CONTENT_MAX_WIDTH, palette, useResponsive, useAppTheme, useTabBarSpace } from '@/theme/glass';
 
 export default function ManagerDiscoverScreen() {
+  const tabBarSpace = useTabBarSpace();
   const theme = useAppTheme();
   const glassPill = {
     backgroundColor: theme.fill.card,
@@ -62,14 +63,11 @@ export default function ManagerDiscoverScreen() {
     artists,
     profile,
     sosAlerts,
-    mode,
     shortlistIds,
     syncError,
     refreshData,
-    switchDemoRole,
   } = useShowWale();
   const { isDesktop, columns, width } = useResponsive();
-  // Phones: icon-only mode switch so the city picker keeps its label.
   const compact = width < 520;
   // Small phones: drop the logo (and below 380px the bell, which duplicates
   // the SOS tab) so the city pill keeps room for the city name.
@@ -176,11 +174,6 @@ export default function ManagerDiscoverScreen() {
     setOnlySaved(false);
   };
 
-  const handleSwitchDemo = async () => {
-    await switchDemoRole();
-    router.replace('/performer');
-  };
-
   const filtersActive =
     selectedCity !== 'All' ||
     selectedCategory !== 'All' ||
@@ -229,25 +222,6 @@ export default function ManagerDiscoverScreen() {
           </View>
 
           <View className="flex-row items-center gap-2 shrink-0">
-            {mode === 'demo' && !isDesktop && (
-              <Pressable
-                onPress={() => void handleSwitchDemo()}
-                accessibilityRole="button"
-                accessibilityLabel="Switch to artist view"
-                style={compact ? { width: 38, height: 38 } : undefined}
-                className={`flex-row items-center justify-center gap-1 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFC9D3] dark:border-[#E11D48]/40 ${
-                  compact ? '' : 'px-3 py-1.5'
-                }`}
-              >
-                <RefreshCw size={compact ? 15 : 11} color={palette.brandStrong} />
-                {!compact && (
-                  <Text className="text-[11px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-                    Artist Mode
-                  </Text>
-                )}
-              </Pressable>
-            )}
-
             <ThemeToggle />
 
             {showBell && (
@@ -294,8 +268,8 @@ export default function ManagerDiscoverScreen() {
 
       <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16 }}>
         <View
-          className="w-full self-center pt-4 pb-16"
-          style={{ maxWidth: CONTENT_MAX_WIDTH }}
+          className="w-full self-center pt-4"
+          style={{ paddingBottom: tabBarSpace + 24, maxWidth: CONTENT_MAX_WIDTH }}
         >
           {showCityPicker && (
             <View className="rounded-3xl bg-white/75 dark:bg-white/[0.08] border border-white/60 dark:border-white/10 p-4 mb-3.5" style={glassCardStyle}>
@@ -338,7 +312,7 @@ export default function ManagerDiscoverScreen() {
                 <View className="flex-row items-center gap-1.5 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFDDE4] dark:border-[#E11D48]/40 px-2.5 py-1">
                   <Sparkles size={11} color={palette.gold} />
                   <Text className="text-[10.5px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-                    Verified Punjab talent
+                    Live acts across Punjab
                   </Text>
                 </View>
               </View>
@@ -353,7 +327,7 @@ export default function ManagerDiscoverScreen() {
                 reels, compare pricing, and book or SOS-rescue in minutes.
               </Text>
             </View>
-            <Pressable
+            <GlassPressable
               onPress={() => router.push('/manager/reels')}
               className={`flex-row items-center gap-1.5 rounded-full bg-[#E11D48] px-4 py-2.5 active:opacity-90 ${
                 compact ? 'self-start mt-3' : ''
@@ -362,7 +336,7 @@ export default function ManagerDiscoverScreen() {
             >
               <Clapperboard size={15} color="#FFFFFF" />
               <Text className="text-xs font-bold text-white">Watch Reels</Text>
-            </Pressable>
+            </GlassPressable>
           </View>
 
           {/* Search Bar + Filter Button */}
@@ -501,7 +475,7 @@ export default function ManagerDiscoverScreen() {
                 <Text className="text-xs text-[#7A2607] dark:text-[#FFD3BF] mt-0.5">
                   {openSos
                     ? `${openSos.required_category} · ${openSos.city} · ${formatINR(openSos.offered_price)}`
-                    : 'Broadcast a 1-tap SOS alert to nearby verified artists'}
+                    : 'Broadcast a 1-tap SOS alert to nearby artists'}
                 </Text>
               </View>
               <Pressable
@@ -521,12 +495,12 @@ export default function ManagerDiscoverScreen() {
               <Text className="text-xs font-semibold text-[#C2390A] dark:text-[#FFAE8C] flex-1">
                 {syncError}
               </Text>
-              <Pressable
+              <GlassPressable
                 onPress={() => void refreshData()}
                 className="rounded-full bg-[#F04E14] px-3 py-1"
               >
                 <Text className="text-[11px] font-bold text-white">Retry</Text>
-              </Pressable>
+              </GlassPressable>
             </View>
           )}
 
@@ -662,7 +636,7 @@ export default function ManagerDiscoverScreen() {
           {/* Results summary */}
           <View className="flex-row items-center justify-between mb-3">
             <Text className="text-xs font-bold text-[#786C72] dark:text-[#A89BA1]">
-              {filteredArtists.length} Verified Artist
+              {filteredArtists.length} Artist
               {filteredArtists.length === 1 ? '' : 's'}
             </Text>
             {filtersActive && (
@@ -683,20 +657,20 @@ export default function ManagerDiscoverScreen() {
                 Clear filters or trigger an Urgent SOS Broadcast.
               </Text>
               <View className="flex-row gap-2.5 mt-4">
-                <Pressable
+                <GlassPressable
                   onPress={resetFilters}
                   className="rounded-full bg-[#E11D48] px-5 py-2.5"
                 >
                   <Text className="text-xs font-bold text-white">
                     Reset Filters
                   </Text>
-                </Pressable>
-                <Pressable
+                </GlassPressable>
+                <GlassPressable
                   onPress={() => router.push('/manager/sos')}
                   className="rounded-full bg-[#F04E14] px-5 py-2.5"
                 >
                   <Text className="text-xs font-bold text-white">SOS Alert</Text>
-                </Pressable>
+                </GlassPressable>
               </View>
             </View>
           ) : (

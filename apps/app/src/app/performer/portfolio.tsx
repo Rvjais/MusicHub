@@ -31,13 +31,14 @@ import {
   type PricingTier,
   type Profile,
 } from '@showwale/shared';
+import { GlassPressable } from '@/components/glass';
 import { AppHeader } from '@/components/AppHeader';
 import { CompletedEventCard } from '@/components/CompletedEventCard';
 import { StageReveal } from '@/components/MusicMotion';
 import { InlineReelModal } from '@/components/ReelPlayer';
 import { ServiceFeedbackModal } from '@/components/ServiceFeedbackModal';
 import { useShowWale } from '@/context/ShowWaleContext';
-import { CONTENT_MAX_WIDTH, shadow } from '@/theme/glass';
+import { CONTENT_MAX_WIDTH, shadow, useTabBarSpace } from '@/theme/glass';
 
 function PortfolioEditorForm({
   profile,
@@ -72,6 +73,7 @@ function PortfolioEditorForm({
     feedback: string;
   }) => Promise<{ error?: string }>;
 }) {
+  const tabBarSpace = useTabBarSpace();
   const [stageName, setStageName] = useState(myPortfolio?.stage_name ?? '');
   const [category, setCategory] = useState<string>(
     myPortfolio?.category ?? 'Singer'
@@ -124,9 +126,7 @@ function PortfolioEditorForm({
     const res = await onSubmitServiceFeedback({
       bookingId: feedbackEvent.booking_id,
       rating,
-      feedback:
-        comment.trim() ||
-        'Delivered live performance smoothly with verified stage logistics.',
+      feedback: comment.trim(),
     });
     setSavingServiceFeedback(false);
     if (res.error) {
@@ -313,8 +313,8 @@ function PortfolioEditorForm({
   return (
     <ScrollView className="flex-1 px-4 pt-4">
       <View
-        className="w-full self-center pb-14"
-        style={{ maxWidth: CONTENT_MAX_WIDTH }}
+        className="w-full self-center"
+        style={{ paddingBottom: tabBarSpace + 24, maxWidth: CONTENT_MAX_WIDTH }}
       >
         {/* Card 1: Profile Picture + Identity */}
         <StageReveal delayMs={30}>
@@ -349,7 +349,7 @@ function PortfolioEditorForm({
                 <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1] mt-0.5">
                   Displayed on your artist card, Reels overlay & chats
                 </Text>
-                <Pressable
+                <GlassPressable
                   disabled={uploadingAvatar}
                   onPress={() => void handlePickAvatar()}
                   className="self-start mt-2 flex-row items-center gap-1.5 rounded-full bg-[#E11D48] px-3.5 py-1.5 active:opacity-85"
@@ -358,7 +358,7 @@ function PortfolioEditorForm({
                   <Text className="text-[11px] font-bold text-white">
                     {uploadingAvatar ? 'Uploading...' : 'Set Profile Photo'}
                   </Text>
-                </Pressable>
+                </GlassPressable>
               </View>
             </View>
 
@@ -455,7 +455,7 @@ function PortfolioEditorForm({
             </View>
 
             <View className="flex-row gap-2.5 mb-4">
-              <Pressable
+              <GlassPressable
                 disabled={uploadingMedia}
                 onPress={() => void handlePickReelOrPhoto('reel')}
                 className="flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-[#E11D48] py-3 active:opacity-85"
@@ -464,9 +464,9 @@ function PortfolioEditorForm({
                 <Text className="text-xs font-bold text-white">
                   {uploadingMedia ? 'Uploading...' : 'Upload Reel (9:16)'}
                 </Text>
-              </Pressable>
+              </GlassPressable>
 
-              <Pressable
+              <GlassPressable
                 disabled={uploadingMedia}
                 onPress={() => void handlePickReelOrPhoto('image')}
                 className="flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-[#1C1418] dark:bg-[#43393E] py-3 active:opacity-85"
@@ -475,7 +475,7 @@ function PortfolioEditorForm({
                 <Text className="text-xs font-bold text-white">
                   Upload Photo
                 </Text>
-              </Pressable>
+              </GlassPressable>
             </View>
 
             <View className="flex-row gap-2 mb-4">
@@ -494,12 +494,12 @@ function PortfolioEditorForm({
                 placeholderTextColor="#A89BA1"
                 className="flex-1 rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-3 py-2.5 text-xs text-[#1C1418] dark:text-[#F7F1F3]"
               />
-              <Pressable
+              <GlassPressable corner={16}
                 onPress={handleAddReelUrl}
                 className="rounded-2xl bg-[#E11D48] px-3.5 justify-center active:opacity-85"
               >
                 <Plus size={16} color="#FFFFFF" />
-              </Pressable>
+              </GlassPressable>
             </View>
 
             {/* 9:16 Portrait Reel Strip Preview */}
@@ -707,12 +707,12 @@ function PortfolioEditorForm({
                 placeholderTextColor="#A89BA1"
                 className="w-24 rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-3 py-2.5 text-xs text-[#1C1418] dark:text-[#F7F1F3]"
               />
-              <Pressable
+              <GlassPressable corner={16}
                 onPress={handleAddTier}
                 className="rounded-2xl bg-[#E11D48] px-3.5 justify-center active:opacity-85"
               >
                 <Plus size={16} color="#FFFFFF" />
-              </Pressable>
+              </GlassPressable>
             </View>
           </View>
         </StageReveal>
@@ -778,7 +778,7 @@ function PortfolioEditorForm({
           </View>
         )}
 
-        <Pressable
+        <GlassPressable
           disabled={saving}
           onPress={() => void handleSave()}
           className="rounded-full bg-[#E11D48] py-4 items-center active:opacity-90"
@@ -787,7 +787,7 @@ function PortfolioEditorForm({
           <Text className="text-xs font-bold text-white">
             {saving ? 'Saving Portfolio...' : 'Save & Publish Portfolio'}
           </Text>
-        </Pressable>
+        </GlassPressable>
       </View>
 
       <InlineReelModal
@@ -802,7 +802,7 @@ function PortfolioEditorForm({
         title="Rate Service & Event Feedback"
         subtitle={
           feedbackEvent
-            ? `${feedbackEvent.event_type} · ${feedbackEvent.venue_address}, ${feedbackEvent.city}`
+            ? `${feedbackEvent.event_type} · ${feedbackEvent.city}`
             : ''
         }
         helperNote="Visible to Event Managers inspecting your track record."

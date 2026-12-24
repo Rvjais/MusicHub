@@ -1,4 +1,5 @@
 import { CheckCircle2, Star, X } from 'lucide-react-native';
+import { GlassPressable } from '@/components/glass';
 import { InkIcon } from '@/components/InkIcon';
 import React, { useState } from 'react';
 import { Modal, Platform, Pressable, Text, TextInput, View } from 'react-native';
@@ -63,12 +64,12 @@ function ServiceFeedbackForm({
             </Text>
             <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">{subtitle}</Text>
           </View>
-          <Pressable
+          <GlassPressable
             onPress={onClose}
-            className="h-8 w-8 rounded-full bg-[#F7F1F3] dark:bg-white/10 items-center justify-center"
+            className="h-8 w-8 rounded-full bg-white dark:bg-[#2D2428] items-center justify-center"
           >
             <InkIcon icon={X} size={15} />
-          </Pressable>
+          </GlassPressable>
         </View>
 
         {helperNote ? (
@@ -122,15 +123,15 @@ function ServiceFeedbackForm({
         ) : null}
 
         <View className="flex-row gap-2.5">
-          <Pressable
+          <GlassPressable
             onPress={onClose}
-            className="flex-1 rounded-full bg-[#F7F1F3] dark:bg-white/10 py-3 items-center"
+            className="flex-1 rounded-full bg-white dark:bg-[#2D2428] py-3 items-center"
           >
             <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
               {cancelLabel}
             </Text>
-          </Pressable>
-          <Pressable
+          </GlassPressable>
+          <GlassPressable
             disabled={saving}
             onPress={() => void onSubmit(rating, comment)}
             className="flex-1 rounded-full bg-[#E11D48] py-3 items-center active:opacity-90"
@@ -138,7 +139,7 @@ function ServiceFeedbackForm({
             <Text className="text-xs font-bold text-white">
               {saving ? 'Saving...' : submitLabel}
             </Text>
-          </Pressable>
+          </GlassPressable>
         </View>
       </View>
     </View>

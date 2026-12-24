@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { SITE } from "@/lib/site";
+import { GlassAction } from "./GlassCta";
 
 const TOPICS = [
   "Booking an artist",
@@ -75,22 +76,21 @@ export function ContactForm() {
       </label>
       <div className="flex flex-wrap gap-3">
         {SITE.email && (
-          <button
+          <GlassAction
             type="submit"
             value="email"
-            className="cursor-pointer rounded-full bg-[#E11D48] px-7 py-4 text-base font-bold text-white transition-colors hover:bg-[#BE123C]"
           >
             Write the email
-          </button>
+          </GlassAction>
         )}
         {SITE.whatsapp && (
-          <button
+          <GlassAction
             type="submit"
             value="whatsapp"
-            className="cursor-pointer rounded-full border border-[var(--field-border)] px-7 py-4 text-base font-bold text-ink transition-colors hover:border-[#E11D48] hover:text-accent"
+            tone="quiet"
           >
             Send on WhatsApp
-          </button>
+          </GlassAction>
         )}
       </div>
       <p role="status" className="text-sm leading-relaxed text-muted">

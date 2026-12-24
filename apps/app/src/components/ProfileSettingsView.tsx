@@ -6,8 +6,9 @@ import {
   CheckCircle2,
   LogOut,
   MapPin,
-  RefreshCw,
+  Trash2,
 } from 'lucide-react-native';
+import { GlassPressable } from '@/components/glass';
 import { InkIcon } from '@/components/InkIcon';
 import { SocialLinks } from '@/components/SocialLinks';
 import React, { useState } from 'react';
@@ -22,20 +23,18 @@ import {
 import { PUNJAB_CITIES, getInitials, type Profile } from '@showwale/shared';
 import { AppHeader } from '@/components/AppHeader';
 import { useShowWale } from '@/context/ShowWaleContext';
-import { CONTENT_MAX_WIDTH, shadow } from '@/theme/glass';
+import { CONTENT_MAX_WIDTH, shadow, useTabBarSpace } from '@/theme/glass';
 
 function ProfileForm({
   profile,
-  mode,
   pushStatus,
   updateMyProfile,
   uploadProfileAvatar,
   enablePushNotifications,
-  onSwitchRole,
   onSignOut,
+  onDeleteAccount,
 }: {
   profile: Profile | null;
-  mode: 'supabase' | 'demo';
   pushStatus: string;
   updateMyProfile: (patch: Partial<Profile>) => Promise<{ error?: string }>;
   uploadProfileAvatar: (
@@ -43,9 +42,10 @@ function ProfileForm({
     mimeType: string
   ) => Promise<{ url?: string; error?: string }>;
   enablePushNotifications: () => Promise<string>;
-  onSwitchRole: () => Promise<void>;
   onSignOut: () => Promise<void>;
+  onDeleteAccount: () => Promise<{ error?: string }>;
 }) {
+  const tabBarSpace = useTabBarSpace();
   const [fullName, setFullName] = useState(profile?.full_name ?? '');
   const [phone, setPhone] = useState(profile?.phone ?? '');
   const [city, setCity] = useState(profile?.city ?? 'Ludhiana');
@@ -54,6 +54,18 @@ function ProfileForm({
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(
     null
   );
+
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    setDeleteError(null);
+    const res = await onDeleteAccount();
+    setDeleting(false);
+    if (res.error) setDeleteError(res.error);
+  };
 
   const handlePickAvatar = async () => {
     setFeedback(null);
@@ -94,7 +106,10 @@ function ProfileForm({
     setFeedback(null);
     const res = await updateMyProfile({
       full_name: fullName.trim(),
-      phone: phone.trim() || null,
+      // Only when edited, so a number that failed to load is never wiped.
+      ...(phone.trim() !== (profile?.phone ?? '')
+        ? { phone: phone.trim() || null }
+        : {}),
       city,
     });
     setSaving(false);
@@ -108,8 +123,8 @@ function ProfileForm({
   return (
     <ScrollView className="flex-1 px-4 pt-4">
       <View
-        className="w-full self-center pb-14"
-        style={{ maxWidth: CONTENT_MAX_WIDTH }}
+        className="w-full self-center"
+        style={{ paddingBottom: tabBarSpace + 24, maxWidth: CONTENT_MAX_WIDTH }}
       >
         {/* Clean Account Pass Card */}
         <View
@@ -155,8 +170,7 @@ function ProfileForm({
               <View className="flex-row items-center gap-1.5 mt-0.5">
                 <MapPin size={12} color="#786C72" />
                 <Text className="text-xs font-medium text-[#786C72] dark:text-[#A89BA1]">
-                  {profile?.city || 'Punjab'} ·{' '}
-                  {mode === 'supabase' ? 'Live Sync' : 'Demo Mode'}
+                  {profile?.city || 'Punjab'}
                 </Text>
               </View>
             </View>
@@ -172,21 +186,6 @@ function ProfileForm({
               {uploadingPhoto ? 'Uploading Photo...' : 'Change Profile Picture'}
             </Text>
           </Pressable>
-
-          {mode === 'demo' && (
-            <Pressable
-              onPress={() => void onSwitchRole()}
-              className="mt-2.5 flex-row items-center justify-center gap-2 rounded-full bg-[#E11D48] py-3 active:opacity-85"
-            >
-              <RefreshCw size={14} color="#FFFFFF" />
-              <Text className="text-xs font-bold text-white">
-                Switch to{' '}
-                {profile?.role === 'manager'
-                  ? 'Artist Studio (Portfolio & SOS)'
-                  : 'Event Manager (Reels & Booking)'}
-              </Text>
-            </Pressable>
-          )}
         </View>
 
         <View
@@ -270,7 +269,7 @@ function ProfileForm({
             </View>
           )}
 
-          <Pressable
+          <GlassPressable
             disabled={saving}
             onPress={() => void handleSave()}
             className="rounded-full bg-[#1C1418] dark:bg-[#43393E] py-3.5 items-center active:opacity-85"
@@ -278,7 +277,7 @@ function ProfileForm({
             <Text className="text-xs font-bold text-white">
               {saving ? 'Saving...' : 'Save Account Details'}
             </Text>
-          </Pressable>
+          </GlassPressable>
         </View>
 
         <View
@@ -288,11 +287,11 @@ function ProfileForm({
           <View className="flex-row items-center gap-2">
             <BellRing size={18} color="#F04E14" />
             <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-              SOS Alerts & Push Notifications
+              SOS Alerts & Notifications
             </Text>
           </View>
           <Text className="mt-1.5 text-xs text-[#786C72] dark:text-[#A89BA1] leading-5">
-            Status:{' '}
+            Notifications:{' '}
             <Text className="font-bold text-[#1C1418] dark:text-[#F7F1F3]">{pushStatus}</Text>
           </Text>
           <Pressable
@@ -300,7 +299,7 @@ function ProfileForm({
             className="mt-3 rounded-full border border-[#FFC9D3] dark:border-[#E11D48]/40 bg-[#FFF0F3] dark:bg-[#E11D48]/20 py-2.5 items-center active:opacity-80"
           >
             <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-              Sync Push Token & SOS Channel
+              Turn On Notifications
             </Text>
           </Pressable>
         </View>
@@ -314,6 +313,59 @@ function ProfileForm({
           <LogOut size={16} color="#C2390A" />
           <Text className="text-xs font-bold text-[#C2390A] dark:text-[#FFAE8C]">Sign Out</Text>
         </Pressable>
+
+        {confirmingDelete ? (
+          <View className="mt-4 rounded-3xl border border-[#FFD3BF] dark:border-[#F04E14]/40 bg-white/80 dark:bg-[#241B1F]/80 p-5">
+            <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
+              Delete your account?
+            </Text>
+            <Text className="mt-1.5 text-xs leading-5 text-[#786C72] dark:text-[#A89BA1]">
+              This removes your profile, photos, videos, bookings, reviews and
+              chats for good. It can’t be undone.
+            </Text>
+            {deleteError && (
+              <Text className="mt-3 text-xs font-semibold text-[#C2390A] dark:text-[#FFAE8C]">
+                {deleteError}
+              </Text>
+            )}
+            <View className="mt-4 flex-row gap-2.5">
+              <Pressable
+                disabled={deleting}
+                onPress={() => {
+                  setConfirmingDelete(false);
+                  setDeleteError(null);
+                }}
+                accessibilityRole="button"
+                className="flex-1 items-center rounded-full border border-[#ECE3E6] dark:border-white/10 py-3 active:opacity-80"
+              >
+                <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
+                  Keep account
+                </Text>
+              </Pressable>
+              <Pressable
+                disabled={deleting}
+                onPress={() => void handleDelete()}
+                accessibilityRole="button"
+                className="flex-1 items-center rounded-full bg-[#C2390A] py-3 active:opacity-85"
+              >
+                <Text className="text-xs font-bold text-white">
+                  {deleting ? 'Deleting...' : 'Delete for good'}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : (
+          <Pressable
+            onPress={() => setConfirmingDelete(true)}
+            accessibilityRole="button"
+            className="mt-2 flex-row items-center justify-center gap-2 py-3 active:opacity-70"
+          >
+            <Trash2 size={14} color="#786C72" />
+            <Text className="text-xs font-bold text-[#786C72] dark:text-[#A89BA1]">
+              Delete account
+            </Text>
+          </Pressable>
+        )}
       </View>
     </ScrollView>
   );
@@ -323,13 +375,12 @@ export function ProfileSettingsView() {
   const router = useRouter();
   const {
     profile,
-    mode,
     pushStatus,
     updateMyProfile,
     uploadProfileAvatar,
     enablePushNotifications,
-    switchDemoRole,
     signOut,
+    deleteMyAccount,
   } = useShowWale();
 
   const handleSignOut = async () => {
@@ -337,11 +388,10 @@ export function ProfileSettingsView() {
     router.replace('/login');
   };
 
-  const handleSwitchSandboxRole = async () => {
-    const nextPath =
-      profile?.role === 'manager' ? '/performer' : '/manager';
-    await switchDemoRole();
-    router.replace(nextPath);
+  const handleDeleteAccount = async () => {
+    const res = await deleteMyAccount();
+    if (!res.error) router.replace('/login');
+    return res;
   };
 
   return (
@@ -355,13 +405,12 @@ export function ProfileSettingsView() {
       <ProfileForm
         key={`${profile?.id ?? 'anon'}-${profile?.role ?? 'none'}-${profile?.avatar_url ?? ''}`}
         profile={profile}
-        mode={mode}
         pushStatus={pushStatus}
         updateMyProfile={updateMyProfile}
         uploadProfileAvatar={uploadProfileAvatar}
         enablePushNotifications={enablePushNotifications}
-        onSwitchRole={handleSwitchSandboxRole}
         onSignOut={handleSignOut}
+        onDeleteAccount={handleDeleteAccount}
       />
     </View>
   );

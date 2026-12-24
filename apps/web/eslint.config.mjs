@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Built Expo web app, copied in by scripts/build-with-app.mjs.
     "public/app/**",
+    // Liquid Glass UI kit, copied unchanged from its repository.
+    "src/components/liquid-glass/**",
   ]),
 ]);
 

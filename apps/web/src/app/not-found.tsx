@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { GlassCta } from "@/components/GlassCta";
 
 export default function NotFound() {
   return (
@@ -12,12 +12,12 @@ export default function NotFound() {
       <p className="mt-4 text-lg text-ink-soft">
         The page you were looking for has moved or never existed.
       </p>
-      <Link
+      <GlassCta
         href="/"
-        className="mt-8 rounded-full bg-[#E11D48] px-7 py-4 text-base font-bold text-white transition-colors hover:bg-[#BE123C]"
+        className="mt-8"
       >
         Back to the home page
-      </Link>
+      </GlassCta>
     </main>
   );
 }

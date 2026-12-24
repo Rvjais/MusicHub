@@ -12,7 +12,6 @@ import {
   isValidFutureEventDate,
   normalizeIndianPhone,
 } from '../packages/shared/src/constants.ts';
-import { DEMO_ARTIST_LISTINGS } from '../packages/shared/src/mockData.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -144,51 +143,38 @@ test('Shared Punjab domain helpers format INR, initials, dates, storage URLs, an
   );
 });
 
-test('Punjab mock dataset covers major hubs, categories, and playable stage Reels', () => {
+test('Shared constants cover the launch cities and main categories', () => {
   for (const city of ['Ludhiana', 'Chandigarh', 'Amritsar', 'Jalandhar', 'Patiala']) {
     assert.ok(PUNJAB_CITIES.includes(city));
-    assert.ok(
-      DEMO_ARTIST_LISTINGS.some(
-        (a) => a.profile.city === city || a.cities_covered.includes(city)
-      ),
-      `Missing demo artist coverage for ${city}`
-    );
   }
-
   for (const category of ['Singer', 'DJ', 'Live Band', 'Dhol Player', 'Stand-up Comedian']) {
     assert.ok(ARTIST_CATEGORIES.includes(category));
-    assert.ok(
-      DEMO_ARTIST_LISTINGS.some((a) => a.category === category),
-      `Missing demo artist category: ${category}`
-    );
   }
+});
 
-  for (const artist of DEMO_ARTIST_LISTINGS) {
-    assert.equal(
-      artist.is_sos_available,
-      true,
-      `Expected ${artist.stage_name} to accept SOS by default`
-    );
-    assert.ok(
-      artist.media_urls.some((m) => m.type === 'video' && m.url.endsWith('.mp4')),
-      `Expected playable MP4 reel for ${artist.stage_name}`
-    );
+test('No demo login, sandbox mode or sample artists ship in the app or website', () => {
+  const offenders = [];
+  for (const dir of ['apps/app/src', 'apps/web/src', 'packages/shared/src']) {
+    for (const file of fs.readdirSync(path.join(ROOT, dir), { recursive: true })) {
+      if (!/\.tsx?$/.test(file)) continue;
+      const src = fs.readFileSync(path.join(ROOT, dir, file), 'utf8');
+      if (/DEMO_|enterDemoAs|switchDemoRole|sandbox/i.test(src)) offenders.push(file);
+    }
   }
+  assert.deepEqual(offenders, []);
+});
 
-  assert.ok(
-    DEMO_ARTIST_LISTINGS.some(
-      (a) =>
-        (a.completed_events?.length ?? 0) > 0 &&
-        a.completed_events.some(
-          (e) =>
-            typeof e.artist_rating === 'number' &&
-            Boolean(e.artist_feedback) &&
-            typeof e.manager_rating === 'number' &&
-            Boolean(e.manager_feedback)
-        )
-    ),
-    'Expected sample completed event portfolio entries with manager & artist ratings'
+test('Private profile columns stay locked and the app never asks for them', () => {
+  const sql = fs.readFileSync(
+    path.join(ROOT, 'supabase/migrations/0006_security_fixes.sql'),
+    'utf8'
   );
+  assert.match(sql, /REVOKE SELECT ON public\.profiles FROM anon, authenticated/);
+  assert.match(sql, /upsert_completed_event_entry\(UUID, JSONB\) FROM PUBLIC, anon, authenticated/);
+  for (const file of ['apps/app/src/context/ShowWaleContext.tsx', 'apps/web/src/lib/artists.ts']) {
+    const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    assert.doesNotMatch(src, /profiles!\w+\(\*\)|from\('profiles'\)\s*\.select\('\*'\)/);
+  }
 });
 
 test('Atomic first-to-claim SOS transition prevents double booking under concurrent claims', async () => {

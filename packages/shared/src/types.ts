@@ -29,15 +29,13 @@ export interface MediaItem {
   format?: 'reel' | 'standard';
 }
 
+/** Shown publicly, so it never holds the client's name, venue or fee. */
 export interface CompletedEventItem {
   booking_id: string;
   event_type: string;
   city: string;
-  venue_address: string;
   event_date: string;
-  agreed_price?: number;
   is_sos_booking?: boolean;
-  manager_name?: string;
   completed_at: string;
   manager_rating?: number;
   manager_feedback?: string;

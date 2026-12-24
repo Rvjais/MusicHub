@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, {
   createContext,
   useCallback,
@@ -8,15 +7,10 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
 import {
-  DEMO_ARTIST_LISTINGS,
-  DEMO_BOOKINGS,
-  DEMO_MANAGER_PROFILE,
-  DEMO_MESSAGES,
-  DEMO_REVIEWS,
-  DEMO_SOS_ALERTS,
   MAX_IMAGE_UPLOAD_BYTES,
   MAX_VIDEO_UPLOAD_BYTES,
   canTransitionBookingStatus,
@@ -28,7 +22,6 @@ import {
   type Booking,
   type BookingStatus,
   type ClaimSosResult,
-  type CompletedEventItem,
   type ConversationThread,
   type MediaItem,
   type Message,
@@ -46,9 +39,22 @@ import {
   registerForPushNotificationsAsync,
   subscribeToSosNotificationTaps,
 } from '@/lib/notifications';
-import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
+import { getSupabaseClient } from '@/lib/supabase';
 
-const DEMO_STORAGE_KEY = 'showwale_sandbox_state_v2';
+const UNAVAILABLE_MSG =
+  "We can't reach MehfilAdda right now. Please try again in a little while.";
+
+// Phone numbers and notification tokens are not readable through the API
+// (migration 0006), so profile reads must name the public columns.
+const PROFILE_COLS = 'id, role, full_name, city, avatar_url, created_at';
+
+/** Where links in account emails should bring the person back to. */
+function authRedirectUrl(path: string): string {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    return `${window.location.origin}${process.env.EXPO_BASE_URL ?? ''}${path}`;
+  }
+  return Linking.createURL(path);
+}
 
 export interface SignUpInput {
   email: string;
@@ -81,19 +87,7 @@ export interface CreateSosInput {
   notes?: string;
 }
 
-interface DemoPersistedState {
-  activeRole: UserRole | null;
-  managerProfile: Profile;
-  artists: ArtistListing[];
-  bookings: Booking[];
-  sosAlerts: SosAlert[];
-  messages: Message[];
-  reviews: Review[];
-  shortlistIds: string[];
-}
-
 interface ShowWaleContextValue {
-  mode: 'supabase' | 'demo';
   loading: boolean;
   syncError: string | null;
   clearSyncError: () => void;
@@ -121,9 +115,12 @@ interface ShowWaleContextValue {
     token: string,
     extra?: { fullName?: string; city?: string; role?: UserRole }
   ) => Promise<{ error?: string }>;
-  enterDemoAs: (role: UserRole) => Promise<void>;
-  switchDemoRole: () => Promise<void>;
   signOut: () => Promise<void>;
+  requestPasswordReset: (email: string) => Promise<{ error?: string }>;
+  openRecoveryLink: (url: string) => Promise<{ error?: string }>;
+  updatePassword: (password: string) => Promise<{ error?: string }>;
+  deleteMyAccount: () => Promise<{ error?: string }>;
+  loadArtistReviews: (artistId: string) => Promise<void>;
   updateMyProfile: (patch: Partial<Profile>) => Promise<{ error?: string }>;
   saveMyPortfolio: (patch: Partial<ArtistPortfolio>) => Promise<{ error?: string }>;
   toggleAvailability: (
@@ -178,174 +175,44 @@ interface ShowWaleContextValue {
 
 const ShowWaleContext = createContext<ShowWaleContextValue | undefined>(undefined);
 
-function defaultDemoState(): DemoPersistedState {
-  return {
-    activeRole: null,
-    managerProfile: DEMO_MANAGER_PROFILE,
-    artists: DEMO_ARTIST_LISTINGS,
-    bookings: DEMO_BOOKINGS,
-    sosAlerts: DEMO_SOS_ALERTS,
-    messages: DEMO_MESSAGES,
-    reviews: DEMO_REVIEWS,
-    shortlistIds: [],
-  };
-}
-
-function upsertDemoCompletedEvent(
-  artistsList: ArtistListing[],
-  booking: Booking,
-  patch: Partial<CompletedEventItem> = {}
-): ArtistListing[] {
-  return artistsList.map((artist) => {
-    if (artist.artist_id !== booking.artist_id) return artist;
-    const existing = artist.completed_events ?? [];
-    const baseEntry: CompletedEventItem = {
-      booking_id: booking.id,
-      event_type: booking.event_type,
-      city: booking.city,
-      venue_address: booking.venue_address,
-      event_date: booking.event_date,
-      agreed_price: booking.agreed_price,
-      is_sos_booking: booking.is_sos_booking,
-      manager_name: booking.manager?.full_name || 'Event Organizer',
-      completed_at: new Date().toISOString(),
-    };
-    const idx = existing.findIndex((e) => e.booking_id === booking.id);
-    const nextEvents =
-      idx >= 0
-        ? existing.map((e, i) => (i === idx ? { ...e, ...patch } : e))
-        : [{ ...baseEntry, ...patch }, ...existing];
-    return { ...artist, completed_events: nextEvents };
-  });
-}
-
-async function readDemoState(): Promise<DemoPersistedState> {
-  try {
-    const raw =
-      Platform.OS === 'web' && typeof window !== 'undefined'
-        ? window.localStorage.getItem(DEMO_STORAGE_KEY)
-        : await AsyncStorage.getItem(DEMO_STORAGE_KEY);
-    if (!raw) return defaultDemoState();
-    const parsed = {
-      ...defaultDemoState(),
-      ...JSON.parse(raw),
-    } as DemoPersistedState;
-    const seedCompletedByArtist = new Map(
-      DEMO_ARTIST_LISTINGS.map((a) => [a.artist_id, a.completed_events ?? []])
-    );
-    const mergedArtists = (parsed.artists || DEMO_ARTIST_LISTINGS).map(
-      (artist) => ({
-        ...artist,
-        is_sos_available: true,
-        completed_events:
-          artist.completed_events && artist.completed_events.length > 0
-            ? artist.completed_events
-            : seedCompletedByArtist.get(artist.artist_id) ?? [],
-      })
-    );
-    const existingBookingIds = new Set(
-      (parsed.bookings || []).map((b) => b.id)
-    );
-    const missingSeedBookings = DEMO_BOOKINGS.filter(
-      (b) => !existingBookingIds.has(b.id)
-    );
-    return {
-      ...parsed,
-      artists: mergedArtists,
-      bookings: [...(parsed.bookings || []), ...missingSeedBookings],
-    };
-  } catch {
-    return defaultDemoState();
-  }
-}
-
-async function writeDemoState(state: DemoPersistedState): Promise<void> {
-  const raw = JSON.stringify(state);
-  try {
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      window.localStorage.setItem(DEMO_STORAGE_KEY, raw);
-    } else {
-      await AsyncStorage.setItem(DEMO_STORAGE_KEY, raw);
-    }
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
-function makeUuid(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = Math.floor(Math.random() * 16);
-    const v = c === 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-}
-
 export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
   const supabase = useMemo(() => getSupabaseClient(), []);
-  const [forceDemo, setForceDemo] = useState<boolean>(!isSupabaseConfigured());
-  const mode: 'supabase' | 'demo' =
-    supabase && !forceDemo ? 'supabase' : 'demo';
-
   const [loading, setLoading] = useState<boolean>(true);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [artists, setArtists] = useState<ArtistListing[]>(DEMO_ARTIST_LISTINGS);
+  const [artists, setArtists] = useState<ArtistListing[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [sosAlerts, setSosAlerts] = useState<SosAlert[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [reviews, setReviews] = useState<Review[]>(DEMO_REVIEWS);
+  const [reviews, setReviews] = useState<Review[]>([]);
   const [shortlistIds, setShortlistIds] = useState<string[]>([]);
   const [managerProfilesById, setManagerProfilesById] = useState<
     Record<string, Profile>
-  >({
-    [DEMO_MANAGER_PROFILE.id]: DEMO_MANAGER_PROFILE,
-  });
+  >({});
   const [incomingUrgentSos, setIncomingUrgentSos] = useState<SosAlert | null>(
     null
   );
   const [pushStatus, setPushStatus] = useState<string>(
     Platform.OS === 'web'
-      ? 'Realtime in-app SOS alerts active'
-      : 'Tap to register Android FCM push alerts'
+      ? 'On while the app is open'
+      : 'Not turned on yet'
   );
 
-  const demoRef = useRef<DemoPersistedState>(defaultDemoState());
   const profileRef = useRef<Profile | null>(null);
   const myPortfolioRef = useRef<ArtistListing | null>(null);
+  const userLoadRef = useRef<{ id: string; promise: Promise<void> } | null>(null);
+  const lastLoadRef = useRef<{ id: string; at: number } | null>(null);
 
   useEffect(() => {
     profileRef.current = profile;
   }, [profile]);
-
-  const syncFromDemo = useCallback((state: DemoPersistedState) => {
-    demoRef.current = state;
-    setArtists(state.artists);
-    setBookings(state.bookings);
-    setSosAlerts(state.sosAlerts);
-    setMessages(state.messages);
-    setReviews(state.reviews);
-    setShortlistIds(state.shortlistIds ?? []);
-    setSyncError(null);
-    setManagerProfilesById({ [state.managerProfile.id]: state.managerProfile });
-    if (state.activeRole === 'manager') {
-      setProfile(state.managerProfile);
-    } else if (state.activeRole === 'artist') {
-      // Demo artist logs in as Sandhu Live (or first artist)
-      setProfile(state.artists[0]?.profile ?? null);
-    } else {
-      setProfile(null);
-    }
-  }, []);
 
   const refreshBookingsOnly = useCallback(
     async (userId: string) => {
       if (!supabase) return;
       const { data: bookingsData, error } = await supabase
         .from('bookings')
-        .select('*, manager:profiles!manager_id(*), artist:profiles!artist_id(*)')
+        .select(`*, manager:profiles!manager_id(${PROFILE_COLS}), artist:profiles!artist_id(${PROFILE_COLS})`)
         .or(`manager_id.eq.${userId},artist_id.eq.${userId}`)
         .order('event_date', { ascending: true });
       if (error || !bookingsData) return;
@@ -361,6 +228,43 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     [supabase, artists]
   );
 
+  const mergeReviews = useCallback((rows: Review[]) => {
+    const mapped = rows.map((r) => ({
+      ...r,
+      manager:
+        r.manager ??
+        (r.reviewer_name
+          ? {
+              id: r.manager_id,
+              full_name: r.reviewer_name,
+              city: r.reviewer_city || 'Punjab',
+            }
+          : undefined),
+    }));
+    setReviews((prev) => {
+      const byId = new Map(prev.map((r) => [r.id, r]));
+      for (const r of mapped) byId.set(r.id, r);
+      return [...byId.values()].sort((a, b) =>
+        b.created_at.localeCompare(a.created_at)
+      );
+    });
+  }, []);
+
+  /** Reviews of one artist, fetched when their page opens. */
+  const loadArtistReviews = useCallback(
+    async (artistId: string) => {
+      if (!supabase) return;
+      const { data } = await supabase
+        .from('reviews')
+        .select('*, manager:profiles!manager_id(id, full_name, city)')
+        .eq('artist_id', artistId)
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (data) mergeReviews(data as unknown as Review[]);
+    },
+    [supabase, mergeReviews]
+  );
+
   const loadSupabaseData = useCallback(
     async (userId: string) => {
       if (!supabase) return;
@@ -374,23 +278,28 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         messagesRes,
         reviewsRes,
         shortlistRes,
+        phoneRes,
       ] = await Promise.all([
-        supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
+        supabase
+          .from('profiles')
+          .select(PROFILE_COLS)
+          .eq('id', userId)
+          .maybeSingle(),
         supabase
           .from('artist_portfolios')
-          .select('*, profile:profiles!artist_id(*)')
+          .select(`*, profile:profiles!artist_id(${PROFILE_COLS})`)
           .order('rating_avg', { ascending: false }),
         supabase
           .from('bookings')
           .select(
-            '*, manager:profiles!manager_id(*), artist:profiles!artist_id(*)'
+            `*, manager:profiles!manager_id(${PROFILE_COLS}), artist:profiles!artist_id(${PROFILE_COLS})`
           )
           .or(`manager_id.eq.${userId},artist_id.eq.${userId}`)
           .order('event_date', { ascending: true }),
         supabase
           .from('sos_alerts')
           .select(
-            '*, manager:profiles!manager_id(*), claimed_artist:profiles!claimed_by(*)'
+            `*, manager:profiles!manager_id(${PROFILE_COLS}), claimed_artist:profiles!claimed_by(${PROFILE_COLS})`
           )
           .order('created_at', { ascending: false }),
         supabase
@@ -401,11 +310,13 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         supabase
           .from('reviews')
           .select('*, manager:profiles!manager_id(id, full_name, city)')
+          .or(`manager_id.eq.${userId},artist_id.eq.${userId}`)
           .order('created_at', { ascending: false }),
         supabase
           .from('shortlists')
           .select('artist_id')
           .eq('manager_id', userId),
+        supabase.rpc('get_my_phone'),
       ]);
 
       const queryErr =
@@ -419,8 +330,11 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         setSyncError(queryErr.message);
       }
 
-      let loadedProfile = profileRes.data as Profile | null;
-      if (!loadedProfile) {
+      let loadedProfile = profileRes.data
+        ? ({ ...profileRes.data, phone: phoneRes.data ?? null } as Profile)
+        : null;
+      // Only when the row is really missing, not when the request failed.
+      if (!loadedProfile && !profileRes.error) {
         const {
           data: { user },
         } = await supabase.auth.getUser();
@@ -431,16 +345,18 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
             full_name:
               user.user_metadata?.full_name ||
               user.email?.split('@')[0] ||
-              'ShowWale User',
+              'MehfilAdda User',
             phone: user.phone || user.user_metadata?.phone || null,
             city: user.user_metadata?.city || 'Ludhiana',
           };
           const { data: created } = await supabase
             .from('profiles')
             .insert(fallbackProfile)
-            .select('*')
+            .select(PROFILE_COLS)
             .maybeSingle();
-          loadedProfile = (created as Profile) || null;
+          loadedProfile = created
+            ? ({ ...created, phone: fallbackProfile.phone ?? null } as Profile)
+            : null;
         }
       }
 
@@ -470,21 +386,6 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
             : undefined,
         }));
 
-      const loadedReviews = ((reviewsRes.data ?? []) as unknown as Review[]).map(
-        (r) => ({
-          ...r,
-          manager:
-            r.manager ??
-            (r.reviewer_name
-              ? {
-                  id: r.manager_id,
-                  full_name: r.reviewer_name,
-                  city: r.reviewer_city || 'Punjab',
-                }
-              : undefined),
-        })
-      );
-
       const loadedManagers: Record<string, Profile> = {};
       for (const b of loadedBookings) {
         if (b.manager) loadedManagers[b.manager.id] = b.manager;
@@ -498,7 +399,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       setBookings(loadedBookings);
       setSosAlerts(loadedSosAlerts);
       setMessages((messagesRes.data ?? []) as Message[]);
-      setReviews(loadedReviews);
+      mergeReviews((reviewsRes.data ?? []) as unknown as Review[]);
       setShortlistIds(
         ((shortlistRes.data ?? []) as { artist_id: string }[]).map(
           (row) => row.artist_id
@@ -506,31 +407,37 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       );
       setManagerProfilesById((prev) => ({ ...prev, ...loadedManagers }));
     },
-    [supabase]
+    [supabase, mergeReviews]
+  );
+
+  // Sign-in and the auth listener both ask for the same user's data; share one
+  // request instead of downloading everything twice.
+  const loadUser = useCallback(
+    (userId: string): Promise<void> => {
+      if (userLoadRef.current?.id === userId) return userLoadRef.current.promise;
+      const promise = loadSupabaseData(userId).finally(() => {
+        userLoadRef.current = null;
+        lastLoadRef.current = { id: userId, at: Date.now() };
+      });
+      userLoadRef.current = { id: userId, promise };
+      return promise;
+    },
+    [loadSupabaseData]
   );
 
   const refreshData = useCallback(async () => {
-    if (mode === 'demo') {
-      const state = await readDemoState();
-      syncFromDemo(state);
-      return;
-    }
     if (supabase && profileRef.current?.id) {
       await loadSupabaseData(profileRef.current.id);
     }
-  }, [mode, supabase, loadSupabaseData, syncFromDemo]);
+  }, [supabase, loadSupabaseData]);
 
   // Initial session hydration
   useEffect(() => {
     let active = true;
     async function init() {
       setLoading(true);
-      if (mode === 'demo' || !supabase) {
-        const demoState = await readDemoState();
-        if (active) {
-          syncFromDemo(demoState);
-          setLoading(false);
-        }
+      if (!supabase) {
+        if (active) setLoading(false);
         return;
       }
 
@@ -539,12 +446,12 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       } = await supabase.auth.getSession();
 
       if (session?.user && active) {
-        await loadSupabaseData(session.user.id);
+        await loadUser(session.user.id);
       } else if (active) {
         // Load public artist catalog even before auth
         const { data: publicArtists } = await supabase
           .from('artist_portfolios')
-          .select('*, profile:profiles!artist_id(*)')
+          .select(`*, profile:profiles!artist_id(${PROFILE_COLS})`)
           .order('rating_avg', { ascending: false });
         if (publicArtists && publicArtists.length > 0 && active) {
           setArtists(publicArtists as unknown as ArtistListing[]);
@@ -556,20 +463,30 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
 
     init();
 
-    if (!supabase || mode === 'demo') {
+    if (!supabase) {
       return () => {
         active = false;
       };
     }
 
     const { data: authSub } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        if (!active) return;
+      (event, session) => {
+        // init() above already handles the session found at start-up.
+        if (!active || event === 'INITIAL_SESSION') return;
         if (session?.user) {
-          setForceDemo(false);
-          await loadSupabaseData(session.user.id);
+          if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') return;
+          const userId = session.user.id;
+          // Deferred: calling Supabase inside this callback can deadlock it.
+          setTimeout(() => {
+            const last = lastLoadRef.current;
+            const fresh =
+              last?.id === userId && Date.now() - last.at < 30_000;
+            if (active && !fresh) void loadUser(userId);
+          }, 0);
         } else {
+          lastLoadRef.current = null;
           setProfile(null);
+          setShortlistIds([]);
           setBookings([]);
           setSosAlerts([]);
           setMessages([]);
@@ -581,11 +498,11 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       active = false;
       authSub.subscription.unsubscribe();
     };
-  }, [mode, supabase, loadSupabaseData, syncFromDemo]);
+  }, [supabase, loadUser]);
 
   // Supabase Realtime Subscriptions for messages, sos_alerts, and bookings
   useEffect(() => {
-    if (mode !== 'supabase' || !supabase || !profile?.id) return;
+    if (!supabase || !profile?.id) return;
     const userId = profile.id;
 
     const channel = supabase
@@ -604,7 +521,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
                 msg.sender_id === userId ? msg.receiver_id : msg.sender_id;
               void supabase
                 .from('profiles')
-                .select('*')
+                .select(PROFILE_COLS)
                 .eq('id', peerId)
                 .maybeSingle()
                 .then(({ data: peerProf }) => {
@@ -663,7 +580,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [mode, supabase, profile?.id, refreshBookingsOnly]);
+  }, [supabase, profile?.id, refreshBookingsOnly]);
 
   // Deep-link Android / iOS SOS notification taps straight into Artist Radar
   useEffect(() => {
@@ -671,10 +588,10 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       const existing = sosAlerts.find((s) => s.id === sosId);
       if (existing && existing.status === 'open') {
         setIncomingUrgentSos(existing);
-      } else if (supabase && mode === 'supabase') {
+      } else if (supabase) {
         void supabase
           .from('sos_alerts')
-          .select('*, manager:profiles!manager_id(*)')
+          .select(`*, manager:profiles!manager_id(${PROFILE_COLS})`)
           .eq('id', sosId)
           .maybeSingle()
           .then(({ data }) => {
@@ -688,7 +605,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       }
     });
     return unsubscribe;
-  }, [sosAlerts, supabase, mode]);
+  }, [sosAlerts, supabase]);
 
   const myPortfolio = useMemo(() => {
     if (!profile || profile.role !== 'artist') return null;
@@ -703,7 +620,6 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     const res = await registerForPushNotificationsAsync();
     setPushStatus(res.status);
     if (
-      mode === 'supabase' &&
       supabase &&
       profileRef.current?.id &&
       (res.expoPushToken || res.fcmToken)
@@ -717,7 +633,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         .eq('id', profileRef.current.id);
     }
     return res.status;
-  }, [mode, supabase]);
+  }, [supabase]);
 
   // Register Android notification channel cleanly on mount
   useEffect(() => {
@@ -729,7 +645,6 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       if (!mounted) return;
       setPushStatus(res.status);
       if (
-        mode === 'supabase' &&
         supabase &&
         (res.expoPushToken || res.fcmToken)
       ) {
@@ -746,44 +661,37 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     return () => {
       mounted = false;
     };
-  }, [profile?.id, mode, supabase]);
+  }, [profile?.id, supabase]);
 
   const signInWithEmail = useCallback(
     async (email: string, password: string) => {
       if (!supabase) {
-        return {
-          error:
-            'Supabase URL/Key not configured yet. Use Demo Login below or add EXPO_PUBLIC_SUPABASE_URL in .env.',
-        };
+        return { error: UNAVAILABLE_MSG };
       }
-      setForceDemo(false);
       const { data, error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
       if (error) return { error: error.message };
       if (data.user) {
-        await loadSupabaseData(data.user.id);
+        await loadUser(data.user.id);
       }
       return {};
     },
-    [supabase, loadSupabaseData]
+    [supabase, loadUser]
   );
 
   const signUpWithEmail = useCallback(
     async (input: SignUpInput) => {
       if (!supabase) {
-        return {
-          error:
-            'Supabase URL/Key not configured yet. Try Demo Role Login below to test the platform immediately.',
-        };
+        return { error: UNAVAILABLE_MSG };
       }
-      setForceDemo(false);
       const normalizedPhone = normalizeIndianPhone(input.phone);
       const { data, error } = await supabase.auth.signUp({
         email: input.email.trim(),
         password: input.password,
         options: {
+          emailRedirectTo: authRedirectUrl('/login'),
           data: {
             role: input.role,
             full_name: input.fullName.trim(),
@@ -796,7 +704,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       });
       if (error) return { error: error.message };
       if (data.user && data.session) {
-        await loadSupabaseData(data.user.id);
+        await loadUser(data.user.id);
       } else if (data.user && !data.session) {
         return {
           error:
@@ -805,16 +713,13 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       }
       return {};
     },
-    [supabase, loadSupabaseData]
+    [supabase, loadUser]
   );
 
   const sendPhoneOtp = useCallback(
     async (phone: string) => {
       if (!supabase) {
-        return {
-          error:
-            'Supabase Phone OTP requires Supabase project credentials with an SMS provider configured.',
-        };
+        return { error: UNAVAILABLE_MSG };
       }
       const { error } = await supabase.auth.signInWithOtp({
         phone: normalizeIndianPhone(phone),
@@ -831,9 +736,8 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       extra?: { fullName?: string; city?: string; role?: UserRole }
     ) => {
       if (!supabase) {
-        return { error: 'Supabase not configured.' };
+        return { error: UNAVAILABLE_MSG };
       }
-      setForceDemo(false);
       const normalized = normalizeIndianPhone(phone);
       const { data, error } = await supabase.auth.verifyOtp({
         phone: normalized,
@@ -859,56 +763,84 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     [supabase, loadSupabaseData]
   );
 
-  const enterDemoAs = useCallback(
-    async (role: UserRole) => {
-      setForceDemo(true);
-      const current = await readDemoState();
-      const next: DemoPersistedState = { ...current, activeRole: role };
-      await writeDemoState(next);
-      syncFromDemo(next);
-    },
-    [syncFromDemo]
-  );
-
-  const switchDemoRole = useCallback(async () => {
-    const nextRole: UserRole =
-      profileRef.current?.role === 'manager' ? 'artist' : 'manager';
-    await enterDemoAs(nextRole);
-  }, [enterDemoAs]);
-
   const signOut = useCallback(async () => {
     setIncomingUrgentSos(null);
-    if (mode === 'supabase' && supabase) {
+    if (supabase) {
       await supabase.auth.signOut();
     }
-    const current = await readDemoState();
-    const next: DemoPersistedState = { ...current, activeRole: null };
-    await writeDemoState(next);
     setProfile(null);
-  }, [mode, supabase]);
+  }, [supabase]);
+
+  const requestPasswordReset = useCallback(
+    async (email: string) => {
+      if (!supabase) return { error: UNAVAILABLE_MSG };
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: authRedirectUrl('/reset-password'),
+      });
+      return error ? { error: error.message } : {};
+    },
+    [supabase]
+  );
+
+  /** Android/iOS: turn the tokens in an emailed link into a session. */
+  const openRecoveryLink = useCallback(
+    async (url: string) => {
+      if (!supabase) return { error: UNAVAILABLE_MSG };
+      const params = new URLSearchParams(url.split('#')[1] ?? '');
+      const access_token = params.get('access_token');
+      const refresh_token = params.get('refresh_token');
+      if (!access_token || !refresh_token) return { error: 'Link expired' };
+      const { data, error } = await supabase.auth.setSession({
+        access_token,
+        refresh_token,
+      });
+      if (error) return { error: error.message };
+      if (data.user) await loadUser(data.user.id);
+      return {};
+    },
+    [supabase, loadUser]
+  );
+
+  const updatePassword = useCallback(
+    async (password: string) => {
+      if (!supabase) return { error: UNAVAILABLE_MSG };
+      const { error } = await supabase.auth.updateUser({ password });
+      return error ? { error: error.message } : {};
+    },
+    [supabase]
+  );
+
+  const deleteMyAccount = useCallback(async () => {
+    const curr = profileRef.current;
+    if (!curr) return { error: 'Not signed in' };
+    if (!supabase) return { error: UNAVAILABLE_MSG };
+
+    const { error } = await supabase.rpc('delete_my_account');
+    if (error) return { error: error.message };
+
+    // The account is gone; now clear its uploads. The current sign-in token
+    // stays valid for storage until it expires.
+    for (const bucket of ['avatars', 'portfolios']) {
+      const { data: files } = await supabase.storage
+        .from(bucket)
+        .list(curr.id, { limit: 1000 });
+      if (files?.length) {
+        await supabase.storage
+          .from(bucket)
+          .remove(files.map((file) => `${curr.id}/${file.name}`));
+      }
+    }
+    await supabase.auth.signOut({ scope: 'local' });
+    setProfile(null);
+    return {};
+  }, [supabase]);
 
   const updateMyProfile = useCallback(
     async (patch: Partial<Profile>) => {
       const curr = profileRef.current;
       if (!curr) return { error: 'Not signed in' };
 
-      if (mode === 'demo') {
-        const state = await readDemoState();
-        if (curr.role === 'manager') {
-          state.managerProfile = { ...state.managerProfile, ...patch };
-        } else {
-          state.artists = state.artists.map((a) =>
-            a.artist_id === curr.id
-              ? { ...a, profile: { ...a.profile, ...patch } }
-              : a
-          );
-        }
-        await writeDemoState(state);
-        syncFromDemo(state);
-        return {};
-      }
-
-      if (!supabase) return { error: 'Supabase unavailable' };
+      if (!supabase) return { error: UNAVAILABLE_MSG };
       const { error } = await supabase
         .from('profiles')
         .update(patch)
@@ -917,7 +849,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       await loadSupabaseData(curr.id);
       return {};
     },
-    [mode, supabase, loadSupabaseData, syncFromDemo]
+    [supabase, loadSupabaseData]
   );
 
   const saveMyPortfolio = useCallback(
@@ -927,17 +859,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         return { error: 'Artist account required' };
       }
 
-      if (mode === 'demo') {
-        const state = await readDemoState();
-        state.artists = state.artists.map((a) =>
-          a.artist_id === curr.id ? { ...a, ...patch } : a
-        );
-        await writeDemoState(state);
-        syncFromDemo(state);
-        return {};
-      }
-
-      if (!supabase) return { error: 'Supabase unavailable' };
+      if (!supabase) return { error: UNAVAILABLE_MSG };
       const existing = artists.find((a) => a.artist_id === curr.id);
       if (existing) {
         const { error } = await supabase
@@ -958,7 +880,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       await loadSupabaseData(curr.id);
       return {};
     },
-    [mode, supabase, artists, loadSupabaseData, syncFromDemo]
+    [supabase, artists, loadSupabaseData]
   );
 
   const toggleAvailability = useCallback(
@@ -973,11 +895,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       const curr = profileRef.current;
       if (!curr) return { error: 'Not signed in' };
 
-      if (mode === 'demo' || !supabase) {
-        const res = await updateMyProfile({ avatar_url: uri });
-        if (res.error) return { error: res.error };
-        return { url: uri };
-      }
+      if (!supabase) return { error: UNAVAILABLE_MSG };
 
       const payload = await readValidatedUploadBuffer(
         uri,
@@ -1021,7 +939,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         };
       }
     },
-    [mode, supabase, updateMyProfile]
+    [supabase, updateMyProfile]
   );
 
   const uploadPortfolioMedia = useCallback(
@@ -1045,21 +963,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       const generatedThumbUri =
         mediaType === 'video' ? await generateVideoThumbnailUri(uri) : null;
 
-      if (mode === 'demo' || !supabase) {
-        const newItem: MediaItem = {
-          type: mediaType,
-          url: uri,
-          title:
-            title || (resolvedFormat === 'reel' ? 'Stage Reel' : 'Stage Highlight'),
-          format: resolvedFormat,
-          ...(generatedThumbUri ? { thumbnail_url: generatedThumbUri } : {}),
-        };
-        const res = await saveMyPortfolio({
-          media_urls: [newItem, ...baseMedia],
-        });
-        if (res.error) return { error: res.error };
-        return { url: uri };
-      }
+      if (!supabase) return { error: UNAVAILABLE_MSG };
 
       const maxBytes =
         mediaType === 'video' ? MAX_VIDEO_UPLOAD_BYTES : MAX_IMAGE_UPLOAD_BYTES;
@@ -1132,7 +1036,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         };
       }
     },
-    [mode, supabase, myPortfolio, saveMyPortfolio]
+    [supabase, myPortfolio, saveMyPortfolio]
   );
 
   const deletePortfolioMedia = useCallback(
@@ -1142,7 +1046,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         return { error: 'Artist account required' };
       }
 
-      if (mode === 'supabase' && supabase) {
+      if (supabase) {
         const pathsToDelete: string[] = [];
         const mediaPath = extractStoragePathFromPublicUrl(item.url, 'portfolios');
         if (mediaPath && mediaPath.startsWith(`${curr.id}/`)) {
@@ -1168,7 +1072,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       );
       return saveMyPortfolio({ media_urls: nextList });
     },
-    [mode, supabase, myPortfolio, saveMyPortfolio]
+    [supabase, myPortfolio, saveMyPortfolio]
   );
 
   const toggleShortlist = useCallback(
@@ -1177,16 +1081,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       if (!curr) return { error: 'Sign in to shortlist artists.' };
       const exists = shortlistIds.includes(artistId);
 
-      if (mode === 'demo' || !supabase) {
-        const state = await readDemoState();
-        const currList = state.shortlistIds ?? [];
-        state.shortlistIds = exists
-          ? currList.filter((id) => id !== artistId)
-          : [artistId, ...currList];
-        await writeDemoState(state);
-        syncFromDemo(state);
-        return {};
-      }
+      if (!supabase) return { error: UNAVAILABLE_MSG };
 
       if (exists) {
         const { error } = await supabase
@@ -1207,7 +1102,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       }
       return {};
     },
-    [mode, supabase, shortlistIds, syncFromDemo]
+    [supabase, shortlistIds]
   );
 
   const createBooking = useCallback(
@@ -1236,35 +1131,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         };
       }
 
-      if (mode === 'demo') {
-        const state = await readDemoState();
-        const artistListing = state.artists.find(
-          (a) => a.artist_id === input.artistId
-        );
-        const newBooking: Booking = {
-          id: makeUuid(),
-          manager_id: curr.id,
-          artist_id: input.artistId,
-          event_date: input.eventDate,
-          venue_address: input.venueAddress,
-          city: input.city,
-          event_type: input.eventType,
-          agreed_price: input.agreedPrice,
-          notes: input.notes || '',
-          status: 'pending',
-          is_sos_booking: false,
-          created_at: new Date().toISOString(),
-          manager: curr,
-          artist: artistListing?.profile,
-          artist_portfolio: artistListing,
-        };
-        state.bookings = [newBooking, ...state.bookings];
-        await writeDemoState(state);
-        syncFromDemo(state);
-        return { booking: newBooking };
-      }
-
-      if (!supabase) return { error: 'Supabase unavailable' };
+      if (!supabase) return { error: UNAVAILABLE_MSG };
       const { data, error } = await supabase
         .from('bookings')
         .insert({
@@ -1286,7 +1153,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       await refreshBookingsOnly(curr.id);
       return { booking: data as Booking };
     },
-    [mode, supabase, bookings, refreshBookingsOnly, syncFromDemo]
+    [supabase, bookings, refreshBookingsOnly]
   );
 
   const updateBookingStatus = useCallback(
@@ -1304,27 +1171,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         };
       }
 
-      if (mode === 'demo') {
-        const state = await readDemoState();
-        let completedBooking: Booking | null = null;
-        state.bookings = state.bookings.map((b) => {
-          if (b.id !== bookingId) return b;
-          const next = { ...b, status };
-          if (status === 'completed') completedBooking = next;
-          return next;
-        });
-        if (completedBooking) {
-          state.artists = upsertDemoCompletedEvent(
-            state.artists,
-            completedBooking
-          );
-        }
-        await writeDemoState(state);
-        syncFromDemo(state);
-        return {};
-      }
-
-      if (!supabase) return { error: 'Supabase unavailable' };
+      if (!supabase) return { error: UNAVAILABLE_MSG };
       const { error } = await supabase
         .from('bookings')
         .update({ status })
@@ -1337,7 +1184,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       }
       return {};
     },
-    [mode, supabase, bookings, loadSupabaseData, refreshBookingsOnly, syncFromDemo]
+    [supabase, bookings, loadSupabaseData, refreshBookingsOnly]
   );
 
   const markBookingAdvancePaid = useCallback(
@@ -1345,17 +1192,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       const curr = profileRef.current;
       if (!curr) return { error: 'Authentication required' };
 
-      if (mode === 'demo') {
-        const state = await readDemoState();
-        state.bookings = state.bookings.map((b) =>
-          b.id === bookingId ? { ...b, advance_paid: true } : b
-        );
-        await writeDemoState(state);
-        syncFromDemo(state);
-        return {};
-      }
-
-      if (!supabase) return { error: 'Supabase unavailable' };
+      if (!supabase) return { error: UNAVAILABLE_MSG };
       const { error } = await supabase
         .from('bookings')
         .update({ advance_paid: true })
@@ -1364,7 +1201,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       await refreshBookingsOnly(curr.id);
       return {};
     },
-    [mode, supabase, refreshBookingsOnly, syncFromDemo]
+    [supabase, refreshBookingsOnly]
   );
 
   const submitReview = useCallback(
@@ -1377,58 +1214,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       const curr = profileRef.current;
       if (!curr) return { error: 'Authentication required' };
 
-      if (mode === 'demo') {
-        const state = await readDemoState();
-        if (state.reviews.some((r) => r.booking_id === input.bookingId)) {
-          return { error: 'You already submitted a review for this booking.' };
-        }
-        const newReview: Review = {
-          id: makeUuid(),
-          booking_id: input.bookingId,
-          manager_id: curr.id,
-          artist_id: input.artistId,
-          rating: input.rating,
-          comment: input.comment,
-          reviewer_name: curr.full_name,
-          reviewer_city: curr.city,
-          created_at: new Date().toISOString(),
-          manager: { id: curr.id, full_name: curr.full_name, city: curr.city },
-        };
-        state.reviews = [newReview, ...state.reviews];
-        const artistReviews = state.reviews.filter(
-          (r) => r.artist_id === input.artistId
-        );
-        const avg =
-          artistReviews.reduce((acc, r) => acc + r.rating, 0) /
-          Math.max(1, artistReviews.length);
-        state.artists = state.artists.map((a) =>
-          a.artist_id === input.artistId
-            ? {
-                ...a,
-                rating_avg: Number(avg.toFixed(2)),
-                review_count: a.review_count + 1,
-              }
-            : a
-        );
-        const reviewedBooking = state.bookings.find(
-          (b) => b.id === input.bookingId
-        );
-        if (reviewedBooking) {
-          state.artists = upsertDemoCompletedEvent(
-            state.artists,
-            reviewedBooking,
-            {
-              manager_rating: input.rating,
-              manager_feedback: input.comment,
-            }
-          );
-        }
-        await writeDemoState(state);
-        syncFromDemo(state);
-        return {};
-      }
-
-      if (!supabase) return { error: 'Supabase unavailable' };
+      if (!supabase) return { error: UNAVAILABLE_MSG };
       const { error } = await supabase.from('reviews').insert({
         booking_id: input.bookingId,
         manager_id: curr.id,
@@ -1440,7 +1226,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       await loadSupabaseData(curr.id);
       return {};
     },
-    [mode, supabase, loadSupabaseData, syncFromDemo]
+    [supabase, loadSupabaseData]
   );
 
   const submitArtistServiceFeedback = useCallback(
@@ -1458,27 +1244,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         return { error: 'Please select a star rating between 1 and 5.' };
       }
 
-      if (mode === 'demo') {
-        const state = await readDemoState();
-        const targetBooking = state.bookings.find(
-          (b) => b.id === input.bookingId && b.artist_id === curr.id
-        );
-        if (!targetBooking) {
-          return { error: 'Completed booking not found.' };
-        }
-        if (targetBooking.status !== 'completed') {
-          return { error: 'Mark the event completed before rating the service.' };
-        }
-        state.artists = upsertDemoCompletedEvent(state.artists, targetBooking, {
-          artist_rating: input.rating,
-          artist_feedback: cleanFeedback,
-        });
-        await writeDemoState(state);
-        syncFromDemo(state);
-        return {};
-      }
-
-      if (!supabase) return { error: 'Supabase unavailable' };
+      if (!supabase) return { error: UNAVAILABLE_MSG };
       const { data, error } = await supabase.rpc(
         'submit_artist_service_feedback',
         {
@@ -1495,7 +1261,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       await loadSupabaseData(curr.id);
       return {};
     },
-    [mode, supabase, loadSupabaseData, syncFromDemo]
+    [supabase, loadSupabaseData]
   );
 
   const sendMessage = useCallback(
@@ -1509,24 +1275,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       const trimmed = input.content.trim();
       if (!trimmed) return { error: 'Message cannot be empty' };
 
-      if (mode === 'demo') {
-        const state = await readDemoState();
-        const msg: Message = {
-          id: makeUuid(),
-          sender_id: curr.id,
-          receiver_id: input.receiverId,
-          booking_id: input.bookingId ?? null,
-          content: trimmed,
-          is_read: false,
-          created_at: new Date().toISOString(),
-        };
-        state.messages = [...state.messages, msg];
-        await writeDemoState(state);
-        syncFromDemo(state);
-        return {};
-      }
-
-      if (!supabase) return { error: 'Supabase unavailable' };
+      if (!supabase) return { error: UNAVAILABLE_MSG };
       const { data, error } = await supabase
         .from('messages')
         .insert({
@@ -1547,30 +1296,13 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       }
       return {};
     },
-    [mode, supabase, syncFromDemo]
+    [supabase]
   );
 
   const markThreadRead = useCallback(
     async (peerId: string) => {
       const curr = profileRef.current;
       if (!curr) return;
-
-      if (mode === 'demo') {
-        const state = await readDemoState();
-        let changed = false;
-        state.messages = state.messages.map((m) => {
-          if (m.sender_id === peerId && m.receiver_id === curr.id && !m.is_read) {
-            changed = true;
-            return { ...m, is_read: true };
-          }
-          return m;
-        });
-        if (changed) {
-          await writeDemoState(state);
-          syncFromDemo(state);
-        }
-        return;
-      }
 
       if (!supabase) return;
       await supabase
@@ -1587,7 +1319,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         )
       );
     },
-    [mode, supabase, syncFromDemo]
+    [supabase]
   );
 
   const createSosAlert = useCallback(
@@ -1597,39 +1329,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         return { error: 'Only Event Managers can trigger an SOS broadcast' };
       }
 
-      if (mode === 'demo') {
-        const state = await readDemoState();
-        const alert: SosAlert = {
-          id: makeUuid(),
-          manager_id: curr.id,
-          required_category: input.requiredCategory,
-          city: input.city,
-          venue_address: input.venueAddress,
-          event_type: input.eventType,
-          event_date:
-            input.eventDate || new Date(Date.now() + 3 * 3600000).toISOString(),
-          offered_price: input.offeredPrice,
-          notes: input.notes || '',
-          status: 'open',
-          claimed_by: null,
-          expires_at: new Date(Date.now() + 6 * 3600000).toISOString(),
-          created_at: new Date().toISOString(),
-          manager: curr,
-        };
-        state.sosAlerts = [alert, ...state.sosAlerts];
-        await writeDemoState(state);
-        syncFromDemo(state);
-        const matchingCount = state.artists.filter(
-          (a) =>
-            a.category.toLowerCase() === input.requiredCategory.toLowerCase()
-        ).length;
-        return {
-          alert,
-          pushSummary: `Broadcast live to ${Math.max(1, matchingCount)} matching standby artist(s) in Punjab (switch to Artist in Profile to claim it!).`,
-        };
-      }
-
-      if (!supabase) return { error: 'Supabase unavailable' };
+      if (!supabase) return { error: UNAVAILABLE_MSG };
       const { data, error } = await supabase
         .from('sos_alerts')
         .insert({
@@ -1643,14 +1343,14 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
           offered_price: input.offeredPrice,
           notes: input.notes || '',
         })
-        .select('*, manager:profiles!manager_id(*)')
+        .select(`*, manager:profiles!manager_id(${PROFILE_COLS})`)
         .single();
 
       if (error || !data) {
         return { error: error?.message || 'Failed to broadcast SOS alert' };
       }
 
-      let pushSummary = 'Live SOS alert broadcast via Supabase Realtime.';
+      let pushSummary = 'Your SOS is live. Artists using the app can see it now.';
       try {
         const { data: fnData } = await supabase.functions.invoke(
           'send-sos-push',
@@ -1660,8 +1360,9 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         );
         if (fnData && typeof fnData === 'object') {
           const matched = (fnData as { matched_artists?: number }).matched_artists;
-          const dispatched = (fnData as { dispatched?: number }).dispatched;
-          pushSummary = `Notified ${matched ?? 0} standby artists (${dispatched ?? 0} FCM push tokens dispatched).`;
+          if (matched) {
+            pushSummary = `Your SOS is live. ${matched} matching ${matched === 1 ? 'artist' : 'artists'} can see it now.`;
+          }
         }
       } catch {
         // Realtime broadcast remains active even if Edge Function isn't deployed yet
@@ -1670,7 +1371,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       await loadSupabaseData(curr.id);
       return { alert: data as SosAlert, pushSummary };
     },
-    [mode, supabase, loadSupabaseData, syncFromDemo]
+    [supabase, loadSupabaseData]
   );
 
   const claimSosAlert = useCallback(
@@ -1680,79 +1381,8 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         return { success: false, error: 'Only Artist accounts can claim SOS gigs.' };
       }
 
-      if (mode === 'demo') {
-        const state = await readDemoState();
-        const target = state.sosAlerts.find((s) => s.id === sosId);
-        if (!target) {
-          return { success: false, error: 'SOS alert not found.' };
-        }
-        if (target.status !== 'open') {
-          return {
-            success: false,
-            error: 'This urgent gig was already claimed by another artist.',
-            status: target.status,
-          };
-        }
-
-        const bookingId = makeUuid();
-        const artistListing = state.artists.find((a) => a.artist_id === curr.id);
-        state.sosAlerts = state.sosAlerts.map((s) =>
-          s.id === sosId
-            ? {
-                ...s,
-                status: 'claimed',
-                claimed_by: curr.id,
-                claimed_at: new Date().toISOString(),
-                claimed_artist: curr,
-                claimed_portfolio: artistListing,
-              }
-            : s
-        );
-
-        const newBooking: Booking = {
-          id: bookingId,
-          manager_id: target.manager_id,
-          artist_id: curr.id,
-          event_date: target.event_date,
-          venue_address: target.venue_address,
-          city: target.city,
-          event_type: target.event_type,
-          agreed_price: target.offered_price,
-          notes: target.notes,
-          status: 'confirmed',
-          is_sos_booking: true,
-          sos_alert_id: target.id,
-          created_at: new Date().toISOString(),
-          manager: target.manager || state.managerProfile,
-          artist: curr,
-          artist_portfolio: artistListing,
-        };
-        state.bookings = [newBooking, ...state.bookings];
-
-        const introMessage: Message = {
-          id: makeUuid(),
-          sender_id: curr.id,
-          receiver_id: target.manager_id,
-          booking_id: bookingId,
-          content: `🚨 SOS Gig Claimed! I have accepted your urgent ${target.required_category} request at ${target.venue_address}, ${target.city}. Let's confirm soundcheck & gate entry now!`,
-          is_read: false,
-          created_at: new Date().toISOString(),
-        };
-        state.messages = [...state.messages, introMessage];
-
-        await writeDemoState(state);
-        syncFromDemo(state);
-        setIncomingUrgentSos(null);
-        return {
-          success: true,
-          sos_id: target.id,
-          booking_id: bookingId,
-          manager_id: target.manager_id,
-        };
-      }
-
       if (!supabase) {
-        return { success: false, error: 'Supabase unavailable.' };
+        return { success: false, error: UNAVAILABLE_MSG };
       }
 
       // Atomic First-to-Claim PostgreSQL RPC (`FOR UPDATE` row lock)
@@ -1771,7 +1401,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       }
       return result;
     },
-    [mode, supabase, loadSupabaseData, syncFromDemo]
+    [supabase, loadSupabaseData]
   );
 
   const expireSosAlert = useCallback(
@@ -1779,17 +1409,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       const curr = profileRef.current;
       if (!curr) return { error: 'Authentication required' };
 
-      if (mode === 'demo') {
-        const state = await readDemoState();
-        state.sosAlerts = state.sosAlerts.map((s) =>
-          s.id === sosId ? { ...s, status: 'expired' } : s
-        );
-        await writeDemoState(state);
-        syncFromDemo(state);
-        return {};
-      }
-
-      if (!supabase) return { error: 'Supabase unavailable' };
+      if (!supabase) return { error: UNAVAILABLE_MSG };
       const { error } = await supabase
         .from('sos_alerts')
         .update({ status: 'expired' })
@@ -1798,7 +1418,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       await loadSupabaseData(curr.id);
       return {};
     },
-    [mode, supabase, loadSupabaseData, syncFromDemo]
+    [supabase, loadSupabaseData]
   );
 
   const conversations = useMemo<ConversationThread[]>(() => {
@@ -1840,7 +1460,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
             : bookingMatch?.artist) ?? {
             id: peerId,
             role: profile.role === 'manager' ? 'artist' : 'manager',
-            full_name: 'ShowWale Partner',
+            full_name: 'MehfilAdda Partner',
             phone: null,
             city: 'Punjab',
             avatar_url: null,
@@ -1881,7 +1501,6 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
   }, [reviews]);
 
   const value: ShowWaleContextValue = {
-    mode,
     loading,
     syncError,
     clearSyncError: () => setSyncError(null),
@@ -1905,9 +1524,12 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     signUpWithEmail,
     sendPhoneOtp,
     verifyPhoneOtp,
-    enterDemoAs,
-    switchDemoRole,
     signOut,
+    requestPasswordReset,
+    openRecoveryLink,
+    updatePassword,
+    deleteMyAccount,
+    loadArtistReviews,
     updateMyProfile,
     saveMyPortfolio,
     toggleAvailability,

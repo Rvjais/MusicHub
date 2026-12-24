@@ -32,6 +32,7 @@ import {
   type ArtistListing,
   type MediaItem,
 } from '@showwale/shared';
+import { GlassPressable } from '@/components/glass';
 
 export interface ArtistReelItem {
   id: string;
@@ -394,13 +395,13 @@ export function ReelVideoCard({
             </Text>
           </Pressable>
 
-          <Pressable
+          <GlassPressable
             onPress={onBookNow}
             className="flex-row items-center gap-1.5 rounded-full bg-[#E11D48] px-4 py-2.5 active:opacity-90"
           >
             <CalendarCheck size={14} color="#FFFFFF" />
             <Text className="text-xs font-bold text-white">Book Artist</Text>
-          </Pressable>
+          </GlassPressable>
         </View>
       </View>
     </View>
@@ -476,14 +477,14 @@ export function InlineReelModal({
                   This reel is hosted on an external platform.
                 </Text>
                 {videoUrl ? (
-                  <Pressable
+                  <GlassPressable
                     onPress={() => void Linking.openURL(videoUrl)}
                     className="rounded-full bg-[#E11D48] px-5 py-2.5"
                   >
                     <Text className="text-xs font-bold text-white">
                       Open Video Link
                     </Text>
-                  </Pressable>
+                  </GlassPressable>
                 ) : null}
               </View>
             )}

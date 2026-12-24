@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { getAppLaunchUrl } from "@/lib/artists";
 import { PHOTO_CREDITS } from "@/lib/photos";
+import { GlassCta } from "@/components/GlassCta";
 
 export const metadata: Metadata = {
   title: "About",
@@ -53,18 +54,17 @@ export default function AboutPage() {
           </p>
         </div>
         <div className="mt-10 flex flex-wrap gap-3">
-          <a
-            href={getAppLaunchUrl("/")}
-            className="rounded-full bg-[#E11D48] px-7 py-4 text-base font-bold text-white transition-colors hover:bg-[#BE123C]"
+          <GlassCta
+            href={getAppLaunchUrl("/")} 
           >
             Find an artist
-          </a>
-          <a
+          </GlassCta>
+          <GlassCta
             href={getAppLaunchUrl("/register?role=artist")}
-            className="rounded-full border border-[var(--field-border)] px-7 py-4 text-base font-bold text-ink transition-colors hover:border-[#E11D48] hover:text-accent"
+            tone="quiet"
           >
             List your act
-          </a>
+          </GlassCta>
         </div>
         <p className="mt-20 border-t border-[var(--divider)] pt-6 text-sm leading-relaxed text-muted">
           Photos on this site are from Unsplash and show live events in general,

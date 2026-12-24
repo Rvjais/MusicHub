@@ -1,11 +1,11 @@
 import { Calendar, CheckCircle2, MapPin, Radio, Star } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import {
   formatEventDate,
-  formatINR,
   type CompletedEventItem,
 } from '@showwale/shared';
+import { GlassPressable } from '@/components/glass';
 
 interface CompletedEventCardProps {
   event: CompletedEventItem;
@@ -49,26 +49,19 @@ export function CompletedEventCard({
             </View>
           )}
         </View>
-
-        {typeof event.agreed_price === 'number' && event.agreed_price > 0 ? (
-          <Text className="text-xs font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-            {formatINR(event.agreed_price)}
-          </Text>
-        ) : null}
       </View>
 
       <View className="mt-2.5 gap-1">
         <View className="flex-row items-center gap-1.5">
           <MapPin size={12} color="#786C72" />
           <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3] flex-1">
-            {event.venue_address}, {event.city}
+            {event.city}
           </Text>
         </View>
         <View className="flex-row items-center gap-1.5">
           <Calendar size={12} color="#786C72" />
           <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1]">
             {formatEventDate(event.event_date)}
-            {event.manager_name ? ` · Organizer: ${event.manager_name}` : ''}
           </Text>
         </View>
       </View>
@@ -120,7 +113,7 @@ export function CompletedEventCard({
       ) : null}
 
       {onRateService ? (
-        <Pressable
+        <GlassPressable
           onPress={onRateService}
           className={`mt-3 self-start flex-row items-center gap-1.5 rounded-full px-3.5 py-2 active:opacity-85 ${
             event.artist_rating
@@ -142,7 +135,7 @@ export function CompletedEventCard({
               ? 'Update Service Rating & Feedback'
               : 'Rate Service & Add Feedback'}
           </Text>
-        </Pressable>
+        </GlassPressable>
       ) : null}
     </View>
   );

@@ -14,6 +14,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ARTIST_CATEGORIES, type ArtistListing } from '@showwale/shared';
+import { useTabBarSpace } from '@/theme/glass';
+import { GlassPressable } from '@/components/glass';
 import {
   ReelVideoCard,
   extractArtistReels,
@@ -36,6 +38,7 @@ function ReelsFeedContent({
   initialReelId?: string;
   initialCategory?: string;
 }) {
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const [category, setCategory] = useState(initialCategory || 'All');
 
@@ -105,7 +108,11 @@ function ReelsFeedContent({
   };
 
   return (
-    <SafeAreaView className="flex-1" edges={['top']}>
+    <SafeAreaView
+      className="flex-1"
+      edges={['top']}
+      style={{ paddingBottom: tabBarSpace }}
+    >
       {/* Desktop-friendly vertical 9:16 stage column; edge-to-edge on mobile */}
       <View
         className="flex-1 w-full max-w-[440px] self-center sm:my-3 sm:rounded-3xl overflow-hidden bg-[#1C1418] relative sm:border sm:border-white/60 shadow-xl"
@@ -149,12 +156,12 @@ function ReelsFeedContent({
             <Text className="text-xs text-stone-300 text-center mt-1 mb-4">
               Switch category or explore all live Punjab artists directly.
             </Text>
-            <Pressable
+            <GlassPressable
               onPress={() => handleSelectCategory('All')}
               className="rounded-full bg-[#E11D48] px-5 py-2.5"
             >
               <Text className="text-xs font-bold text-white">Show All Reels</Text>
-            </Pressable>
+            </GlassPressable>
           </View>
         ) : (
           <FlatList

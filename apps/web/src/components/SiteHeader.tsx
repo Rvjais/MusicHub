@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { NAV_LINKS } from "@/lib/site";
 import { MobileMenu } from "./MobileMenu";
 import { ThemeToggle } from "./ThemeToggle";
+import { GlassCta } from "./GlassCta";
 
 /** Clear over the home hero photo, frosted once the page scrolls. */
 export function SiteHeader({
@@ -65,12 +66,13 @@ export function SiteHeader({
 
         <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
-          <a
+          <GlassCta
             href={appUrl}
-            className="hidden whitespace-nowrap rounded-full bg-[#E11D48] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#BE123C] sm:inline-flex"
+            size="md"
+            className="max-sm:hidden"
           >
             Open the app
-          </a>
+          </GlassCta>
           <MobileMenu
             links={NAV_LINKS}
             appUrl={appUrl}

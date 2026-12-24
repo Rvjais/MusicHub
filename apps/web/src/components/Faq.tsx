@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CITIES } from "@/lib/site";
+import { FaqList } from "./FaqList";
 
 export const FAQS = [
   {
@@ -42,24 +43,7 @@ export function Faq() {
             </Link>
           </p>
         </div>
-        <div className="divide-y divide-[var(--divider)] border-y border-[var(--divider)]">
-          {FAQS.map((item) => (
-            <details key={item.q} className="group">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-bold text-ink [&::-webkit-details-marker]:hidden">
-                {item.q}
-                <span
-                  aria-hidden="true"
-                  className="text-3xl font-light leading-none text-accent transition-transform group-open:rotate-45"
-                >
-                  +
-                </span>
-              </summary>
-              <p className="max-w-2xl pb-6 text-base leading-relaxed text-ink-soft">
-                {item.a}
-              </p>
-            </details>
-          ))}
-        </div>
+        <FaqList items={FAQS} />
       </div>
     </section>
   );

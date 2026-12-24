@@ -9,6 +9,7 @@ import {
   Paperclip,
   Send,
 } from 'lucide-react-native';
+import { GlassPressable } from '@/components/glass';
 import { InkIcon } from '@/components/InkIcon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -135,12 +136,12 @@ export default function DirectChatScreen() {
           style={{ maxWidth: CONTENT_MAX_WIDTH }}
         >
           <View className="flex-row items-center gap-2.5 flex-1">
-            <Pressable
+            <GlassPressable
               onPress={() => router.back()}
-              className="h-9 w-9 rounded-full bg-[#F7F1F3] dark:bg-white/10 border border-[#ECE3E6] dark:border-white/10 items-center justify-center"
+              className="h-9 w-9 rounded-full bg-white dark:bg-[#2D2428] border border-[#ECE3E6] dark:border-white/10 items-center justify-center"
             >
               <InkIcon icon={ArrowLeft} size={17} />
-            </Pressable>
+            </GlassPressable>
 
             <Pressable
               onPress={() => {
@@ -356,20 +357,20 @@ export default function DirectChatScreen() {
                 </View>
               </View>
 
-              <Pressable
+              <GlassPressable
                 disabled={sending || !draft.trim()}
                 onPress={() => void handleSend()}
                 className={`h-11 w-11 rounded-full items-center justify-center active:opacity-85 ${
                   draft.trim()
                     ? 'bg-[#E11D48]'
-                    : 'bg-[#F7F1F3] dark:bg-white/10 border border-[#ECE3E6] dark:border-white/10'
+                    : 'bg-white dark:bg-[#2D2428] border border-[#ECE3E6] dark:border-white/10'
                 }`}
               >
                 <Send
                   size={17}
                   color={draft.trim() ? '#FFFFFF' : '#A89BA1'}
                 />
-              </Pressable>
+              </GlassPressable>
             </View>
           </View>
         </View>

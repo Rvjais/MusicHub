@@ -77,7 +77,7 @@ export const POLICIES: Record<string, Policy> = {
       {
         heading: "Suspension and closing an account",
         body: [
-          "You can stop using MehfilAdda at any time and ask us to delete your account. We may limit or close accounts that break these terms or put others at risk.",
+          "You can stop using MehfilAdda at any time and delete your account in the app, under Profile. We may limit or close accounts that break these terms or put others at risk.",
         ],
       },
       {
@@ -135,7 +135,7 @@ export const POLICIES: Record<string, Policy> = {
         heading: "Who can see what",
         body: [
           [
-            "Artist profiles are public. The details on them can be seen by anyone, so artists should add only contact details they are happy to share.",
+            "Artist profiles are public, including completed events (type, city, date and any review). Phone numbers are not shown to other users.",
             "A host's profile is visible to artists they have a booking with.",
             "Chat messages are visible to the two people in the chat.",
             "An open SOS alert, including its venue and offer, is visible to artists.",
@@ -153,13 +153,13 @@ export const POLICIES: Record<string, Policy> = {
       {
         heading: "How long we keep it",
         body: [
-          "We keep your data while your account is open. When you ask us to delete the account, we remove your profile and content, except records we must keep by law or need for an open dispute.",
+          "We keep your data while your account is open. When you delete it (Profile, then Delete account), we remove your profile, bookings, reviews, chats and uploads, except records we must keep by law or need for an open dispute.",
         ],
       },
       {
         heading: "Your choices",
         body: [
-          "You can edit your profile in the app and turn notifications off in your phone's settings. You can ask us for a copy of your data, a correction, or deletion of your account, and withdraw consent at any time.",
+          "You can edit your profile in the app and turn notifications off in your phone's settings. You can delete your account in the app, ask us for a copy of your data or a correction, and withdraw consent at any time.",
           `${CONTACT} We may ask you to confirm that the account is yours.`,
         ],
       },

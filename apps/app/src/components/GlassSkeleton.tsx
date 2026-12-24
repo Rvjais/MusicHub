@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, Easing, View, type ViewStyle } from 'react-native';
 import { BrandLogo } from '@/components/BrandLogo';
 import { AppAudioBars } from '@/components/MusicMotion';
@@ -17,7 +17,7 @@ export function GlassSkeleton({
   style?: ViewStyle;
 }) {
   const theme = useAppTheme();
-  const shimmer = useRef(new Animated.Value(0)).current;
+  const shimmer = useState(() => new Animated.Value(0))[0];
 
   useEffect(() => {
     const loop = Animated.loop(

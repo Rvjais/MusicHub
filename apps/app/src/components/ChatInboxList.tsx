@@ -5,9 +5,10 @@ import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { formatRelativeTime, getInitials } from '@showwale/shared';
 import { AppHeader } from '@/components/AppHeader';
 import { useShowWale } from '@/context/ShowWaleContext';
-import { CONTENT_MAX_WIDTH, shadow, useResponsive } from '@/theme/glass';
+import { CONTENT_MAX_WIDTH, shadow, useResponsive, useTabBarSpace } from '@/theme/glass';
 
 export function ChatInboxList({ title }: { title: string }) {
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const { conversations, profile } = useShowWale();
   const { columns } = useResponsive();
@@ -21,8 +22,8 @@ export function ChatInboxList({ title }: { title: string }) {
       />
       <ScrollView className="flex-1 px-4 pt-4">
         <View
-          className="w-full self-center pb-12"
-          style={{ maxWidth: CONTENT_MAX_WIDTH }}
+          className="w-full self-center"
+          style={{ paddingBottom: tabBarSpace + 24, maxWidth: CONTENT_MAX_WIDTH }}
         >
           {conversations.length === 0 ? (
             <View className="mt-10 items-center rounded-3xl border border-dashed border-[#DACFD4] dark:border-white/15 bg-white/70 dark:bg-white/[0.08] p-8">

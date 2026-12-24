@@ -70,7 +70,9 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
           <View className="bg-white/95 dark:bg-[#1D1519] px-2.5 py-1 rounded-full flex-row items-center gap-1">
             <Star size={12} color="#FCB404" fill="#FCB404" />
             <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
-              {Number(artist.rating_avg).toFixed(1)}
+              {artist.review_count > 0
+                ? Number(artist.rating_avg).toFixed(1)
+                : 'New'}
             </Text>
           </View>
         </View>
@@ -112,7 +114,7 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
         </View>
 
         <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] leading-5 mt-3" numberOfLines={2}>
-          {artist.bio || 'Verified Punjab live performer available for bookings.'}
+          {artist.bio || 'Available for live bookings.'}
         </Text>
 
         <View className="flex-row flex-wrap gap-1.5 mt-3">

@@ -1,6 +1,7 @@
 import { Moon, Sun } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, Text, type ViewStyle } from 'react-native';
+import { Text, type ViewStyle } from 'react-native';
+import { GlassPressable } from '@/components/glass';
 import { setThemeMode, useAppTheme } from '@/theme/glass';
 
 interface ThemeToggleProps {
@@ -16,7 +17,8 @@ export function ThemeToggle({ label = false, style }: ThemeToggleProps) {
   const Icon = theme.isDark ? Sun : Moon;
 
   return (
-    <Pressable
+    <GlassPressable
+      material="clear"
       onPress={() => setThemeMode(next)}
       accessibilityRole="button"
       accessibilityLabel={`Switch to ${next} mode`}
@@ -51,6 +53,6 @@ export function ThemeToggle({ label = false, style }: ThemeToggleProps) {
           {theme.isDark ? 'Light mode' : 'Night Mehfil'}
         </Text>
       ) : null}
-    </Pressable>
+    </GlassPressable>
   );
 }

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { Phone } from "./HowItWorks";
+import { GlassCta } from "./GlassCta";
 
 const STEPS = [
   {
@@ -49,13 +50,12 @@ export function SosCover({ sosUrl }: { sosUrl: string }) {
               </li>
             ))}
           </ol>
-          <a
+          <GlassCta
             href={sosUrl}
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#D13C08] px-7 py-4 text-base font-bold text-white transition-colors hover:bg-[#B23206]"
+            tone="sos" className="mt-8" icon={<ArrowRight />}
           >
             Open SOS in the app
-            <ArrowRight className="h-5 w-5" />
-          </a>
+          </GlassCta>
         </div>
         <Phone
           screen="sos"

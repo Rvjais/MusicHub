@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { GlassCta } from "./GlassCta";
 
 export function Phone({
   screen,
@@ -71,12 +72,11 @@ export function HowItWorks({ appUrl }: { appUrl: string }) {
           ))}
         </ol>
         <p className="mt-8 text-center md:mt-20">
-          <a
-            href={appUrl}
-            className="inline-flex rounded-full bg-[#E11D48] px-7 py-4 text-base font-bold text-white transition-colors hover:bg-[#BE123C]"
+          <GlassCta
+            href={appUrl} 
           >
             Try it in your browser
-          </a>
+          </GlassCta>
         </p>
       </div>
     </section>

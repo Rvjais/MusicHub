@@ -1,9 +1,6 @@
 import { Link, useRouter } from 'expo-router';
 import {
-  Briefcase,
   KeyRound,
-  Mail,
-  Music2,
   ShieldAlert,
   Sparkles,
 } from 'lucide-react-native';
@@ -16,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { GlassPressable } from '@/components/glass';
 import { BrandLogo } from '@/components/BrandLogo';
 import { StageReveal } from '@/components/MusicMotion';
 import { useShowWale } from '@/context/ShowWaleContext';
@@ -30,11 +28,7 @@ const authShadow = {
 
 export default function LoginScreen() {
   const router = useRouter();
-  const {
-    mode,
-    signInWithEmail,
-    enterDemoAs,
-  } = useShowWale();
+  const { signInWithEmail } = useShowWale();
 
   // Sign-in is email + password only. Phone/SMS OTP was removed from the UI
   // (no SMS provider); the unused helpers remain in ShowWaleContext.
@@ -57,11 +51,6 @@ export default function LoginScreen() {
     } else {
       router.replace('/');
     }
-  };
-
-  const handleDemoEnter = async (role: 'manager' | 'artist') => {
-    await enterDemoAs(role);
-    router.replace(role === 'manager' ? '/manager' : '/performer');
   };
 
   return (
@@ -92,55 +81,6 @@ export default function LoginScreen() {
           </View>
 
           <StageReveal delayMs={40}>
-            {/* Instant Preview Card */}
-            <View className="mb-4 rounded-3xl border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 p-5" style={authShadow}>
-              <View className="flex-row items-center justify-between mb-2">
-                <Text className="font-display text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                  {mode === 'demo' ? 'Quick Demo Access' : 'Instant Preview'}
-                </Text>
-                <View className="rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 px-2.5 py-0.5">
-                  <Text className="text-[10px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-                    1-Tap Launch
-                  </Text>
-                </View>
-              </View>
-              <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] leading-5 mb-4">
-                {mode === 'demo'
-                  ? 'Explore artist Reels, profile discovery, direct booking, or urgent SOS rescue:'
-                  : 'Preview either role immediately or sign in with your account below:'}
-              </Text>
-
-              <View className="flex-row gap-2.5">
-                <Pressable
-                  onPress={() => void handleDemoEnter('manager')}
-                  className="flex-1 rounded-2xl bg-[#E11D48] p-3.5 active:opacity-90"
-                >
-                  <Briefcase size={16} color="#FFFFFF" />
-                  <Text className="font-display text-xs font-extrabold text-white mt-2">
-                    Event Manager
-                  </Text>
-                  <Text className="text-[11px] text-white/80 mt-0.5">
-                    Reels, Book & SOS
-                  </Text>
-                </Pressable>
-
-                <Pressable
-                  onPress={() => void handleDemoEnter('artist')}
-                  className="flex-1 rounded-2xl bg-[#1C1418] dark:bg-[#43393E] p-3.5 active:opacity-90"
-                >
-                  <Music2 size={16} color="#FFFFFF" />
-                  <Text className="font-display text-xs font-extrabold text-white mt-2">
-                    Artist Studio
-                  </Text>
-                  <Text className="text-[11px] text-stone-300 mt-0.5">
-                    Reels, Photo & SOS
-                  </Text>
-                </Pressable>
-              </View>
-            </View>
-          </StageReveal>
-
-          <StageReveal delayMs={100}>
             <View className="bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 rounded-3xl p-6" style={authShadow}>
               <View className="flex-row items-center justify-between gap-3 mb-5">
                 <View className="flex-1 min-w-0">
@@ -190,7 +130,7 @@ export default function LoginScreen() {
                   className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-5"
                 />
 
-                <Pressable
+                <GlassPressable
                   disabled={submitting}
                   onPress={() => void handleEmailLogin()}
                   className="rounded-full bg-[#1C1418] dark:bg-[#43393E] py-3.5 flex-row items-center justify-center gap-2 active:opacity-85"
@@ -199,8 +139,16 @@ export default function LoginScreen() {
                   <Text className="text-xs font-bold text-white">
                     {submitting ? 'Signing In...' : 'Sign In'}
                   </Text>
-                </Pressable>
+                </GlassPressable>
               </View>
+
+              <Link href="/forgot-password" asChild>
+                <Pressable hitSlop={12} className="mt-3 self-center py-2">
+                  <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
+                    Forgot password?
+                  </Text>
+                </Pressable>
+              </Link>
 
               {errorMsg && (
                 <View className="mt-4 flex-row items-start gap-2 rounded-2xl bg-[#FFF3EC] dark:bg-[#F04E14]/15 border border-[#FFD3BF] dark:border-[#F04E14]/40 p-3">

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
+import { GlassAction } from "./GlassCta";
 
 /** The `dark` class on <html> is the single source of truth for the theme. */
 function subscribe(onChange: () => void) {
@@ -31,14 +32,14 @@ export function ThemeToggle() {
   };
 
   return (
-    <button
-      type="button"
+    <GlassAction
+      tone="clear"
+      size="icon"
       onClick={toggle}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       aria-pressed={dark}
-      className="glass inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition hover:text-accent cursor-pointer"
     >
-      {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-    </button>
+      {dark ? <Sun /> : <Moon />}
+    </GlassAction>
   );
 }

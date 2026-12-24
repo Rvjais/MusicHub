@@ -23,9 +23,10 @@ import {
   formatINR,
   formatRelativeTime,
 } from '@showwale/shared';
+import { GlassPressable } from '@/components/glass';
 import { AppAudioBars, PulsingDot } from '@/components/MusicMotion';
 import { useShowWale } from '@/context/ShowWaleContext';
-import { CONTENT_MAX_WIDTH } from '@/theme/glass';
+import { CONTENT_MAX_WIDTH, useTabBarSpace } from '@/theme/glass';
 
 const glassCard = {
   shadowColor: '#2D2428',
@@ -279,7 +280,7 @@ function SosBroadcastForm({
           </View>
         )}
 
-        <Pressable
+        <GlassPressable
           disabled={submitting}
           onPress={() => void handleBroadcast()}
           className="rounded-full bg-[#F04E14] py-4 flex-row items-center justify-center gap-2 active:opacity-85"
@@ -288,13 +289,14 @@ function SosBroadcastForm({
           <Text className="text-xs font-bold text-white">
             {submitting ? 'Broadcasting SOS...' : 'Trigger SOS Broadcast'}
           </Text>
-        </Pressable>
+        </GlassPressable>
       </View>
     </View>
   );
 }
 
 export default function ManagerSosScreen() {
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const params = useLocalSearchParams<{
     category?: string;
@@ -351,8 +353,8 @@ export default function ManagerSosScreen() {
 
       <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16 }}>
         <View
-          className="w-full self-center pt-4 pb-16"
-          style={{ maxWidth: CONTENT_MAX_WIDTH }}
+          className="w-full self-center pt-4"
+          style={{ paddingBottom: tabBarSpace + 24, maxWidth: CONTENT_MAX_WIDTH }}
         >
           <SosBroadcastForm
             key={formKey}
@@ -444,7 +446,7 @@ export default function ManagerSosScreen() {
                             'Standby Artist'}{' '}
                           claimed
                         </Text>
-                        <Pressable
+                        <GlassPressable
                           onPress={() =>
                             router.push(`/chat/${alert.claimed_by}`)
                           }
@@ -454,21 +456,21 @@ export default function ManagerSosScreen() {
                           <Text className="text-xs font-bold text-white">
                             Open Chat
                           </Text>
-                        </Pressable>
+                        </GlassPressable>
                       </>
                     ) : isOpen ? (
                       <>
                         <Text className="text-xs font-semibold text-[#C2390A] dark:text-[#FFAE8C] flex-1">
                           Waiting for artist response...
                         </Text>
-                        <Pressable
+                        <GlassPressable
                           onPress={() => void expireSosAlert(alert.id)}
-                          className="rounded-full bg-[#F7F1F3] dark:bg-white/10 px-3.5 py-1.5"
+                          className="rounded-full bg-white dark:bg-[#2D2428] px-3.5 py-1.5"
                         >
                           <Text className="text-[11px] font-bold text-[#594E54] dark:text-[#DACFD4]">
                             Close
                           </Text>
-                        </Pressable>
+                        </GlassPressable>
                       </>
                     ) : (
                       <Text className="text-[11px] text-[#A89BA1] dark:text-[#786C72]">

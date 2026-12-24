@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { GlassAction, GlassCta } from "./GlassCta";
 
 interface MobileMenuProps {
   links: { href: string; label: string }[];
@@ -37,17 +38,18 @@ export function MobileMenu({ links, appUrl, artistSignupUrl }: MobileMenuProps) 
   const close = () => setOpen(false);
 
   return (
-    <div ref={rootRef} className="lg:hidden">
-      <button
-        type="button"
+    <div ref={rootRef}
+    className="lg:hidden">
+      <GlassAction
+        tone="clear"
+        size="icon"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="mobile-menu-panel"
         aria-label={open ? "Close menu" : "Open menu"}
-        className="glass inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-ink transition hover:text-accent"
       >
-        {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-      </button>
+        {open ? <X /> : <Menu />}
+      </GlassAction>
 
       {/* Solid, not glass: the header already has a backdrop blur, and a blur
           nested inside it can't see the page, so the page would show through. */}
@@ -69,21 +71,20 @@ export function MobileMenu({ links, appUrl, artistSignupUrl }: MobileMenuProps) 
             ))}
           </nav>
           <div className="mt-2 grid gap-2 border-t border-[var(--divider)] pt-3">
-            <a
+            <GlassCta
               href={artistSignupUrl}
               onClick={close}
-              className="flex items-center justify-center rounded-full border border-[var(--divider)] bg-[var(--chip)] px-5 py-3 text-sm font-bold text-ink transition hover:border-[#E11D48] hover:text-accent"
+              tone="quiet"
             >
               List your act
-            </a>
-            <a
+            </GlassCta>
+            <GlassCta
               href={appUrl}
               onClick={close}
-              className="flex items-center justify-center gap-1.5 rounded-full bg-[#E11D48] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#BE123C]"
+              icon={<ArrowUpRight />}
             >
               Open the app
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
+            </GlassCta>
           </div>
         </div>
       )}

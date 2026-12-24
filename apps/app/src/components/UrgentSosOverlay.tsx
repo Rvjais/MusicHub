@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
 import { MapPin, Radio, ShieldAlert, X, Zap } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Text, View } from 'react-native';
 import { formatINR } from '@showwale/shared';
+import { GlassPressable } from '@/components/glass';
 import { AppAudioBars } from '@/components/MusicMotion';
 import { useShowWale } from '@/context/ShowWaleContext';
 
@@ -59,12 +60,12 @@ export function UrgentSosOverlay() {
                 Urgent SOS Broadcast
               </Text>
             </View>
-            <Pressable
+            <GlassPressable
               onPress={dismissUrgentSos}
               className="h-8 w-8 rounded-full bg-[#F7F1F3] items-center justify-center"
             >
               <X size={16} color="#1C1418" />
-            </Pressable>
+            </GlassPressable>
           </View>
 
           <View className="mt-4 flex-row items-center justify-between gap-2">
@@ -109,7 +110,7 @@ export function UrgentSosOverlay() {
           ) : null}
 
           <View className="mt-5 gap-2.5">
-            <Pressable
+            <GlassPressable
               disabled={claiming}
               onPress={() => void handleClaim()}
               className="flex-row items-center justify-center gap-2 rounded-full bg-[#F04E14] py-4 active:opacity-85"
@@ -118,16 +119,16 @@ export function UrgentSosOverlay() {
               <Text className="text-sm font-bold text-white">
                 {claiming ? 'Claiming Gig...' : 'Accept Urgent Gig Now'}
               </Text>
-            </Pressable>
+            </GlassPressable>
 
-            <Pressable
+            <GlassPressable
               onPress={dismissUrgentSos}
               className="items-center justify-center rounded-full bg-[#F7F1F3] py-3"
             >
               <Text className="text-xs font-bold text-[#594E54]">
                 Dismiss Alert
               </Text>
-            </Pressable>
+            </GlassPressable>
           </View>
         </View>
       </View>

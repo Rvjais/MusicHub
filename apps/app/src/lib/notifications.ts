@@ -57,7 +57,7 @@ export async function registerForPushNotificationsAsync(): Promise<{
     return {
       expoPushToken: null,
       fcmToken: null,
-      status: 'Web uses Supabase Realtime instant browser alerts',
+      status: 'On while the app is open',
     };
   }
 
@@ -67,7 +67,7 @@ export async function registerForPushNotificationsAsync(): Promise<{
     return {
       expoPushToken: null,
       fcmToken: null,
-      status: 'Emulator detected — physical Android device needed for FCM token',
+      status: 'Notifications need a real phone',
     };
   }
 
@@ -82,7 +82,7 @@ export async function registerForPushNotificationsAsync(): Promise<{
     return {
       expoPushToken: null,
       fcmToken: null,
-      status: 'Notification permission denied',
+      status: 'Off. Allow notifications in your phone settings',
     };
   }
 
@@ -114,8 +114,8 @@ export async function registerForPushNotificationsAsync(): Promise<{
     expoPushToken,
     fcmToken,
     status: expoPushToken
-      ? 'High-priority Android SOS push ready'
-      : 'Local SOS channel active',
+      ? 'On'
+      : 'On while the app is open',
   };
 }
 

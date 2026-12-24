@@ -5,6 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*'],
+    // liquid-glass: the Liquid Glass UI kit, copied unchanged from its repository.
+    ignores: ['dist/*', 'src/components/liquid-glass/*'],
   },
 ]);

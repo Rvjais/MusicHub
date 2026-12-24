@@ -11,17 +11,18 @@ import {
   Zap,
 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import {
   formatEventDate,
   formatINR,
   formatRelativeTime,
 } from '@showwale/shared';
+import { GlassPressable, GlassSwitch } from '@/components/glass';
 import { AppHeader } from '@/components/AppHeader';
 import { PulsingDot, StageReveal } from '@/components/MusicMotion';
 import { ProfileCompletenessMeter } from '@/components/ProfileCompletenessMeter';
 import { useShowWale } from '@/context/ShowWaleContext';
-import { CONTENT_MAX_WIDTH, palette, useResponsive } from '@/theme/glass';
+import { CONTENT_MAX_WIDTH, palette, useResponsive, useTabBarSpace } from '@/theme/glass';
 
 const glassCard = {
   shadowColor: '#2D2428',
@@ -32,6 +33,7 @@ const glassCard = {
 } as const;
 
 export default function ArtistGigRadarScreen() {
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const {
     profile,
@@ -110,8 +112,8 @@ export default function ArtistGigRadarScreen() {
 
       <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16 }}>
         <View
-          className="w-full self-center pt-4 pb-16"
-          style={{ maxWidth: CONTENT_MAX_WIDTH }}
+          className="w-full self-center pt-4"
+          style={{ paddingBottom: tabBarSpace + 24, maxWidth: CONTENT_MAX_WIDTH }}
         >
           {/* Stats overview — responsive 2/4-up grid */}
           <StageReveal delayMs={25}>
@@ -211,15 +213,12 @@ export default function ArtistGigRadarScreen() {
                     Appear in Event Manager search & Reels feed
                   </Text>
                 </View>
-                <Switch
+                <GlassSwitch
                   value={isAvailable}
                   onValueChange={(val) =>
                     void toggleAvailability('is_available', val)
                   }
-                  trackColor={{ false: '#DACFD4', true: '#E11D48' }}
-                  thumbColor="#FFFFFF"
-                  // react-native-web only: its default "on" thumb is teal
-                  {...({ activeThumbColor: '#FFFFFF' } as object)}
+                  label="Available for bookings"
                 />
               </View>
             </View>
@@ -336,7 +335,7 @@ export default function ArtistGigRadarScreen() {
                       </Text>
                     ) : null}
 
-                    <Pressable
+                    <GlassPressable
                       disabled={isClaiming}
                       onPress={() => void handleClaim(alert.id)}
                       className="mt-4 flex-row items-center justify-center gap-2 rounded-full bg-[#F04E14] py-3.5 active:opacity-90"
@@ -347,7 +346,7 @@ export default function ArtistGigRadarScreen() {
                           ? 'Claiming Gig...'
                           : 'Accept Urgent Gig (1-Tap)'}
                       </Text>
-                    </Pressable>
+                    </GlassPressable>
                   </View>
                 );
               })

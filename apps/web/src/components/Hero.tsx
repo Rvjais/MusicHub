@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { GlassCta } from "./GlassCta";
 
 const JUMPS = [
   { href: "#mic", label: "Singers" },
@@ -40,19 +41,18 @@ export function Hero({
             in one app.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <a
+            <GlassCta
               href={appUrl}
-              className="shadow-brand inline-flex items-center gap-2 rounded-full bg-[#E11D48] px-7 py-4 text-base font-bold text-white transition-colors hover:bg-[#BE123C]"
+              size="xl" icon={<ArrowRight />}
             >
               Find an artist
-              <ArrowRight className="h-5 w-5" />
-            </a>
-            <a
+            </GlassCta>
+            <GlassCta
               href={artistSignupUrl}
-              className="inline-flex items-center rounded-full border border-white/35 px-7 py-4 text-base font-bold text-white transition-colors hover:bg-white/10"
+              size="xl" tone="clear"
             >
               List your act
-            </a>
+            </GlassCta>
           </div>
         </div>
 

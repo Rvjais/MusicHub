@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colorScheme as nwColorScheme, useColorScheme } from 'nativewind';
 import { useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /**
  * MehfilAdda design tokens — "Liquid Glass" surfaces in the logo's palette:
@@ -113,6 +114,8 @@ export const breakpoints = {
 
 export const SIDEBAR_WIDTH = 248;
 export const CONTENT_MAX_WIDTH = 1180;
+/** The floating bottom tab bar (phones and tablets). */
+export const TAB_BAR_HEIGHT = 62;
 
 export interface Responsive {
   width: number;
@@ -134,6 +137,18 @@ export function useResponsive(): Responsive {
   const isDesktop = width >= breakpoints.desktop;
   const columns = isDesktop ? 3 : isTablet ? 2 : 1;
   return { width, height, isTablet, isDesktop, columns };
+}
+
+/** Gap between the floating tab bar and the bottom of the screen. */
+export function useTabBarOffset(): number {
+  return Math.max(useSafeAreaInsets().bottom, 10);
+}
+
+/** Room a tab screen leaves at its end so the floating bar never covers content. */
+export function useTabBarSpace(): number {
+  const offset = useTabBarOffset();
+  const { isDesktop } = useResponsive();
+  return isDesktop ? 0 : TAB_BAR_HEIGHT + offset + 8;
 }
 
 /* ------------------------------------------------------------------ */

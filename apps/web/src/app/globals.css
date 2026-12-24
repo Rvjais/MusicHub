@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* The Liquid Glass kit uses `dark:`; follow the site's own toggle, not the OS. */
+@custom-variant dark (&:where(.dark, .dark *, .on-dark, .on-dark *));
+
 @theme inline {
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
@@ -43,6 +46,8 @@
   --chip-strong: #1C1418;
   --chip-strong-hover: #2D2428;
   --chip: #F7F1F3;
+  /* opaque version of --chip: the glass paints itself in this colour */
+  --chip-solid: #FFFFFF;
   --chip-hover: #ECE3E6;
   --brand-tint: #FFF0F3;
   --brand-tint-border: #FFC9D3;
@@ -72,6 +77,7 @@ html.dark,
   --chip-strong: #2D2428;
   --chip-strong-hover: #43393E;
   --chip: rgba(255, 255, 255, 0.08);
+  --chip-solid: #2D2428;
   --chip-hover: rgba(255, 255, 255, 0.14);
   --brand-tint: rgba(255, 55, 92, 0.2);
   --brand-tint-border: rgba(255, 55, 92, 0.38);
@@ -139,7 +145,6 @@ input:focus-visible,
 [tabindex]:focus-visible {
   outline: 2px solid #E11D48;
   outline-offset: 2px;
-  border-radius: 8px;
 }
 
 @media (prefers-reduced-motion: reduce) {

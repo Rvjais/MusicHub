@@ -1,6 +1,7 @@
 import { ArrowUpRight, BadgeCheck, MapPin, Star } from "lucide-react";
 import type { ArtistListing } from "@showwale/shared";
 import { FallbackImage } from "./FallbackImage";
+import { GlassCta } from "./GlassCta";
 
 const DEFAULT_COVER =
   "https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=900";
@@ -25,12 +26,9 @@ function getArtistCovers(artist: ArtistListing): string[] {
 export function ArtistSpotlight({
   artists,
   appUrl,
-  sample,
 }: {
   artists: ArtistListing[];
   appUrl: string;
-  /** True when these are example profiles rather than live ones. */
-  sample: boolean;
 }) {
   const picks = artists.slice(0, 3);
   // A half-empty row looks broken, so wait until there are three to show.
@@ -42,21 +40,19 @@ export function ArtistSpotlight({
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <div className="max-w-xl">
             <h2 className="font-display text-4xl font-extrabold leading-none tracking-tight text-ink sm:text-6xl">
-              {sample ? "What a profile looks like" : "On MehfilAdda now"}
+              On MehfilAdda now
             </h2>
             <p className="mt-4 text-base leading-relaxed text-muted">
-              {sample
-                ? "Three sample profiles. Real ones, with Reels, packages and dates, are in the app."
-                : "Three acts to start with. Everyone else, with Reels, packages and dates, is in the app."}
+              Three acts to start with. Everyone else, with Reels, packages and
+              dates, is in the app.
             </p>
           </div>
-          <a
+          <GlassCta
             href={appUrl}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--divider)] bg-[var(--chip)] px-6 py-3.5 text-sm font-bold text-ink transition hover:border-[#E11D48] hover:text-accent"
+            tone="quiet" icon={<ArrowUpRight />}
           >
             See all artists
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
+          </GlassCta>
         </div>
 
         {/* Phones/tablets: a swipeable row (next card peeks in). Desktop: 3-up grid. */}

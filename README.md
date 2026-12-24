@@ -10,7 +10,7 @@ ShowWale/
 │   ├── web/                     # Next.js 16 Marketing Website (Web SEO Landing Page)
 │   └── app/                     # Expo Router + NativeWind Unified App (Web + Android)
 ├── packages/
-│   └── shared/                  # Shared TypeScript schema types, Punjab constants & seed data
+│   └── shared/                  # Shared TypeScript schema types, Punjab constants & helpers
 ├── supabase/
 │   ├── config.toml              # Supabase local dev configuration
 │   ├── seed.sql                 # Punjab launch sample profiles, portfolios, bookings & SOS
@@ -33,7 +33,7 @@ ShowWale/
 - The artist spotlight appears once the database has at least three artists. Browsing and booking stay in the app.
 
 ### 2. Unified Web & Android Application (`apps/app`)
-- **Authentication & Role Routing:** Email + password sign-up and sign-in (with an optional confirmation email, controlled by Supabase's "Confirm email" setting), routing dynamically to `/manager` or `/performer`. Phone/SMS OTP was removed from the UI; the old helpers are still in `ShowWaleContext` but nothing calls them. Includes **Interactive Punjab Sandbox Mode** when Supabase credentials are not yet configured so every workflow can be tested immediately.
+- **Authentication & Role Routing:** Email + password sign-up and sign-in (with an optional confirmation email, controlled by Supabase's "Confirm email" setting), routing dynamically to `/manager` or `/performer`. Phone/SMS OTP was removed from the UI; the old helpers are still in `ShowWaleContext` but nothing calls them. There is no demo mode: every screen uses the live Supabase project.
 - **Event Manager Interface:**
   - Discover Punjab artists by city, category, event type, INR budget range, and SOS availability.
   - Artist Profile view with gallery, performance video reels, pricing tiers, reviews, direct chat, and booking request modal.
@@ -48,14 +48,16 @@ ShowWale/
 ## Quick Start
 
 ### 1. Environment Configuration
-Copy `.env.example` to `.env.local` in `apps/web` and `.env` in `apps/app`, then fill in your Supabase project URL and anon key. (If omitted, `apps/app` starts in Interactive Punjab Sandbox Mode and `apps/web` displays curated Punjab showcase data.)
+Copy `.env.example` to `.env.local` in `apps/web` and `.env` in `apps/app`, then fill in your Supabase project URL and anon key. Both are required: without them nobody can sign in and no artists are shown.
 
 ### 2. Supabase Database & Edge Functions
 Run the migrations in order via Supabase SQL Editor or Supabase CLI:
 1. `supabase/migrations/0001_initial_schema.sql`
 2. `supabase/migrations/0002_storage_and_triggers.sql`
-3. Optional staging sample data: `supabase/seed.sql`
+3. `supabase/migrations/0003_…` to `0006_…` (0006 must always run last)
 4. Deploy Edge Function: `supabase functions deploy send-sos-push`
+
+`supabase/seed.sql` creates sample accounts for local testing. Never run it on the live project.
 
 ### 3. Run Locally
 ```bash

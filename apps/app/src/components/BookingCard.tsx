@@ -5,6 +5,7 @@ import {
   Radio,
   Star,
 } from 'lucide-react-native';
+import { GlassPressable } from '@/components/glass';
 import { InkIcon } from '@/components/InkIcon';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -168,67 +169,67 @@ export function BookingCard({
           className="flex-row items-center gap-2 flex-wrap justify-end"
           style={{ flexShrink: 1, maxWidth: '100%' }}
         >
-          <Pressable
+          <GlassPressable
             onPress={onChat}
-            className="flex-row items-center gap-1.5 rounded-full bg-[#F7F1F3] dark:bg-white/10 border border-[#ECE3E6] dark:border-white/10 px-3.5 py-2 active:opacity-80"
+            className="flex-row items-center gap-1.5 rounded-full bg-white dark:bg-[#2D2428] border border-[#ECE3E6] dark:border-white/10 px-3.5 py-2 active:opacity-80"
           >
             <InkIcon icon={MessageSquare} size={13} />
             <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">Chat</Text>
-          </Pressable>
+          </GlassPressable>
 
           {viewerRole === 'artist' &&
             booking.status === 'pending' &&
             onUpdateStatus && (
               <>
-                <Pressable
+                <GlassPressable
                   onPress={() => onUpdateStatus('cancelled')}
-                  className="rounded-full bg-[#F7F1F3] dark:bg-white/10 border border-[#ECE3E6] dark:border-white/10 px-3.5 py-2 active:opacity-80"
+                  className="rounded-full bg-white dark:bg-[#2D2428] border border-[#ECE3E6] dark:border-white/10 px-3.5 py-2 active:opacity-80"
                 >
                   <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
                     Decline
                   </Text>
-                </Pressable>
-                <Pressable
+                </GlassPressable>
+                <GlassPressable
                   onPress={() => onUpdateStatus('confirmed')}
                   className="rounded-full bg-[#E11D48] px-3.5 py-2 active:opacity-80"
                 >
                   <Text className="text-xs font-bold text-white">Accept</Text>
-                </Pressable>
+                </GlassPressable>
               </>
             )}
 
           {viewerRole === 'artist' &&
             booking.status === 'confirmed' &&
             onUpdateStatus && (
-              <Pressable
+              <GlassPressable
                 onPress={() => onUpdateStatus('completed')}
                 className="rounded-full bg-[#1C1418] dark:bg-[#43393E] px-3.5 py-2 active:opacity-80"
               >
                 <Text className="text-xs font-bold text-white">Complete</Text>
-              </Pressable>
+              </GlassPressable>
             )}
 
           {viewerRole === 'manager' &&
             (booking.status === 'pending' || booking.status === 'confirmed') && (
               <>
                 {onTriggerSos && (
-                  <Pressable
+                  <GlassPressable
                     onPress={onTriggerSos}
                     className="flex-row items-center gap-1 rounded-full bg-[#F04E14] px-3.5 py-2 active:opacity-80"
                   >
                     <Radio size={12} color="#FFF" />
                     <Text className="text-xs font-bold text-white">SOS</Text>
-                  </Pressable>
+                  </GlassPressable>
                 )}
                 {onUpdateStatus && (
-                  <Pressable
+                  <GlassPressable
                     onPress={() => onUpdateStatus('cancelled')}
-                    className="rounded-full bg-[#F7F1F3] dark:bg-white/10 border border-[#ECE3E6] dark:border-white/10 px-3 py-2 active:opacity-80"
+                    className="rounded-full bg-white dark:bg-[#2D2428] border border-[#ECE3E6] dark:border-white/10 px-3 py-2 active:opacity-80"
                   >
                     <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
                       Cancel
                     </Text>
-                  </Pressable>
+                  </GlassPressable>
                 )}
               </>
             )}
@@ -250,31 +251,31 @@ export function BookingCard({
           {viewerRole === 'manager' &&
             booking.status === 'confirmed' &&
             onUpdateStatus && (
-              <Pressable
+              <GlassPressable
                 onPress={() => onUpdateStatus('completed')}
                 className="rounded-full bg-[#1C1418] dark:bg-[#43393E] px-3 py-2 active:opacity-80"
               >
                 <Text className="text-xs font-bold text-white">Complete</Text>
-              </Pressable>
+              </GlassPressable>
             )}
 
           {viewerRole === 'manager' &&
             booking.status === 'completed' &&
             !hasReview &&
             onLeaveReview && (
-              <Pressable
+              <GlassPressable
                 onPress={onLeaveReview}
                 className="flex-row items-center gap-1 rounded-full bg-[#E11D48] px-3.5 py-2 active:opacity-80"
               >
                 <Star size={12} color="#FFFFFF" fill="#FFFFFF" />
                 <Text className="text-xs font-bold text-white">Review</Text>
-              </Pressable>
+              </GlassPressable>
             )}
 
           {viewerRole === 'artist' &&
             booking.status === 'completed' &&
             onRateService && (
-              <Pressable
+              <GlassPressable
                 onPress={onRateService}
                 className={`flex-row items-center gap-1 rounded-full px-3.5 py-2 active:opacity-80 ${
                   hasArtistFeedback
@@ -294,7 +295,7 @@ export function BookingCard({
                 >
                   {hasArtistFeedback ? 'Edit Feedback' : 'Rate & Feedback'}
                 </Text>
-              </Pressable>
+              </GlassPressable>
             )}
         </View>
       </View>

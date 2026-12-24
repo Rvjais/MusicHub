@@ -14,7 +14,7 @@ import { getSiteUrl, SITE } from "@/lib/site";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const { artists, source } = await getFeaturedArtists();
+  const artists = await getFeaturedArtists();
   const appUrl = getAppLaunchUrl("/");
   const signupUrl = getAppLaunchUrl("/register?role=artist");
 
@@ -59,7 +59,6 @@ export default async function HomePage() {
         <ArtistSpotlight
           artists={artists}
           appUrl={appUrl}
-          sample={source === "showcase"}
         />
         <SosCover sosUrl={getAppLaunchUrl("/manager/sos")} />
         <Performers signupUrl={signupUrl} />

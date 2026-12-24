@@ -7,7 +7,7 @@ import { AppHeader } from '@/components/AppHeader';
 import { BookingCard } from '@/components/BookingCard';
 import { ServiceFeedbackModal } from '@/components/ServiceFeedbackModal';
 import { useShowWale } from '@/context/ShowWaleContext';
-import { CONTENT_MAX_WIDTH, useResponsive } from '@/theme/glass';
+import { CONTENT_MAX_WIDTH, useResponsive, useTabBarSpace } from '@/theme/glass';
 
 const TABS: { key: 'all' | BookingStatus; label: string }[] = [
   { key: 'all', label: 'All Gigs' },
@@ -17,6 +17,7 @@ const TABS: { key: 'all' | BookingStatus; label: string }[] = [
 ];
 
 export default function ArtistBookingsScreen() {
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const { columns } = useResponsive();
   const {
@@ -76,9 +77,7 @@ export default function ArtistBookingsScreen() {
     const res = await submitArtistServiceFeedback({
       bookingId: feedbackTarget.id,
       rating,
-      feedback:
-        comment.trim() ||
-        'Completed live performance cleanly with smooth soundcheck and crowd response.',
+      feedback: comment.trim(),
     });
     setSavingFeedback(false);
     if (res.error) {
@@ -98,8 +97,8 @@ export default function ArtistBookingsScreen() {
 
       <ScrollView className="flex-1 px-4 pt-4">
         <View
-          className="w-full self-center pb-14"
-          style={{ maxWidth: CONTENT_MAX_WIDTH }}
+          className="w-full self-center"
+          style={{ paddingBottom: tabBarSpace + 24, maxWidth: CONTENT_MAX_WIDTH }}
         >
           <ScrollView
             horizontal

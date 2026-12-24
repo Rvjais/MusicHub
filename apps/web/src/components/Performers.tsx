@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { GlassCta } from "./GlassCta";
 
 const POINTS = [
   ["Your stage, your page", "Reels, photos, packages and the cities you travel to."],
@@ -33,12 +34,12 @@ export function Performers({ signupUrl }: { signupUrl: string }) {
               </div>
             ))}
           </dl>
-          <a
+          <GlassCta
             href={signupUrl}
-            className="mt-9 inline-flex rounded-full bg-[#E11D48] px-7 py-4 text-base font-bold text-white transition-colors hover:bg-[#BE123C]"
+            className="mt-9"
           >
             List your act
-          </a>
+          </GlassCta>
         </div>
       </div>
     </section>

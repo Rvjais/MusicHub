@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
 import { ArrowRight, CheckCircle2, Circle, Sparkles } from 'lucide-react-native';
 import React, { useMemo } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import type { ArtistPortfolio, Profile } from '@showwale/shared';
+import { GlassPressable } from '@/components/glass';
 import { palette, radius } from '@/theme/glass';
 
 interface ProfileCompletenessMeterProps {
@@ -103,8 +104,7 @@ export function ProfileCompletenessMeter({
       </View>
 
       <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mb-3">
-        A full profile with Reels and pricing gets up to 3× more booking
-        requests from Event Managers.
+        Event Managers look for Reels, photos and clear pricing before they book.
       </Text>
 
       {/* Progress bar */}
@@ -146,7 +146,7 @@ export function ProfileCompletenessMeter({
         </View>
       )}
 
-      <Pressable
+      <GlassPressable
         onPress={() => router.push('/performer/portfolio')}
         className="rounded-full bg-[#E11D48] py-3 flex-row items-center justify-center gap-2 active:opacity-90"
         accessibilityRole="button"
@@ -165,7 +165,7 @@ export function ProfileCompletenessMeter({
           {firstMissing ? `Next: ${firstMissing.label}` : 'Finish your profile'}
         </Text>
         <ArrowRight size={15} color="#FFFFFF" />
-      </Pressable>
+      </GlassPressable>
     </View>
   );
 }
