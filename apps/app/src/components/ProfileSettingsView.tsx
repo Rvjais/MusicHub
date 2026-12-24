@@ -1,7 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import {
-  BellRing,
   Camera,
   CheckCircle2,
   LogOut,
@@ -10,6 +9,7 @@ import {
 } from 'lucide-react-native';
 import { GlassPressable } from '@/components/glass';
 import { InkIcon } from '@/components/InkIcon';
+import { NotificationSettingsCard } from '@/components/NotificationSettingsCard';
 import { SocialLinks } from '@/components/SocialLinks';
 import React, { useState } from 'react';
 import {
@@ -27,21 +27,17 @@ import { CONTENT_MAX_WIDTH, shadow, useTabBarSpace } from '@/theme/glass';
 
 function ProfileForm({
   profile,
-  pushStatus,
   updateMyProfile,
   uploadProfileAvatar,
-  enablePushNotifications,
   onSignOut,
   onDeleteAccount,
 }: {
   profile: Profile | null;
-  pushStatus: string;
   updateMyProfile: (patch: Partial<Profile>) => Promise<{ error?: string }>;
   uploadProfileAvatar: (
     uri: string,
     mimeType: string
   ) => Promise<{ url?: string; error?: string }>;
-  enablePushNotifications: () => Promise<string>;
   onSignOut: () => Promise<void>;
   onDeleteAccount: () => Promise<{ error?: string }>;
 }) {
@@ -280,29 +276,7 @@ function ProfileForm({
           </GlassPressable>
         </View>
 
-        <View
-          className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-4"
-          style={shadow.md}
-        >
-          <View className="flex-row items-center gap-2">
-            <BellRing size={18} color="#F04E14" />
-            <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-              SOS Alerts & Notifications
-            </Text>
-          </View>
-          <Text className="mt-1.5 text-xs text-[#786C72] dark:text-[#A89BA1] leading-5">
-            Notifications:{' '}
-            <Text className="font-bold text-[#1C1418] dark:text-[#F7F1F3]">{pushStatus}</Text>
-          </Text>
-          <Pressable
-            onPress={() => void enablePushNotifications()}
-            className="mt-3 rounded-full border border-[#FFC9D3] dark:border-[#E11D48]/40 bg-[#FFF0F3] dark:bg-[#E11D48]/20 py-2.5 items-center active:opacity-80"
-          >
-            <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-              Turn On Notifications
-            </Text>
-          </Pressable>
-        </View>
+        <NotificationSettingsCard />
 
         <SocialLinks />
 
@@ -375,10 +349,8 @@ export function ProfileSettingsView() {
   const router = useRouter();
   const {
     profile,
-    pushStatus,
     updateMyProfile,
     uploadProfileAvatar,
-    enablePushNotifications,
     signOut,
     deleteMyAccount,
   } = useShowWale();
@@ -405,10 +377,8 @@ export function ProfileSettingsView() {
       <ProfileForm
         key={`${profile?.id ?? 'anon'}-${profile?.role ?? 'none'}-${profile?.avatar_url ?? ''}`}
         profile={profile}
-        pushStatus={pushStatus}
         updateMyProfile={updateMyProfile}
         uploadProfileAvatar={uploadProfileAvatar}
-        enablePushNotifications={enablePushNotifications}
         onSignOut={handleSignOut}
         onDeleteAccount={handleDeleteAccount}
       />

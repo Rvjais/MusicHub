@@ -1,0 +1,9 @@
+expo.modules.callscreen.call-screen-pngs-0 C:\Users\Ranveer\Desktop\personal\ShowWale\apps\app\modules\call-screen\android\build\generated\res\pngs\release
+expo.modules.callscreen.call-screen-updated_navigation_xml-1 C:\Users\Ranveer\Desktop\personal\ShowWale\apps\app\modules\call-screen\android\build\generated\updated_navigation_xml\release
+expo.modules.callscreen.call-screen-mergeReleaseResources-2 C:\Users\Ranveer\Desktop\personal\ShowWale\apps\app\modules\call-screen\android\build\intermediates\incremental\release\mergeReleaseResources\merged.dir
+expo.modules.callscreen.call-screen-mergeReleaseResources-3 C:\Users\Ranveer\Desktop\personal\ShowWale\apps\app\modules\call-screen\android\build\intermediates\incremental\release\mergeReleaseResources\stripped.dir
+expo.modules.callscreen.call-screen-release-4 C:\Users\Ranveer\Desktop\personal\ShowWale\apps\app\modules\call-screen\android\build\intermediates\merged_res\release\mergeReleaseResources
+expo.modules.callscreen.call-screen-release-5 C:\Users\Ranveer\Desktop\personal\ShowWale\apps\app\modules\call-screen\android\build\intermediates\packaged_res\release\packageReleaseResources
+expo.modules.callscreen.call-screen-main-6 C:\Users\Ranveer\Desktop\personal\ShowWale\apps\app\modules\call-screen\android\src\main\res
+expo.modules.callscreen.call-screen-release-7 C:\Users\Ranveer\Desktop\personal\ShowWale\apps\app\modules\call-screen\android\src\release\res
+gradleHome-0 C:\Users\Ranveer\.gradle

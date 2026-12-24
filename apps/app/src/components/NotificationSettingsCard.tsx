@@ -1,0 +1,101 @@
+import { BellRing, ChevronRight } from 'lucide-react-native';
+import React, { useEffect, useState } from 'react';
+import { AppState, Platform, Pressable, Text, View } from 'react-native';
+import { useShowWale } from '@/context/ShowWaleContext';
+import { getRingingFixes, openNotificationSettings, type PushState, type RingingFix } from '@/lib/push';
+import { shadow } from '@/theme/glass';
+
+const STATUS: Record<PushState, [string, string]> = {
+  on: ['On', 'You will hear about calls, messages, bookings and SOS gigs on this device.'],
+  'open-only': [
+    'On while the app is open',
+    'Keep MehfilAdda open to hear about calls and messages on this device.',
+  ],
+  ask: ['Off', 'Turn them on to hear about calls, messages and bookings.'],
+  blocked: [
+    'Blocked',
+    Platform.OS === 'web'
+      ? "Your browser is blocking them. Click the icon beside the web address, set Notifications to Allow, then reload."
+      : 'Open your phone settings and allow notifications for MehfilAdda.',
+  ],
+  install: [
+    'Not available in this tab',
+    'On iPhone, tap Share, choose Add to Home Screen, then open MehfilAdda from there.',
+  ],
+  unsupported: [
+    'Not supported',
+    "This browser can't show notifications. You'll still see pop-ups while MehfilAdda is open.",
+  ],
+};
+
+export function NotificationSettingsCard() {
+  const { pushState, enablePushNotifications } = useShowWale();
+  const [fixes, setFixes] = useState<RingingFix[]>([]);
+  const [status, help] = STATUS[pushState];
+  const allowed = pushState === 'on' || pushState === 'open-only';
+
+  useEffect(() => {
+    if (!allowed) return;
+    const check = () => void getRingingFixes().then(setFixes).catch(() => {});
+    check();
+    // They come back here after changing a phone setting.
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state === 'active') check();
+    });
+    return () => listener.remove();
+  }, [allowed]);
+
+  const button =
+    pushState === 'ask'
+      ? { label: 'Turn on notifications', onPress: () => void enablePushNotifications() }
+      : pushState === 'blocked' && Platform.OS !== 'web'
+        ? { label: 'Open phone settings', onPress: openNotificationSettings }
+        : null;
+
+  return (
+    <View
+      className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-4"
+      style={shadow.md}
+    >
+      <View className="flex-row items-center gap-2">
+        <BellRing size={18} color="#F04E14" />
+        <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
+          Notifications
+        </Text>
+      </View>
+      <Text className="mt-1.5 text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">{status}</Text>
+      <Text className="mt-1 text-xs text-[#786C72] dark:text-[#A89BA1] leading-5">{help}</Text>
+
+      {button && (
+        <Pressable
+          onPress={button.onPress}
+          accessibilityRole="button"
+          className="mt-3 rounded-full border border-[#FFC9D3] dark:border-[#E11D48]/40 bg-[#FFF0F3] dark:bg-[#E11D48]/20 py-2.5 items-center active:opacity-80"
+        >
+          <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
+            {button.label}
+          </Text>
+        </Pressable>
+      )}
+
+      {allowed && fixes.length > 0 && (
+        <View className="mt-4 border-t border-[#EEE5E8] dark:border-white/10 pt-3">
+          <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
+            If calls don&apos;t ring when the app is closed
+          </Text>
+          {fixes.map((fix) => (
+            <Pressable
+              key={fix.id}
+              onPress={fix.open}
+              accessibilityRole="button"
+              className="flex-row items-center justify-between py-2.5 active:opacity-70"
+            >
+              <Text className="flex-1 text-xs text-[#594E54] dark:text-[#D9CDD2]">{fix.label}</Text>
+              <ChevronRight size={15} color="#A89BA1" />
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}

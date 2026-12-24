@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 
-/** Marks the opening as finished; the 3D stage waits for this to fly in. */
+/** Marks the opening as finished, which hides it (see globals.css). */
 function finish() {
   document.documentElement.classList.add("boot-done");
 }

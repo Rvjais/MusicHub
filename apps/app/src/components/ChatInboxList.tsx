@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
-import { MessageSquareText } from 'lucide-react-native';
-import React from 'react';
+import { MessageSquareText, Phone } from 'lucide-react-native';
+import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { formatRelativeTime, getInitials } from '@showwale/shared';
 import { AppHeader } from '@/components/AppHeader';
+import { useCalls } from '@/context/CallContext';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { CONTENT_MAX_WIDTH, shadow, useResponsive, useTabBarSpace } from '@/theme/glass';
 
@@ -11,6 +12,8 @@ export function ChatInboxList({ title }: { title: string }) {
   const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const { conversations, profile } = useShowWale();
+  const { startCall } = useCalls();
+  const [callError, setCallError] = useState<{ id: string; text: string } | null>(null);
   const { columns } = useResponsive();
   const gridColumns = Math.min(columns, 2);
 
@@ -114,7 +117,31 @@ export function ChatInboxList({ title }: { title: string }) {
                         </View>
                       )}
                     </View>
+                    {callError?.id === thread.peer.id && (
+                      <Text className="mt-1.5 text-[11px] font-semibold text-[#C2390A] dark:text-[#FFAE8C]">
+                        {callError.text}
+                      </Text>
+                    )}
                   </View>
+
+                  <Pressable
+                    onPress={(event) => {
+                      event.stopPropagation();
+                      setCallError(null);
+                      void startCall({
+                        id: thread.peer.id,
+                        name: displayName,
+                        avatar: thread.peer.avatar_url ?? null,
+                      }).then(({ error }) => {
+                        if (error) setCallError({ id: thread.peer.id, text: error });
+                      });
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Call ${displayName}`}
+                    className="h-10 w-10 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 items-center justify-center active:opacity-75"
+                  >
+                    <Phone size={16} color="#E11D48" />
+                  </Pressable>
                 </Pressable>
                   </View>
                 );

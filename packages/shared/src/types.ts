@@ -150,3 +150,23 @@ export interface ConversationThread {
   unreadCount: number;
   bookingId?: string | null;
 }
+
+export type CallStatus =
+  | 'ringing'
+  | 'accepted'
+  | 'declined'
+  | 'cancelled'
+  | 'missed'
+  | 'ended';
+
+/** A voice call between an event manager and an artist. */
+export interface Call {
+  id: string;
+  caller_id: string;
+  callee_id: string;
+  status: CallStatus;
+  answer_device: string | null;
+  created_at: string;
+  answered_at: string | null;
+  ended_at: string | null;
+}

@@ -9,7 +9,7 @@ const JUMPS = [
   { href: "#flute", label: "Sufi and folk" },
 ];
 
-/** Full-bleed stage photo with the 3D instruments standing in its light. */
+/** Full-bleed stage photo with the headline and the ways into the app. */
 export function Hero({
   appUrl,
   artistSignupUrl,
@@ -30,8 +30,8 @@ export function Hero({
       </picture>
       <div className="absolute inset-0 bg-[linear-gradient(to_top,#1C0A11_2%,rgba(28,10,17,.55)_38%,rgba(28,10,17,.35)_70%,rgba(28,10,17,.7))] lg:bg-[linear-gradient(to_right,rgba(28,10,17,.92),rgba(28,10,17,.6)_45%,transparent_75%),linear-gradient(to_top,#1C0A11,transparent_35%)]" />
 
-      <div className="relative mx-auto grid min-h-[100svh] max-w-7xl content-center gap-x-8 px-4 pb-10 pt-24 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:px-8">
-        <div className="relative z-20">
+      <div className="relative mx-auto grid min-h-[100svh] max-w-7xl grid-rows-[1fr_auto] gap-y-8 px-4 pb-10 pt-24 sm:px-6 lg:px-8">
+        <div className="max-w-3xl self-end lg:self-center">
           <h1 className="font-display text-[3.1rem] font-extrabold leading-[0.95] tracking-tight text-white sm:text-7xl xl:text-[5.6rem]">
             The right artist for every mehfil.
           </h1>
@@ -56,13 +56,9 @@ export function Hero({
           </div>
         </div>
 
-        <div className="relative h-[34svh] min-h-[230px] lg:h-[62svh]">
-          <div data-stage-anchor="hero" className="absolute inset-0 lg:-left-16 lg:-right-6" />
-        </div>
-
         <nav
           aria-label="Types of act"
-          className="relative z-20 flex flex-wrap gap-x-6 text-sm font-semibold text-white/80 lg:col-span-2 lg:border-t lg:border-white/20 lg:pt-4"
+          className="flex flex-wrap gap-x-6 text-sm font-semibold text-white/80 lg:border-t lg:border-white/20 lg:pt-4"
         >
           {JUMPS.map((j) => (
             <a

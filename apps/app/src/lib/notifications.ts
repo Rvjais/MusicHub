@@ -1,35 +1,42 @@
 import Constants from 'expo-constants';
-import * as Device from 'expo-device';
 import * as Haptics from 'expo-haptics';
 import {
   AndroidImportance,
   AndroidNotificationPriority,
   AndroidNotificationVisibility,
   addNotificationResponseReceivedListener,
-  getDevicePushTokenAsync,
   getExpoPushTokenAsync,
   getLastNotificationResponseAsync,
-  getPermissionsAsync,
-  requestPermissionsAsync,
   scheduleNotificationAsync,
   setNotificationChannelAsync,
   setNotificationHandler,
 } from 'expo-notifications';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import type { SosAlert } from '@showwale/shared';
 import { formatINR } from '@showwale/shared';
 
 export const SOS_CHANNEL_ID = 'sos-urgent-alerts';
 
 setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-  }),
+  // Asked only while the app is on screen. Whatever the server sends then is
+  // already shown by the app itself (banners, call screen, SOS pop-up).
+  handleNotification: async ({ request }) => {
+    const show = (request.trigger as { type?: string } | null)?.type !== 'push';
+    return {
+      shouldShowBanner: show,
+      shouldShowList: show,
+      shouldPlaySound: show,
+      shouldSetBadge: show,
+    };
+  },
 });
+
+let serverNotifies = false;
+
+/** Set once this device gets notifications from the server. */
+export function setServerNotifies(value: boolean): void {
+  serverNotifies = value;
+}
 
 export async function configureAndroidSosChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
@@ -48,75 +55,18 @@ export async function configureAndroidSosChannel(): Promise<void> {
   });
 }
 
-export async function registerForPushNotificationsAsync(): Promise<{
-  expoPushToken: string | null;
-  fcmToken: string | null;
-  status: string;
-}> {
-  if (Platform.OS === 'web') {
-    return {
-      expoPushToken: null,
-      fcmToken: null,
-      status: 'On while the app is open',
-    };
-  }
-
-  await configureAndroidSosChannel();
-
-  if (!Device.isDevice) {
-    return {
-      expoPushToken: null,
-      fcmToken: null,
-      status: 'Notifications need a real phone',
-    };
-  }
-
-  const { status: existingStatus } = await getPermissionsAsync();
-  let finalStatus = existingStatus;
-  if (existingStatus !== 'granted') {
-    const { status } = await requestPermissionsAsync();
-    finalStatus = status;
-  }
-
-  if (finalStatus !== 'granted') {
-    return {
-      expoPushToken: null,
-      fcmToken: null,
-      status: 'Off. Allow notifications in your phone settings',
-    };
-  }
-
+export async function getExpoToken(): Promise<string | null> {
   const projectId =
     process.env.EXPO_PUBLIC_EAS_PROJECT_ID ||
     Constants.expoConfig?.extra?.eas?.projectId;
-
-  let expoPushToken: string | null = null;
   try {
-    const tokenRes = await getExpoPushTokenAsync(
+    const { data } = await getExpoPushTokenAsync(
       projectId ? { projectId } : undefined
     );
-    expoPushToken = tokenRes.data;
+    return data;
   } catch {
-    expoPushToken = null;
+    return null;
   }
-
-  let fcmToken: string | null = null;
-  if (Platform.OS === 'android') {
-    try {
-      const deviceToken = await getDevicePushTokenAsync();
-      fcmToken = typeof deviceToken.data === 'string' ? deviceToken.data : null;
-    } catch {
-      fcmToken = null;
-    }
-  }
-
-  return {
-    expoPushToken,
-    fcmToken,
-    status: expoPushToken
-      ? 'On'
-      : 'On while the app is open',
-  };
 }
 
 export function subscribeToSosNotificationTaps(
@@ -161,7 +111,9 @@ export function subscribeToSosNotificationTaps(
 }
 
 export async function fireSosHapticsAndLocalAlert(alert: SosAlert): Promise<void> {
-  if (Platform.OS !== 'web') {
+  // In the background the server's own notification covers it.
+  const covered = serverNotifies && AppState.currentState !== 'active';
+  if (Platform.OS !== 'web' && !covered) {
     try {
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
     } catch {

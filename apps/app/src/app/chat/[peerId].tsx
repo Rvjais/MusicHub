@@ -3,10 +3,12 @@ import {
   ArrowLeft,
   BadgeCheck,
   Calendar,
+  Ban,
   ChevronRight,
+  EllipsisVertical,
   FileText,
-  Mic,
-  Paperclip,
+  Phone,
+  PhoneMissed,
   Send,
 } from 'lucide-react-native';
 import { GlassPressable } from '@/components/glass';
@@ -29,7 +31,9 @@ import {
   formatRelativeTime,
   getInitials,
 } from '@showwale/shared';
+import { useCalls } from '@/context/CallContext';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { describeCall } from '@/lib/calls/format';
 import { CONTENT_MAX_WIDTH, shadow } from '@/theme/glass';
 
 export default function DirectChatScreen() {
@@ -40,12 +44,17 @@ export default function DirectChatScreen() {
     artists,
     bookings,
     messages,
+    conversations,
     sendMessage,
     markThreadRead,
   } = useShowWale();
 
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { calls, blockedIds, startCall, setBlocked } = useCalls();
+  const isBlocked = blockedIds.includes(peerId);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   const peerArtist = useMemo(
@@ -68,6 +77,7 @@ export default function DirectChatScreen() {
     (sharedBooking?.manager_id === peerId
       ? sharedBooking.manager?.full_name
       : sharedBooking?.artist?.full_name) ||
+    conversations.find((c) => c.peer.id === peerId)?.peer.full_name ||
     'MehfilAdda Partner';
 
   const peerSubtitle = peerArtist
@@ -95,6 +105,51 @@ export default function DirectChatScreen() {
       );
   }, [messages, profile, peerId]);
 
+  /** Messages and finished calls, oldest first. */
+  const timeline = useMemo(() => {
+    const rows = threadMessages.map((message) => ({
+      at: message.created_at,
+      message,
+      call: null as { id: string; text: string; missed: boolean } | null,
+    }));
+    for (const call of calls) {
+      if (!profile || (call.caller_id !== peerId && call.callee_id !== peerId)) continue;
+      const described = describeCall(call, profile.id);
+      if (described) {
+        rows.push({
+          at: call.created_at,
+          message: null as never,
+          call: { id: call.id, ...described },
+        });
+      }
+    }
+    return rows.sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
+  }, [threadMessages, calls, profile, peerId]);
+
+  const handleCall = async () => {
+    setMenuOpen(false);
+    setNotice(null);
+    if (!peerId) return;
+    if (isBlocked) {
+      setNotice(`Unblock ${peerName} to call.`);
+      return;
+    }
+    const { error } = await startCall({ id: peerId, name: peerName, avatar: peerAvatar });
+    if (error) setNotice(error);
+  };
+
+  const handleBlock = async () => {
+    setMenuOpen(false);
+    if (!peerId) return;
+    const { error } = await setBlocked(peerId, !isBlocked);
+    setNotice(
+      error ??
+        (isBlocked
+          ? `${peerName} can call and message you again.`
+          : `${peerName} can no longer call or message you.`)
+    );
+  };
+
   useEffect(() => {
     if (peerId) {
       void markThreadRead(peerId);
@@ -105,19 +160,28 @@ export default function DirectChatScreen() {
     setTimeout(() => {
       scrollRef.current?.scrollToEnd({ animated: true });
     }, 60);
-  }, [threadMessages.length]);
+  }, [timeline.length]);
 
   const handleSend = async (overrideText?: string) => {
     const content = (overrideText ?? draft).trim();
     if (!peerId || !content || sending) return;
     if (!overrideText) setDraft('');
     setSending(true);
-    await sendMessage({
+    setNotice(null);
+    const { error } = await sendMessage({
       receiverId: peerId,
       content,
       bookingId: sharedBooking?.id ?? null,
     });
     setSending(false);
+    if (error) {
+      if (!overrideText) setDraft(content);
+      setNotice(
+        isBlocked
+          ? `Unblock ${peerName} to send messages.`
+          : "Your message wasn't sent. Please try again."
+      );
+    }
   };
 
   const handleSendQuickContract = () => {
@@ -181,8 +245,73 @@ export default function DirectChatScreen() {
               </Text>
             </View>
           </View>
+
+          <GlassPressable
+            onPress={() => void handleCall()}
+            accessibilityRole="button"
+            accessibilityLabel={`Call ${peerName}`}
+            className="h-10 w-10 rounded-full bg-[#E11D48] items-center justify-center active:opacity-85"
+          >
+            <Phone size={17} color="#FFFFFF" />
+          </GlassPressable>
+          <Pressable
+            onPress={() => setMenuOpen((open) => !open)}
+            accessibilityRole="button"
+            accessibilityLabel="Chat menu"
+            accessibilityState={{ expanded: menuOpen }}
+            className="h-10 w-8 items-center justify-center active:opacity-70"
+          >
+            <InkIcon icon={EllipsisVertical} size={19} />
+          </Pressable>
         </View>
       </View>
+
+      {menuOpen && (
+        <View
+          className="absolute inset-0"
+          style={{ zIndex: 30 }}
+          pointerEvents="box-none"
+        >
+          <Pressable
+            className="absolute inset-0"
+            accessibilityLabel="Close menu"
+            onPress={() => setMenuOpen(false)}
+          />
+          <SafeAreaView edges={['top']} pointerEvents="box-none">
+            <View
+              className="w-full self-center items-end px-4"
+              style={{ maxWidth: CONTENT_MAX_WIDTH, paddingTop: 62 }}
+              pointerEvents="box-none"
+            >
+              <View
+                className="rounded-2xl border border-[#ECE3E6] dark:border-white/10 bg-white dark:bg-[#2D2428] py-1.5"
+                style={{ minWidth: 190, ...shadow.md }}
+              >
+                <Pressable
+                  onPress={() => void handleCall()}
+                  accessibilityRole="menuitem"
+                  className="flex-row items-center gap-3 px-4 py-3 active:opacity-70"
+                >
+                  <Phone size={16} color="#E11D48" />
+                  <Text className="text-sm font-semibold text-[#1C1418] dark:text-[#F7F1F3]">
+                    Voice call
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => void handleBlock()}
+                  accessibilityRole="menuitem"
+                  className="flex-row items-center gap-3 px-4 py-3 active:opacity-70"
+                >
+                  <Ban size={16} color="#C2390A" />
+                  <Text className="text-sm font-semibold text-[#C2390A] dark:text-[#FFAE8C]">
+                    {isBlocked ? 'Unblock' : 'Block'}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          </SafeAreaView>
+        </View>
+      )}
 
       {/* Pinned Booking Banner */}
       {sharedBooking && (
@@ -251,7 +380,7 @@ export default function DirectChatScreen() {
               </Text>
             </View>
 
-            {threadMessages.length === 0 ? (
+            {timeline.length === 0 ? (
               <View className="rounded-3xl border border-dashed border-[#DACFD4] dark:border-white/15 bg-white/70 dark:bg-white/[0.08] p-6 items-center mt-4">
                 <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
                   Coordinate with {peerName}
@@ -262,7 +391,30 @@ export default function DirectChatScreen() {
                 </Text>
               </View>
             ) : (
-              threadMessages.map((msg) => {
+              timeline.map(({ message: msg, call }) => {
+                if (call) {
+                  const Icon = call.missed ? PhoneMissed : Phone;
+                  return (
+                    <Pressable
+                      key={call.id}
+                      onPress={() => void handleCall()}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${call.text}. Call back`}
+                      className="mb-3 self-center flex-row items-center gap-2 rounded-full border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 px-3.5 py-2 active:opacity-80"
+                    >
+                      <Icon size={13} color={call.missed ? '#E11D48' : '#786C72'} />
+                      <Text
+                        className={`text-xs font-semibold ${
+                          call.missed
+                            ? 'text-[#E11D48] dark:text-[#FF8FA5]'
+                            : 'text-[#594E54] dark:text-[#D9CDD2]'
+                        }`}
+                      >
+                        {call.text}
+                      </Text>
+                    </Pressable>
+                  );
+                }
                 const isMine = msg.sender_id === profile?.id;
                 return (
                   <View
@@ -328,6 +480,14 @@ export default function DirectChatScreen() {
           style={shadow.md}
         >
           <View className="w-full self-center" style={{ maxWidth: CONTENT_MAX_WIDTH }}>
+            {notice && (
+              <Text
+                className="mb-2 text-xs font-semibold text-[#C2390A] dark:text-[#FFAE8C]"
+                accessibilityLiveRegion="polite"
+              >
+                {notice}
+              </Text>
+            )}
             <View className="flex-row justify-end mb-2">
               <Pressable
                 onPress={handleSendQuickContract}
@@ -351,10 +511,6 @@ export default function DirectChatScreen() {
                   className="flex-1 text-sm text-[#1C1418] dark:text-[#F7F1F3] py-1"
                   style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined}
                 />
-                <View className="flex-row items-center gap-2.5 pl-2">
-                  <Mic size={16} color="#A89BA1" />
-                  <Paperclip size={16} color="#A89BA1" />
-                </View>
               </View>
 
               <GlassPressable

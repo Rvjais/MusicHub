@@ -22,9 +22,22 @@
       "permissions": [
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.VIBRATE",
-        "android.permission.RECEIVE_BOOT_COMPLETED"
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.WAKE_LOCK",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.USE_FULL_SCREEN_INTENT",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE"
       ],
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.SCHEDULE_EXACT_ALARM"
+      ]
     },
     "web": {
       "output": "single",
@@ -45,16 +58,34 @@
         "expo-notifications",
         {
           "color": "#FF375C",
-          "defaultChannel": "sos-urgent-alerts"
+          "defaultChannel": "sos-urgent-alerts",
+          "icon": "./assets/images/notification-icon.png",
+          "sounds": [
+            "./assets/sounds/ringtone.wav"
+          ]
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow MehfilAdda to upload stage photos and performance reels to your artist portfolio."
+          "photosPermission": "Allow MehfilAdda to upload stage photos and performance reels to your artist portfolio.",
+          "cameraPermission": false,
+          "microphonePermission": "Allow MehfilAdda to use the microphone for voice calls."
         }
       ],
-      "expo-video"
+      "expo-video",
+      [
+        "react-native-notify-kit",
+        {
+          "android": {
+            "foregroundService": {
+              "types": [
+                "microphone"
+              ]
+            }
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

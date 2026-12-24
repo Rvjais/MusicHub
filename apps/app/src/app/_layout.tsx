@@ -16,9 +16,14 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { CallOverlay } from '@/components/CallOverlay';
+import { NotificationBanners } from '@/components/NotificationBanners';
+import { NotificationPrompt } from '@/components/NotificationPrompt';
 import { UrgentSosOverlay } from '@/components/UrgentSosOverlay';
 import { ScreenBackground } from '@/components/glass';
+import { CallProvider } from '@/context/CallContext';
 import { ShowWaleProvider } from '@/context/ShowWaleContext';
+import { linkWebManifest } from '@/lib/push';
 import { initTheme, useAppTheme } from '@/theme/glass';
 
 void SplashScreen.preventAutoHideAsync();
@@ -38,6 +43,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     void initTheme();
+    linkWebManifest();
   }, []);
 
   useEffect(() => {
@@ -49,27 +55,32 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ShowWaleProvider>
-        <StatusBar style={theme.isDark ? 'light' : 'dark'} />
-        <ScreenBackground plain>
-          <Stack
-            // Each stack screen paints its own opaque backdrop so the screen
-            // underneath can never show through.
-            screenLayout={({ children }) => <ScreenBackground>{children}</ScreenBackground>}
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: 'transparent' },
-            }}
-          >
-            <Stack.Screen name="index" />
-            <Stack.Screen name="(auth)" />
-            <Stack.Screen name="reset-password" />
-            <Stack.Screen name="manager" />
-            <Stack.Screen name="performer" />
-            <Stack.Screen name="artist/[id]" />
-            <Stack.Screen name="chat/[peerId]" />
-          </Stack>
-        </ScreenBackground>
-        <UrgentSosOverlay />
+        <CallProvider>
+          <StatusBar style={theme.isDark ? 'light' : 'dark'} />
+          <ScreenBackground plain>
+            <Stack
+              // Each stack screen paints its own opaque backdrop so the screen
+              // underneath can never show through.
+              screenLayout={({ children }) => <ScreenBackground>{children}</ScreenBackground>}
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: 'transparent' },
+              }}
+            >
+              <Stack.Screen name="index" />
+              <Stack.Screen name="(auth)" />
+              <Stack.Screen name="reset-password" />
+              <Stack.Screen name="manager" />
+              <Stack.Screen name="performer" />
+              <Stack.Screen name="artist/[id]" />
+              <Stack.Screen name="chat/[peerId]" />
+            </Stack>
+          </ScreenBackground>
+          <NotificationPrompt />
+          <NotificationBanners />
+          <UrgentSosOverlay />
+          <CallOverlay />
+        </CallProvider>
       </ShowWaleProvider>
     </SafeAreaProvider>
   );

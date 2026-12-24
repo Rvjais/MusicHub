@@ -80,7 +80,9 @@ test('PostgreSQL schema defines all required tables, non-recursive RLS, Realtime
     path.join(ROOT, 'apps/app/src/app/chat/[peerId].tsx'),
     'utf8'
   );
-  assert.doesNotMatch(chatSrc, /<(Phone|Video)\b/);
+  // Chat is text and voice calls only: no video, attachments or voice notes.
+  assert.doesNotMatch(chatSrc, /\b(Video|Paperclip|Mic|ImagePicker|DocumentPicker)\b/);
+  assert.match(chatSrc, /startCall/);
 
   // Ensure profiles RLS policy does not query public.profiles directly (prevents 42P17 recursion)
   const profilesPolicySection = migration1.slice(
@@ -175,6 +177,19 @@ test('Private profile columns stay locked and the app never asks for them', () =
     const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
     assert.doesNotMatch(src, /profiles!\w+\(\*\)|from\('profiles'\)\s*\.select\('\*'\)/);
   }
+});
+
+test('Calls and notification tokens stay behind server-side rules', () => {
+  const sql = fs.readFileSync(
+    path.join(ROOT, 'supabase/migrations/0007_calls_and_notifications.sql'),
+    'utf8'
+  );
+  for (const table of ['user_blocks', 'push_devices', 'notifications_sent', 'calls', 'call_signals']) {
+    assert.match(sql, new RegExp(`ALTER TABLE public\\.${table} ENABLE ROW LEVEL SECURITY`));
+    assert.match(sql, new RegExp(`REVOKE ALL ON public\\.${table} FROM anon, authenticated`));
+  }
+  assert.doesNotMatch(sql, /GRANT [^;]*ON public\.(push_devices|notifications_sent)/);
+  assert.match(sql, /GRANT SELECT ON public\.calls TO authenticated/);
 });
 
 test('Atomic first-to-claim SOS transition prevents double booking under concurrent claims', async () => {

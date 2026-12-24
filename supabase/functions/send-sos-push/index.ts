@@ -3,6 +3,7 @@
 // matching the SOS category when an Event Manager triggers an Emergency SOS Broadcast.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { sendToDevices, type PushDevice } from '../_shared/push.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -145,8 +146,30 @@ Deno.serve(async (req: Request) => {
       return bCityMatch - aCityMatch;
     });
 
+    // Phones and browsers registered since migration 0007 are reached directly.
+    const { data: deviceRows } = await adminClient
+      .from('push_devices')
+      .select('id, user_id, kind, token, p256dh, auth_secret')
+      .in('user_id', prioritized.map((row) => row.artist_id));
+    const devices = (deviceRows ?? []) as (PushDevice & { user_id: string })[];
+    const direct = await sendToDevices(devices, {
+      type: 'sos_alert',
+      title: `🚨 URGENT SOS (${sosAlert.city}): ₹${Number(sosAlert.offered_price).toLocaleString('en-IN')}`,
+      body: `${sosAlert.required_category} needed now at ${sosAlert.venue_address}. First to tap claims the gig!`,
+      url: '/performer',
+      tag: `sos-${sosAlert.id}`,
+      data: { sos_id: sosAlert.id },
+      ttlSeconds: 3600,
+    });
+    if (direct.gone.length) {
+      await adminClient.from('push_devices').delete().in('id', direct.gone);
+    }
+    // Older app versions only have an Expo token; don't tell the same phone twice.
+    const reachedDirectly = new Set(devices.filter((d) => d.kind === 'fcm').map((d) => d.user_id));
+
     const tokenSet = new Set<string>();
     for (const row of prioritized) {
+      if (reachedDirectly.has(row.artist_id)) continue;
       const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
       const pushToken = profile?.expo_push_token;
       if (
@@ -162,9 +185,9 @@ Deno.serve(async (req: Request) => {
     if (tokens.length === 0) {
       return new Response(
         JSON.stringify({
-          dispatched: 0,
+          dispatched: direct.sent,
           matched_artists: rows.length,
-          message: 'Alert live via Supabase Realtime; no registered Expo push tokens matched yet.',
+          message: 'Alert live via Supabase Realtime; no older app installs to reach through Expo.',
         }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
@@ -233,7 +256,7 @@ Deno.serve(async (req: Request) => {
 
     return new Response(
       JSON.stringify({
-        dispatched: tokens.length,
+        dispatched: tokens.length + direct.sent,
         matched_artists: rows.length,
         pruned_tokens: invalidTokens.length,
         expo_tickets: expoTickets,

@@ -1,8 +1,7 @@
 import Image from "next/image";
-import type { StageModelId } from "./three/StageScene";
 
 interface Act {
-  id: StageModelId;
+  id: string;
   title: string;
   body: string;
   goodFor: string;
@@ -65,8 +64,7 @@ const ACTS: Act[] = [
   },
 ];
 
-/** One row per 3D instrument. The model lands on the corner of the photo:
- * photo (z-0) < 3D canvas (z-10) < copy (z-20). */
+/** One row per kind of act, the photo alternating sides. */
 export function Acts() {
   return (
     <div id="acts" className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -79,9 +77,9 @@ export function Acts() {
             className="grid items-center gap-x-16 gap-y-8 py-10 sm:py-14 lg:grid-cols-12"
           >
             <div
-              className={`relative lg:col-span-7 ${photoRight ? "lg:order-2" : ""}`}
+              className={`lg:col-span-7 ${photoRight ? "lg:order-2" : ""}`}
             >
-              <div className="relative z-0 aspect-[4/3] overflow-hidden rounded-[2rem] bg-wine sm:aspect-[16/10]">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-wine sm:aspect-[16/10]">
                 <Image
                   src={`/photos/${a.img}.webp`}
                   alt={a.alt}
@@ -90,15 +88,9 @@ export function Acts() {
                   style={{ objectPosition: a.pos }}
                 />
               </div>
-              <div
-                data-stage-anchor={a.id}
-                className={`pointer-events-none absolute -bottom-6 aspect-square lg:-bottom-10 w-[46%] sm:w-[42%] ${
-                  photoRight ? "right-2 lg:-left-12 lg:right-auto" : "right-2 lg:-right-2"
-                }`}
-              />
             </div>
             <div
-              className={`relative z-20 lg:col-span-5 ${photoRight ? "lg:order-1" : ""}`}
+              className={`lg:col-span-5 ${photoRight ? "lg:order-1" : ""}`}
             >
               <h2 className="font-display text-4xl font-extrabold leading-none tracking-tight text-ink sm:text-6xl">
                 {a.title}

@@ -9,7 +9,7 @@ import React, {
 } from 'react';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import {
   MAX_IMAGE_UPLOAD_BYTES,
   MAX_VIDEO_UPLOAD_BYTES,
@@ -36,9 +36,11 @@ import {
 } from '@/lib/mediaHelpers';
 import {
   fireSosHapticsAndLocalAlert,
-  registerForPushNotificationsAsync,
+  setServerNotifies,
   subscribeToSosNotificationTaps,
 } from '@/lib/notifications';
+import { getPushState, turnOffPush, turnOnPush, type PushState } from '@/lib/push';
+import { markOwnBookingChange, notifyOther } from '@/lib/push/notify';
 import { getSupabaseClient } from '@/lib/supabase';
 
 const UNAVAILABLE_MSG =
@@ -103,7 +105,7 @@ interface ShowWaleContextValue {
   reviewsByArtist: Record<string, Review[]>;
   shortlistIds: string[];
   incomingUrgentSos: SosAlert | null;
-  pushStatus: string;
+  pushState: PushState;
   dismissUrgentSos: () => void;
   refreshData: () => Promise<void>;
   toggleShortlist: (artistId: string) => Promise<{ error?: string }>;
@@ -170,7 +172,7 @@ interface ShowWaleContextValue {
   ) => Promise<{ alert?: SosAlert; pushSummary?: string; error?: string }>;
   claimSosAlert: (sosId: string) => Promise<ClaimSosResult>;
   expireSosAlert: (sosId: string) => Promise<{ error?: string }>;
-  enablePushNotifications: () => Promise<string>;
+  enablePushNotifications: () => Promise<void>;
 }
 
 const ShowWaleContext = createContext<ShowWaleContextValue | undefined>(undefined);
@@ -192,11 +194,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
   const [incomingUrgentSos, setIncomingUrgentSos] = useState<SosAlert | null>(
     null
   );
-  const [pushStatus, setPushStatus] = useState<string>(
-    Platform.OS === 'web'
-      ? 'On while the app is open'
-      : 'Not turned on yet'
-  );
+  const [pushState, setPushState] = useState<PushState>('open-only');
 
   const profileRef = useRef<Profile | null>(null);
   const myPortfolioRef = useRef<ArtistListing | null>(null);
@@ -406,6 +404,21 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         )
       );
       setManagerProfilesById((prev) => ({ ...prev, ...loadedManagers }));
+
+      // Names of people who have only ever messaged, with no booking yet.
+      const unnamed = new Set<string>();
+      for (const m of (messagesRes.data ?? []) as Message[]) {
+        const peerId = m.sender_id === userId ? m.receiver_id : m.sender_id;
+        if (!portfolioByArtistId[peerId] && !loadedManagers[peerId]) unnamed.add(peerId);
+      }
+      if (unnamed.size > 0) {
+        const { data: peers } = await supabase
+          .from('profiles')
+          .select(PROFILE_COLS)
+          .in('id', [...unnamed]);
+        const byId = Object.fromEntries(((peers ?? []) as Profile[]).map((p) => [p.id, p]));
+        setManagerProfilesById((prev) => ({ ...prev, ...byId }));
+      }
     },
     [supabase, mergeReviews]
   );
@@ -582,6 +595,27 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     };
   }, [supabase, profile?.id, refreshBookingsOnly]);
 
+  // Phones freeze apps in the background within seconds, which kills the live
+  // connection without telling the app. Start a new one when the person returns.
+  useEffect(() => {
+    if (!supabase || !profile?.id) return;
+    let leftAt: number | null = null;
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') {
+        leftAt ??= Date.now();
+        return;
+      }
+      const away = leftAt ? Date.now() - leftAt : 0;
+      leftAt = null;
+      if (away < (Platform.OS === 'web' ? 60_000 : 5_000)) return;
+      void Promise.resolve(supabase.realtime.disconnect()).then(() =>
+        supabase.realtime.connect()
+      );
+      void refreshData();
+    });
+    return () => listener.remove();
+  }, [supabase, profile?.id, refreshData]);
+
   // Deep-link Android / iOS SOS notification taps straight into Artist Radar
   useEffect(() => {
     const unsubscribe = subscribeToSosNotificationTaps((sosId) => {
@@ -616,52 +650,40 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     myPortfolioRef.current = myPortfolio;
   }, [myPortfolio]);
 
-  const enablePushNotifications = useCallback(async (): Promise<string> => {
-    const res = await registerForPushNotificationsAsync();
-    setPushStatus(res.status);
-    if (
-      supabase &&
-      profileRef.current?.id &&
-      (res.expoPushToken || res.fcmToken)
-    ) {
-      await supabase
-        .from('profiles')
-        .update({
-          expo_push_token: res.expoPushToken,
-          fcm_token: res.fcmToken,
-        })
-        .eq('id', profileRef.current.id);
-    }
-    return res.status;
-  }, [supabase]);
+  const applyPushState = useCallback((state: PushState) => {
+    setPushState(state);
+    setServerNotifies(state === 'on');
+  }, []);
 
-  // Register Android notification channel cleanly on mount
+  /** Shows the phone's or browser's own permission question. */
+  const enablePushNotifications = useCallback(async () => {
+    const userId = profileRef.current?.id;
+    if (!supabase || !userId) return;
+    applyPushState(await turnOnPush(supabase, userId, true));
+  }, [supabase, applyPushState]);
+
+  // Signed in: register this device if notifications are already allowed. The
+  // permission itself is only asked for from NotificationPrompt or settings.
   useEffect(() => {
-    if (!profile?.id || Platform.OS === 'web') return;
+    if (!supabase || !profile?.id) return;
     let mounted = true;
-    const currentUserId = profile.id;
-
-    void registerForPushNotificationsAsync().then((res) => {
-      if (!mounted) return;
-      setPushStatus(res.status);
-      if (
-        supabase &&
-        (res.expoPushToken || res.fcmToken)
-      ) {
-        void supabase
-          .from('profiles')
-          .update({
-            expo_push_token: res.expoPushToken,
-            fcm_token: res.fcmToken,
-          })
-          .eq('id', currentUserId);
-      }
+    void turnOnPush(supabase, profile.id, false)
+      .then((state) => {
+        if (mounted) applyPushState(state);
+      })
+      .catch(() => {});
+    // The permission may have been changed in the phone's settings.
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      void getPushState().then((next) => {
+        if (mounted) applyPushState(next);
+      });
     });
-
     return () => {
       mounted = false;
+      listener.remove();
     };
-  }, [profile?.id, supabase]);
+  }, [profile?.id, supabase, applyPushState]);
 
   const signInWithEmail = useCallback(
     async (email: string, password: string) => {
@@ -766,6 +788,8 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
   const signOut = useCallback(async () => {
     setIncomingUrgentSos(null);
     if (supabase) {
+      const userId = profileRef.current?.id;
+      if (userId) await turnOffPush(supabase, userId).catch(() => {});
       await supabase.auth.signOut();
     }
     setProfile(null);
@@ -1150,6 +1174,8 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         .single();
 
       if (error) return { error: error.message };
+      markOwnBookingChange((data as Booking).id);
+      notifyOther(supabase, 'booking', (data as Booking).id);
       await refreshBookingsOnly(curr.id);
       return { booking: data as Booking };
     },
@@ -1172,11 +1198,13 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (!supabase) return { error: UNAVAILABLE_MSG };
+      markOwnBookingChange(bookingId);
       const { error } = await supabase
         .from('bookings')
         .update({ status })
         .eq('id', bookingId);
       if (error) return { error: error.message };
+      notifyOther(supabase, 'booking', bookingId);
       if (status === 'completed') {
         await loadSupabaseData(curr.id);
       } else {
@@ -1193,11 +1221,13 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       if (!curr) return { error: 'Authentication required' };
 
       if (!supabase) return { error: UNAVAILABLE_MSG };
+      markOwnBookingChange(bookingId);
       const { error } = await supabase
         .from('bookings')
         .update({ advance_paid: true })
         .eq('id', bookingId);
       if (error) return { error: error.message };
+      notifyOther(supabase, 'booking', bookingId);
       await refreshBookingsOnly(curr.id);
       return {};
     },
@@ -1293,6 +1323,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
             ? prev
             : [...prev, data as Message]
         );
+        notifyOther(supabase, 'message', (data as Message).id);
       }
       return {};
     },
@@ -1397,6 +1428,10 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       const result = data as ClaimSosResult;
       if (result.success) {
         setIncomingUrgentSos(null);
+        if (result.booking_id) {
+          markOwnBookingChange(result.booking_id);
+          notifyOther(supabase, 'booking', result.booking_id);
+        }
         await loadSupabaseData(curr.id);
       }
       return result;
@@ -1516,7 +1551,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     reviewsByArtist,
     shortlistIds,
     incomingUrgentSos,
-    pushStatus,
+    pushState,
     dismissUrgentSos: () => setIncomingUrgentSos(null),
     refreshData,
     toggleShortlist,

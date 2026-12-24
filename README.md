@@ -18,6 +18,9 @@ ShowWale/
 │   │   ├── 0001_initial_schema.sql       # Tables, enums, RLS, Realtime, claim_sos_alert() RPC
 │   │   └── 0002_storage_and_triggers.sql # Auth signup trigger, review stats, Storage buckets
 │   └── functions/
+│       ├── _shared/                      # Push sending (Firebase + Web Push), sign-in check
+│       ├── call-ice/index.ts             # Edge Function: relay access for a live call
+│       ├── notify/index.ts               # Edge Function: message, booking and call notifications
 │       └── send-sos-push/index.ts        # Edge Function: Expo Push + Android FCM SOS dispatch
 ├── tests/
 │   └── domain.test.mjs          # Schema, domain constants & SOS atomicity verification tests
@@ -27,7 +30,7 @@ ShowWale/
 ## Key Features Implemented
 
 ### 1. Marketing Website (`apps/web`)
-- Photo-led landing page with a scroll-driven 3D stage and a short curtain-opening animation (once per tab, skipped for reduced motion).
+- Photo-led landing page with a short curtain-opening animation (once per tab, skipped for reduced motion).
 - About, Contact and policy pages (`/legal/terms`, `privacy`, `cancellations`, `artist-terms`, `guidelines`), SEO metadata, `sitemap.xml` and `robots.txt`.
 - **Business details live in `apps/web/src/lib/site.ts`.** Blank fields are hidden. The contact form appears once `email` or `whatsapp` is set.
 - The artist spotlight appears once the database has at least three artists. Browsing and booking stay in the app.
@@ -54,10 +57,30 @@ Copy `.env.example` to `.env.local` in `apps/web` and `.env` in `apps/app`, then
 Run the migrations in order via Supabase SQL Editor or Supabase CLI:
 1. `supabase/migrations/0001_initial_schema.sql`
 2. `supabase/migrations/0002_storage_and_triggers.sql`
-3. `supabase/migrations/0003_…` to `0006_…` (0006 must always run last)
-4. Deploy Edge Function: `supabase functions deploy send-sos-push`
+3. `supabase/migrations/0003_…` to `0007_…` (never re-run an older file after 0006 or 0007)
+4. Deploy the Edge Functions: `supabase functions deploy send-sos-push notify call-ice`
+5. Set up calls and notifications (below)
 
 `supabase/seed.sql` creates sample accounts for local testing. Never run it on the live project.
+
+#### Voice calls and notifications
+
+Voice travels directly between the two devices (WebRTC). Everything here has a free tier.
+Set the secrets with `supabase secrets set NAME=value`, or in the dashboard under
+Edge Functions > Secrets. Whatever is missing is skipped, not broken.
+
+| Secret | Where it comes from | Without it |
+| --- | --- | --- |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | `npx web-push generate-vapid-keys` (once; changing them signs every browser out of notifications) | Browsers only notify while MehfilAdda is open |
+| `VAPID_SUBJECT` | `mailto:` your support address | The Supabase address is used |
+| `FIREBASE_SERVICE_ACCOUNT` | Firebase > Project settings > Service accounts > Generate new private key; paste the whole file | Phones only ring while the app is open |
+| `TURN_KEY_ID`, `TURN_KEY_API_TOKEN` | Cloudflare dashboard > Realtime > TURN Server > Create | Calls fail on networks that block direct connections, common on mobile data |
+
+Android also needs `google-services.json` (Firebase > Add Android app, package
+`in.showwale.app`) in `apps/app`, then a new build. Never commit the service account file.
+
+Update an existing `android` folder with `npx expo prebuild --platform android --no-clean`.
+Without `--no-clean` Expo deletes the folder, including manual Gradle edits.
 
 ### 3. Run Locally
 ```bash

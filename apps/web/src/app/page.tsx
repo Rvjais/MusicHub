@@ -7,7 +7,6 @@ import { HowItWorks } from "@/components/HowItWorks";
 import { Occasions } from "@/components/Occasions";
 import { Performers } from "@/components/Performers";
 import { SosCover } from "@/components/SosCover";
-import { StageCanvas } from "@/components/StageCanvas";
 import { getAppLaunchUrl, getFeaturedArtists } from "@/lib/artists";
 import { getSiteUrl, SITE } from "@/lib/site";
 
@@ -49,8 +48,6 @@ export default async function HomePage() {
           __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
-      {/* Fixed 3D layer: above the photos, below the copy */}
-      <StageCanvas />
       <main id="main">
         <Hero appUrl={appUrl} artistSignupUrl={signupUrl} />
         <Occasions />
