@@ -20,6 +20,8 @@ apps/web/.next/
 apps/web/out/
 # Expo web app copied in by apps/web/scripts/build-with-app.mjs
 apps/web/public/app/
+# App update for installed phones, from apps/web/scripts/publish-app-update.mjs
+apps/web/public/updates/
 
 # Environment variables
 .env

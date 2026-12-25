@@ -1,11 +1,13 @@
 // Builds the marketing website AND the Expo web app into one deployment:
 //   /        -> Next.js website (apps/web)
 //   /app/... -> Expo web app (apps/app), copied into public/app
+//   /app-update -> updates for installed Android apps, in public/updates
 // Used by Vercel (see vercel.json). Run locally with `npm run build:vercel`.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { publishAppUpdate } from "./publish-app-update.mjs";
 
 const BASE = "/app";
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -48,7 +50,12 @@ if (fs.existsSync(vendored)) {
   patch(outDir);
 }
 
-// 3. Build the website; its "Open the app" links point at /app unless
+// 3. The same app code, as an update for the Android apps people have installed.
+const androidEnv = { ...appEnv };
+delete androidEnv.EXPO_WEB_BASE_URL;
+publishAppUpdate({ appDir, publicDir: path.join(webDir, "public"), env: androidEnv });
+
+// 4. Build the website; its "Open the app" links point at /app unless
 //    NEXT_PUBLIC_APP_URL says otherwise.
 run("npx next build", webDir, {
   ...process.env,

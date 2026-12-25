@@ -6,6 +6,9 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "showwale",
+    "updates": {
+      "url": "https://music-hub-swart.vercel.app/app-update"
+    },
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,

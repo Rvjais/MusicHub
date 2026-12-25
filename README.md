@@ -82,8 +82,8 @@ The first four can be set, and the functions deployed, in one go: `npx supabase 
 Android also needs `google-services.json` (Firebase > Add Android app, package
 `in.showwale.app`) in `apps/app`, then a new build. Never commit the service account file.
 
-Update an existing `android` folder with `npx expo prebuild --platform android --no-clean`.
-Without `--no-clean` Expo deletes the folder, including manual Gradle edits.
+`npm run build:apk` in `apps/app` updates the `android` folder and builds the APK. If you ever run
+`expo prebuild` yourself, add `--no-clean`, or Expo deletes the folder with its manual edits.
 
 #### Account emails
 
@@ -96,6 +96,24 @@ uses the Site URL. For `https://music-hub-swart.vercel.app`:
 - Redirect URLs: `https://music-hub-swart.vercel.app/**` and `showwale://**`
 
 When the domain changes, update all three.
+
+#### App updates
+
+Every push to `main` makes Vercel build the website, the web app and an update for the
+Android app. Installed apps look for it when they open, download it in the background and use
+it the next time they start, or straight away from the "A new version is ready" pop-up.
+
+An update can change screens, text, images and logic. It can't change native code: a new or
+upgraded Expo / React Native package, Android permissions, plugins, the app icon or name, or
+`apps/app/modules`. Those need a new APK. `apps/app/native-version.js` fingerprints the native
+part, and a phone only takes updates that match the APK it has, so older APKs keep working but
+stop getting updates until the new one is installed.
+
+Always build the APK with `npm run build:apk` in `apps/app`; it stores the fingerprint. Build it
+from the code that is pushed.
+
+The address phones ask is built into the APK (`updates.url` in `apps/app/app.json`). After
+moving to a real domain, keep the vercel.app address working for the people who have older APKs.
 
 ### 3. Run Locally
 ```bash

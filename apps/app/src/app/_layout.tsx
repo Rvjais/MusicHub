@@ -19,6 +19,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CallOverlay } from '@/components/CallOverlay';
 import { NotificationBanners } from '@/components/NotificationBanners';
 import { NotificationPrompt } from '@/components/NotificationPrompt';
+import { UpdateBanner } from '@/components/UpdateBanner';
 import { UrgentSosOverlay } from '@/components/UrgentSosOverlay';
 import { ScreenBackground } from '@/components/glass';
 import { KeyboardProvider } from '@/components/keyboard';
@@ -81,6 +82,7 @@ export default function RootLayout() {
             </ScreenBackground>
             <NotificationPrompt />
             <NotificationBanners />
+            <UpdateBanner />
             <UrgentSosOverlay />
             <CallOverlay />
           </CallProvider>
