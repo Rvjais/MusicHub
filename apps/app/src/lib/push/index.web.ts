@@ -115,3 +115,7 @@ export async function getRingingFixes(): Promise<RingingFix[]> {
 }
 
 export function leaveLockScreen(): void {}
+
+export function isPhoneLocked(): boolean {
+  return false;
+}

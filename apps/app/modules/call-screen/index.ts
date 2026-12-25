@@ -2,6 +2,7 @@ import { requireOptionalNativeModule } from 'expo';
 
 interface CallScreenModule {
   leaveLockScreen(): void;
+  isPhoneLocked(): boolean;
   canShowOverLockScreen(): boolean;
   openLockScreenSettings(): void;
 }

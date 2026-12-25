@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "525647311871",
+    "project_id": "mehfiladda-daa3b",
+    "storage_bucket": "mehfiladda-daa3b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:525647311871:android:a529b52d721db83985edca",
+        "android_client_info": {
+          "package_name": "in.showwale.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD0aEXX410guVY5Cakr9z1FxdeXx1Dus9c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -46,7 +46,9 @@ export default function LoginScreen() {
     setSubmitting(true);
     const res = await signInWithEmail(email, password);
     setSubmitting(false);
-    if (res.error) {
+    if (res.error && /not confirmed/i.test(res.error)) {
+      router.push({ pathname: '/email-verification', params: { email: email.trim() } });
+    } else if (res.error) {
       setErrorMsg(res.error);
     } else {
       router.replace('/');

@@ -137,13 +137,14 @@ export function NotificationBanners() {
     return () => clearTimeout(timer);
   }, [banner]);
 
-  if (!banner || !userId || view) return null;
+  if (!banner || !userId || view?.expanded || view?.phase === 'incoming') return null;
   const Icon = banner.icon;
   return (
     <SafeAreaView
       edges={['top']}
       pointerEvents="box-none"
-      style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 50 }}
+      // Below the page header and the call bar, when there is one.
+      style={{ position: 'absolute', top: view ? 124 : 0, left: 0, right: 0, zIndex: 50 }}
     >
       <Pressable
         key={banner.key}

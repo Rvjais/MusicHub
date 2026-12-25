@@ -22,7 +22,7 @@ import {
 } from '@/lib/calls/audio';
 import { VoicePeer } from '@/lib/calls/peer';
 import { callsSupported, closeStream, openMicrophone } from '@/lib/calls/webrtc';
-import { leaveLockScreen, listenForNotificationTaps } from '@/lib/push';
+import { isPhoneLocked, leaveLockScreen, listenForNotificationTaps } from '@/lib/push';
 import {
   clearIncomingCall,
   clearOngoingCall,
@@ -37,6 +37,8 @@ const RING_MS = 40_000;
 const CONNECT_MS = 30_000;
 const CHECK_MS = 5_000;
 const MAX_CALLS_KEPT = 200;
+/** A call found this soon after opening the app is probably why it was opened. */
+const JUST_OPENED_MS = 6_000;
 
 const MIC_HELP =
   Platform.OS === 'web'
@@ -59,6 +61,8 @@ export type CallPhase =
 
 export interface CallView {
   phase: CallPhase;
+  /** Full call screen, or the small pop-up that leaves the app usable. */
+  expanded: boolean;
   person: Person;
   /** When the two sides first heard each other. */
   since: number | null;
@@ -92,6 +96,7 @@ interface CallContextValue {
   hangUp: () => Promise<void>;
   toggleMute: () => void;
   toggleLoud: () => void;
+  setExpanded: (expanded: boolean) => void;
   setBlocked: (peerId: string, blocked: boolean) => Promise<{ error?: string }>;
 }
 
@@ -110,6 +115,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
   const [blockedIds, setBlockedIds] = useState<string[]>([]);
 
   const session = useRef<Session | null>(null);
+  const openedAt = useRef(0);
   const endedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // One per open app or tab, so only the device that answered joins the call.
   const [deviceId] = useState(() => `${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -305,9 +311,21 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
         if (session.current !== next) return;
         personRef.current = person;
         if (endedTimer.current) clearTimeout(endedTimer.current);
-        setView({ phase: 'incoming', person, since: null, muted: false, loud: false, note: null });
-
         const onScreen = AppState.currentState === 'active';
+        setView({
+          phase: 'incoming',
+          // Someone using the app gets a pop-up. Someone who opened it from the
+          // ringing notification or the lock screen came for the call.
+          expanded:
+            Platform.OS !== 'web' &&
+            (!onScreen || isPhoneLocked() || Date.now() - openedAt.current < JUST_OPENED_MS),
+          person,
+          since: null,
+          muted: false,
+          loud: false,
+          note: null,
+        });
+
         if (Platform.OS === 'web' || onScreen) startRingtone();
         if (Platform.OS === 'web' || !onScreen) {
           void showIncomingCall({
@@ -366,7 +384,15 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
       session.current = current;
       personRef.current = person;
       if (endedTimer.current) clearTimeout(endedTimer.current);
-      setView({ phase: 'outgoing', person, since: null, muted: false, loud: false, note: null });
+      setView({
+        phase: 'outgoing',
+        expanded: true,
+        person,
+        since: null,
+        muted: false,
+        loud: false,
+        note: null,
+      });
 
       let microphone: MediaStream;
       try {
@@ -434,6 +460,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     const person = personRef.current;
     if (!supabase || !current?.call || !person || current.isCaller || current.answering) return;
     current.answering = true;
+    patchView({ expanded: true });
     stopRingtone();
     void clearIncomingCall(current.call.id).catch(() => {});
 
@@ -474,6 +501,14 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     patchView({ muted: !track.enabled });
   }, [patchView]);
 
+  const setExpanded = useCallback(
+    (expanded: boolean) => {
+      // On the lock screen there is no app to go back to.
+      if (expanded || !isPhoneLocked()) patchView({ expanded });
+    },
+    [patchView]
+  );
+
   const loud = view?.loud ?? false;
   const toggleLoud = useCallback(() => {
     setLoudspeaker(!loud);
@@ -505,6 +540,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!supabase || !userId) return;
     let active = true;
+    openedAt.current = Date.now();
 
     const load = async () => {
       const { data } = await supabase
@@ -559,13 +595,31 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
       });
 
     const appState = AppState.addEventListener('change', (state) => {
-      if (state !== 'active') return;
       const before = session.current;
+      if (state === 'background' && Platform.OS !== 'web') {
+        const ringing = before?.call;
+        const person = personRef.current;
+        if (!ringing || !person || ringing.status !== 'ringing') return;
+        if (before.isCaller || before.answering) return;
+        // Left the app while it rang: the notification takes over. Turning the
+        // screen off just silences it.
+        stopRingtone();
+        if (isPhoneLocked()) return;
+        void showIncomingCall({
+          callId: ringing.id,
+          callerId: person.id,
+          callerName: person.name,
+        }).catch(() => {});
+        return;
+      }
+      if (state !== 'active') return;
+      openedAt.current = Date.now();
       void load().then(() => {
         const current = session.current;
         if (!current || current !== before || current.isCaller || current.answering) return;
         if (current.call?.status !== 'ringing') return;
         // Opened from the ringing notification: the app takes over from here.
+        if (Platform.OS !== 'web') patchView({ expanded: true });
         void clearIncomingCall(current.call.id).catch(() => {});
         if (Platform.OS !== 'web') startRingtone();
       });
@@ -581,7 +635,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
       setCallsLoaded(false);
       setBlockedIds([]);
     };
-  }, [supabase, userId, finish]);
+  }, [supabase, userId, finish, patchView]);
 
   // Answer or open a chat, as chosen on a notification.
   const incomingCallId = view?.phase === 'incoming';
@@ -633,6 +687,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
       hangUp,
       toggleMute,
       toggleLoud,
+      setExpanded,
       setBlocked,
     }),
     [
@@ -646,6 +701,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
       hangUp,
       toggleMute,
       toggleLoud,
+      setExpanded,
       setBlocked,
     ]
   );

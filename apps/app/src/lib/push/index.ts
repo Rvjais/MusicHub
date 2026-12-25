@@ -174,5 +174,10 @@ export function leaveLockScreen(): void {
   CallScreen?.leaveLockScreen();
 }
 
+/** True while the lock screen is showing or the screen is off. */
+export function isPhoneLocked(): boolean {
+  return CallScreen?.isPhoneLocked() ?? false;
+}
+
 /** Browsers only. */
 export function linkWebManifest(): void {}

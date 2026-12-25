@@ -60,6 +60,6 @@ export function getSiteUrl(): string {
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL &&
       `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
-    "https://showwale.in"
+    "https://music-hub-swart.vercel.app"
   );
 }

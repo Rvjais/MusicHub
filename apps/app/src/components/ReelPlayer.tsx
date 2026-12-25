@@ -32,6 +32,7 @@ import {
   type ArtistListing,
   type MediaItem,
 } from '@showwale/shared';
+import { useCoversApp } from '@/lib/calls/covering';
 import { GlassPressable } from '@/components/glass';
 
 export interface ArtistReelItem {
@@ -419,6 +420,7 @@ export function InlineReelModal({
   title?: string;
   onClose: () => void;
 }) {
+  useCoversApp(visible);
   const direct = videoUrl ? isDirectVideoUrl(videoUrl) : false;
   const player = useVideoPlayer(visible && direct ? videoUrl : null, (inst) => {
     inst.loop = true;

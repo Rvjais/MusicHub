@@ -7,7 +7,6 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { AppState, Platform } from 'react-native';
 import {
@@ -41,6 +40,7 @@ import {
 } from '@/lib/notifications';
 import { getPushState, turnOffPush, turnOnPush, type PushState } from '@/lib/push';
 import { markOwnBookingChange, notifyOther } from '@/lib/push/notify';
+import { emailLinkUrl } from '@/lib/site';
 import { getSupabaseClient } from '@/lib/supabase';
 
 const UNAVAILABLE_MSG =
@@ -49,14 +49,6 @@ const UNAVAILABLE_MSG =
 // Phone numbers and notification tokens are not readable through the API
 // (migration 0006), so profile reads must name the public columns.
 const PROFILE_COLS = 'id, role, full_name, city, avatar_url, created_at';
-
-/** Where links in account emails should bring the person back to. */
-function authRedirectUrl(path: string): string {
-  if (Platform.OS === 'web' && typeof window !== 'undefined') {
-    return `${window.location.origin}${process.env.EXPO_BASE_URL ?? ''}${path}`;
-  }
-  return Linking.createURL(path);
-}
 
 export interface SignUpInput {
   email: string;
@@ -110,7 +102,11 @@ interface ShowWaleContextValue {
   refreshData: () => Promise<void>;
   toggleShortlist: (artistId: string) => Promise<{ error?: string }>;
   signInWithEmail: (email: string, password: string) => Promise<{ error?: string }>;
-  signUpWithEmail: (input: SignUpInput) => Promise<{ error?: string }>;
+  signUpWithEmail: (
+    input: SignUpInput
+  ) => Promise<{ error?: string; needsVerification?: boolean }>;
+  /** Sends the sign-up email again. */
+  resendVerification: (email: string) => Promise<{ error?: string }>;
   sendPhoneOtp: (phone: string) => Promise<{ error?: string }>;
   verifyPhoneOtp: (
     phone: string,
@@ -704,7 +700,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
   );
 
   const signUpWithEmail = useCallback(
-    async (input: SignUpInput) => {
+    async (input: SignUpInput): Promise<{ error?: string; needsVerification?: boolean }> => {
       if (!supabase) {
         return { error: UNAVAILABLE_MSG };
       }
@@ -713,7 +709,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         email: input.email.trim(),
         password: input.password,
         options: {
-          emailRedirectTo: authRedirectUrl('/login'),
+          emailRedirectTo: emailLinkUrl('/email-verification'),
           data: {
             role: input.role,
             full_name: input.fullName.trim(),
@@ -728,10 +724,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       if (data.user && data.session) {
         await loadUser(data.user.id);
       } else if (data.user && !data.session) {
-        return {
-          error:
-            'Account created! Please check your email inbox to confirm your address before signing in.',
-        };
+        return { needsVerification: true };
       }
       return {};
     },
@@ -795,11 +788,30 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     setProfile(null);
   }, [supabase]);
 
+  const resendVerification = useCallback(
+    async (email: string) => {
+      if (!supabase) return { error: UNAVAILABLE_MSG };
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: email.trim(),
+        options: { emailRedirectTo: emailLinkUrl('/email-verification') },
+      });
+      if (!error) return {};
+      return {
+        error:
+          error.status === 429
+            ? 'Please wait a minute before asking for another link.'
+            : "Couldn't send the link. Please try again.",
+      };
+    },
+    [supabase]
+  );
+
   const requestPasswordReset = useCallback(
     async (email: string) => {
       if (!supabase) return { error: UNAVAILABLE_MSG };
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: authRedirectUrl('/reset-password'),
+        redirectTo: emailLinkUrl('/reset-password'),
       });
       return error ? { error: error.message } : {};
     },
@@ -1557,6 +1569,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     toggleShortlist,
     signInWithEmail,
     signUpWithEmail,
+    resendVerification,
     sendPhoneOtp,
     verifyPhoneOtp,
     signOut,

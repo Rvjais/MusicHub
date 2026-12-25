@@ -72,6 +72,7 @@ export default function RootLayout() {
                 <Stack.Screen name="index" />
                 <Stack.Screen name="(auth)" />
                 <Stack.Screen name="reset-password" />
+                <Stack.Screen name="email-verification" />
                 <Stack.Screen name="manager" />
                 <Stack.Screen name="performer" />
                 <Stack.Screen name="artist/[id]" />

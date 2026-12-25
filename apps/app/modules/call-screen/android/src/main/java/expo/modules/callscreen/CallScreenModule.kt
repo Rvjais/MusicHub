@@ -1,10 +1,12 @@
 package expo.modules.callscreen
 
+import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -18,6 +20,13 @@ class CallScreenModule : Module() {
       appContext.currentActivity?.let { activity ->
         activity.runOnUiThread { LockScreen.show(activity, false) }
       }
+    }
+
+    Function("isPhoneLocked") {
+      val context = appContext.reactContext
+      val keyguard = context?.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+      val power = context?.getSystemService(Context.POWER_SERVICE) as? PowerManager
+      keyguard?.isKeyguardLocked == true || power?.isInteractive == false
     }
 
     // Android 14 and newer can withhold this from apps.

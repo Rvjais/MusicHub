@@ -6,6 +6,7 @@ import { formatINR } from '@showwale/shared';
 import { GlassPressable } from '@/components/glass';
 import { AppAudioBars } from '@/components/MusicMotion';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { useCoversApp } from '@/lib/calls/covering';
 import { dropShadow } from '@/theme/glass';
 
 export function UrgentSosOverlay() {
@@ -19,13 +20,9 @@ export function UrgentSosOverlay() {
   const [claiming, setClaiming] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  if (
-    !incomingUrgentSos ||
-    profile?.role !== 'artist' ||
-    incomingUrgentSos.status !== 'open'
-  ) {
-    return null;
-  }
+  const visible = profile?.role === 'artist' && incomingUrgentSos?.status === 'open';
+  useCoversApp(visible);
+  if (!visible || !incomingUrgentSos) return null;
 
   const handleClaim = async () => {
     setClaiming(true);

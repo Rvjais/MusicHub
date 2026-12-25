@@ -15,6 +15,7 @@ import {
   X,
   Zap,
 } from 'lucide-react-native';
+import { useCoversApp } from '@/lib/calls/covering';
 import { GlassPressable } from '@/components/glass';
 import { InkIcon } from '@/components/InkIcon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -79,6 +80,7 @@ function ArtistDetailContent({
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<ProfileTab>('about');
   const [bookingModalOpen, setBookingModalOpen] = useState(initialBookingOpen);
+  useCoversApp(bookingModalOpen);
   const [activeReelPreview, setActiveReelPreview] = useState<MediaItem | null>(
     null
   );

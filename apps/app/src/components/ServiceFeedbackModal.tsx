@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { Modal, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { dropShadow } from '@/theme/glass';
 import { KeyboardLift } from '@/components/keyboard';
+import { useCoversApp } from '@/lib/calls/covering';
 
 interface ServiceFeedbackModalProps {
   visible: boolean;
@@ -149,6 +150,7 @@ function ServiceFeedbackForm({
 }
 
 export function ServiceFeedbackModal(props: ServiceFeedbackModalProps) {
+  useCoversApp(props.visible);
   if (!props.visible) return null;
 
   return (

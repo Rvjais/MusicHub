@@ -19,8 +19,8 @@ port = 54323
 
 [auth]
 enabled = true
-site_url = "http://localhost:8081"
-additional_redirect_urls = ["http://localhost:3000", "showwale://"]
+site_url = "https://music-hub-swart.vercel.app/app"
+additional_redirect_urls = ["https://music-hub-swart.vercel.app/**", "showwale://**"]
 enable_signup = true
 
 [auth.email]

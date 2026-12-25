@@ -76,11 +76,26 @@ Edge Functions > Secrets. Whatever is missing is skipped, not broken.
 | `FIREBASE_SERVICE_ACCOUNT` | Firebase > Project settings > Service accounts > Generate new private key; paste the whole file | Phones only ring while the app is open |
 | `TURN_KEY_ID`, `TURN_KEY_API_TOKEN` | Cloudflare dashboard > Realtime > TURN Server > Create | Calls fail on networks that block direct connections, common on mobile data |
 
+The first four can be set, and the functions deployed, in one go: `npx supabase login`, then
+`node scripts/setup-notifications.mjs "<path to the Firebase private key file>"`.
+
 Android also needs `google-services.json` (Firebase > Add Android app, package
 `in.showwale.app`) in `apps/app`, then a new build. Never commit the service account file.
 
 Update an existing `android` folder with `npx expo prebuild --platform android --no-clean`.
 Without `--no-clean` Expo deletes the folder, including manual Gradle edits.
+
+#### Account emails
+
+Verification and password links open `/email-verification` and `/reset-password` in the web
+app. The address is in `apps/app/src/lib/site.ts` (or `EXPO_PUBLIC_APP_WEB_URL`). It must also
+be listed in Supabase under Authentication > URL Configuration, or Supabase ignores it and
+uses the Site URL. For `https://music-hub-swart.vercel.app`:
+
+- Site URL: `https://music-hub-swart.vercel.app/app`
+- Redirect URLs: `https://music-hub-swart.vercel.app/**` and `showwale://**`
+
+When the domain changes, update all three.
 
 ### 3. Run Locally
 ```bash
