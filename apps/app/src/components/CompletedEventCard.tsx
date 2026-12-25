@@ -6,6 +6,7 @@ import {
   type CompletedEventItem,
 } from '@showwale/shared';
 import { GlassPressable } from '@/components/glass';
+import { dropShadow } from '@/theme/glass';
 
 interface CompletedEventCardProps {
   event: CompletedEventItem;
@@ -19,13 +20,12 @@ export function CompletedEventCard({
   return (
     <View
       className="rounded-2xl border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 p-4 mb-3"
-      style={{
+      style={dropShadow({
         shadowColor: '#2D2428',
         shadowOpacity: 0.08,
         shadowRadius: 16,
         shadowOffset: { width: 0, height: 8 },
-        elevation: 3,
-      }}
+      })}
     >
       <View className="flex-row items-start justify-between gap-2">
         <View className="flex-row items-center gap-1.5 flex-wrap flex-1">

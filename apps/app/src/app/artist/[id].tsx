@@ -29,7 +29,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CONTENT_MAX_WIDTH, shadow, useAppTheme } from '@/theme/glass';
 import {
   EVENT_TYPES,
@@ -51,6 +51,7 @@ import {
   useShowWale,
   type CreateBookingInput,
 } from '@/context/ShowWaleContext';
+import { FormScrollView } from '@/components/keyboard';
 
 type ProfileTab = 'about' | 'videos' | 'experience' | 'reviews';
 
@@ -73,6 +74,7 @@ function ArtistDetailContent({
     input: CreateBookingInput
   ) => Promise<{ error?: string }>;
 }) {
+  const insets = useSafeAreaInsets();
   const theme = useAppTheme();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<ProfileTab>('about');
@@ -766,7 +768,10 @@ function ArtistDetailContent({
       </ScrollView>
 
       {/* Bottom Dual Pill Bar matching Template 1 (Charcoal + Royal Blue) */}
-      <View className="border-t border-white/60 dark:border-white/10 bg-white/70 dark:bg-white/[0.08] px-4 py-3">
+      <View
+        className="border-t border-white/60 dark:border-white/10 bg-white/70 dark:bg-white/[0.08] px-4 pt-3"
+        style={{ paddingBottom: Math.max(insets.bottom + 6, 12) }}
+      >
         <View
           className="w-full self-center flex-row items-center gap-3"
           style={{ maxWidth: CONTENT_MAX_WIDTH }}
@@ -829,7 +834,7 @@ function ArtistDetailContent({
               </GlassPressable>
             </View>
 
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <FormScrollView showsVerticalScrollIndicator={false}>
               <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
                 Event City (Punjab)
               </Text>
@@ -961,6 +966,7 @@ function ArtistDetailContent({
                 value={notes}
                 onChangeText={setNotes}
                 multiline
+                textAlignVertical="top"
                 numberOfLines={3}
                 placeholder="Stage soundcheck timing, bridal entry tracks..."
                 placeholderTextColor="#A89BA1"
@@ -997,7 +1003,7 @@ function ArtistDetailContent({
                   {submitting ? 'Sending Request...' : 'Send Booking Request'}
                 </Text>
               </GlassPressable>
-            </ScrollView>
+            </FormScrollView>
           </View>
         </View>
       </Modal>

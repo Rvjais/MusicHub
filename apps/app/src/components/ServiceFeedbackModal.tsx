@@ -3,6 +3,8 @@ import { GlassPressable } from '@/components/glass';
 import { InkIcon } from '@/components/InkIcon';
 import React, { useState } from 'react';
 import { Modal, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { dropShadow } from '@/theme/glass';
+import { KeyboardLift } from '@/components/keyboard';
 
 interface ServiceFeedbackModalProps {
   visible: boolean;
@@ -46,16 +48,15 @@ function ServiceFeedbackForm({
   const [comment, setComment] = useState(initialComment || '');
 
   return (
-    <View className="flex-1 bg-stone-950/55 justify-end sm:justify-center p-4">
+    <KeyboardLift className="flex-1 bg-stone-950/55 justify-end sm:justify-center p-4">
       <View
         className="bg-white/90 dark:bg-[#1D1519]/95 border border-white/60 dark:border-white/10 rounded-3xl p-6 max-w-md w-full self-center"
-        style={{
+        style={dropShadow({
           shadowColor: '#1C1418',
           shadowOpacity: 0.18,
           shadowRadius: 34,
           shadowOffset: { width: 0, height: 18 },
-          elevation: 12,
-        }}
+        })}
       >
         <View className="flex-row items-start justify-between gap-3">
           <View className="flex-1">
@@ -107,6 +108,7 @@ function ServiceFeedbackForm({
           value={comment}
           onChangeText={setComment}
           multiline
+          textAlignVertical="top"
           numberOfLines={4}
           placeholder={placeholder}
           placeholderTextColor="#A89BA1"
@@ -142,7 +144,7 @@ function ServiceFeedbackForm({
           </GlassPressable>
         </View>
       </View>
-    </View>
+    </KeyboardLift>
   );
 }
 

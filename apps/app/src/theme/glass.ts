@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colorScheme as nwColorScheme, useColorScheme } from 'nativewind';
-import { useWindowDimensions } from 'react-native';
+import { Platform, useWindowDimensions, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /**
@@ -66,36 +66,59 @@ export const glassBorder = {
   highlight: 'rgba(255,255,255,0.75)',
 } as const;
 
+/**
+ * A soft drop shadow. Android's own `elevation` shadow shows through see-through
+ * surfaces as a grey frame inside the card, so Android gets the same CSS-style
+ * shadow as the web, which is only drawn outside the box.
+ */
+export function dropShadow(s: {
+  shadowColor: string;
+  shadowOpacity: number;
+  shadowRadius: number;
+  shadowOffset: { width: number; height: number };
+}): ViewStyle {
+  if (Platform.OS !== 'android') return s;
+  const alpha = Math.round(s.shadowOpacity * 255)
+    .toString(16)
+    .padStart(2, '0');
+  return {
+    boxShadow: [
+      {
+        offsetX: s.shadowOffset.width,
+        offsetY: s.shadowOffset.height,
+        blurRadius: s.shadowRadius,
+        color: `${s.shadowColor}${alpha}`,
+      },
+    ],
+  };
+}
+
 /** Soft depth shadows (iOS-like). Spread as a style object. */
 export const shadow = {
-  sm: {
+  sm: dropShadow({
     shadowColor: '#2D2428',
     shadowOpacity: 0.06,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
-  },
-  md: {
+  }),
+  md: dropShadow({
     shadowColor: '#2D2428',
     shadowOpacity: 0.1,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 10 },
-    elevation: 5,
-  },
-  lg: {
+  }),
+  lg: dropShadow({
     shadowColor: '#1C1418',
     shadowOpacity: 0.14,
     shadowRadius: 34,
     shadowOffset: { width: 0, height: 18 },
-    elevation: 10,
-  },
-  brand: {
+  }),
+  brand: dropShadow({
     shadowColor: '#FF375C',
     shadowOpacity: 0.32,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 10 },
-    elevation: 6,
-  },
+  }),
 } as const;
 
 export const radius = {

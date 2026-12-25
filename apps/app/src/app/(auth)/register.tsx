@@ -12,7 +12,6 @@ import { InkIcon } from '@/components/InkIcon';
 import React, { useState } from 'react';
 import {
   Pressable,
-  ScrollView,
   Text,
   TextInput,
   View,
@@ -25,14 +24,15 @@ import {
   type UserRole,
 } from '@showwale/shared';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { dropShadow } from '@/theme/glass';
+import { FormScrollView } from '@/components/keyboard';
 
-const regShadow = {
+const regShadow = dropShadow({
   shadowColor: '#2D2428',
   shadowOpacity: 0.1,
   shadowRadius: 22,
   shadowOffset: { width: 0, height: 12 },
-  elevation: 4,
-} as const;
+});
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -90,7 +90,7 @@ export default function RegisterScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView className="flex-1 px-4 py-6">
+      <FormScrollView className="flex-1 px-4 py-6">
         <View className="max-w-md w-full self-center pb-12">
           <Pressable
             onPress={() => router.back()}
@@ -318,7 +318,7 @@ export default function RegisterScreen() {
             </View>
           </View>
         </View>
-      </ScrollView>
+      </FormScrollView>
     </SafeAreaView>
   );
 }

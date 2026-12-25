@@ -22,7 +22,8 @@ export function ThemeToggle({ label = false, style }: ThemeToggleProps) {
       onPress={() => setThemeMode(next)}
       accessibilityRole="button"
       accessibilityLabel={`Switch to ${next} mode`}
-      style={({ pressed }) => [
+      className="active:opacity-80"
+      style={[
         {
           height: 36,
           minWidth: 36,
@@ -35,7 +36,6 @@ export function ThemeToggle({ label = false, style }: ThemeToggleProps) {
           backgroundColor: theme.fill.soft,
           borderWidth: 1,
           borderColor: theme.hairline,
-          opacity: pressed ? 0.8 : 1,
         },
         style,
       ]}

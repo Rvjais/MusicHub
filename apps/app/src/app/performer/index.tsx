@@ -22,15 +22,14 @@ import { AppHeader } from '@/components/AppHeader';
 import { PulsingDot, StageReveal } from '@/components/MusicMotion';
 import { ProfileCompletenessMeter } from '@/components/ProfileCompletenessMeter';
 import { useShowWale } from '@/context/ShowWaleContext';
-import { CONTENT_MAX_WIDTH, palette, useResponsive, useTabBarSpace } from '@/theme/glass';
+import { dropShadow, CONTENT_MAX_WIDTH, palette, useResponsive, useTabBarSpace } from '@/theme/glass';
 
-const glassCard = {
+const glassCard = dropShadow({
   shadowColor: '#2D2428',
   shadowOpacity: 0.08,
   shadowRadius: 16,
   shadowOffset: { width: 0, height: 8 },
-  elevation: 3,
-} as const;
+});
 
 export default function ArtistGigRadarScreen() {
   const tabBarSpace = useTabBarSpace();
@@ -284,13 +283,12 @@ export default function ArtistGigRadarScreen() {
                   <View
                     key={alert.id}
                     className="rounded-3xl bg-white/85 dark:bg-[#241B1F]/90 border-[1.5px] border-[#FFAE8C] dark:border-[#F04E14]/50 p-5 mb-4"
-                    style={{
+                    style={dropShadow({
                       shadowColor: palette.sos,
                       shadowOpacity: 0.18,
                       shadowRadius: 18,
                       shadowOffset: { width: 0, height: 9 },
-                      elevation: 4,
-                    }}
+                    })}
                   >
                     <View className="flex-row items-center justify-between gap-2 mb-2.5">
                       <View className="flex-row items-center gap-2 flex-wrap">

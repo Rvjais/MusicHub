@@ -2,6 +2,7 @@ import { ArrowUpRight, BadgeCheck, Film, MapPin, Star } from 'lucide-react-nativ
 import React from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { formatINR, type ArtistListing } from '@showwale/shared';
+import { dropShadow } from '@/theme/glass';
 
 interface ArtistCardProps {
   artist: ArtistListing;
@@ -32,13 +33,12 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
     <Pressable
       onPress={onPress}
       className="bg-white/80 dark:bg-[#241B1F]/80 rounded-3xl overflow-hidden border border-white/60 dark:border-white/10 mb-4 active:opacity-95"
-      style={{
+      style={dropShadow({
         shadowColor: '#2D2428',
         shadowOpacity: 0.08,
         shadowRadius: 18,
         shadowOffset: { width: 0, height: 9 },
-        elevation: 3,
-      }}
+      })}
     >
       {/* Showcase hero image */}
       <View className="relative h-56 bg-[#F5EEF0] dark:bg-white/10">

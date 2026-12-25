@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { ArrowLeft, Bell } from 'lucide-react-native';
 import React from 'react';
 import { Image, Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getInitials } from '@showwale/shared';
 import { GlassPressable } from '@/components/glass';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -27,6 +28,8 @@ export function AppHeader({
   const theme = useAppTheme();
   const { profile } = useShowWale();
   const { width } = useWindowDimensions();
+  // Android draws the app behind the status bar, so leave room for it.
+  const insets = useSafeAreaInsets();
   // The narrowest phones drop the logo (the tab bar already says where you are).
   const tiny = width < 380;
 
@@ -43,11 +46,11 @@ export function AppHeader({
       tint={theme.blurTint}
       style={{
         paddingHorizontal: 16,
-        paddingTop: 14,
+        paddingTop: insets.top + 14,
         paddingBottom: 14,
         borderBottomWidth: 0.5,
         borderBottomColor: theme.hairline,
-        backgroundColor: Platform.OS === 'android' ? theme.barSolid : theme.bar,
+        backgroundColor: theme.bar,
       }}
     >
       <View

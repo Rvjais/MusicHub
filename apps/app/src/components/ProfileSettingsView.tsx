@@ -15,7 +15,6 @@ import React, { useState } from 'react';
 import {
   Image,
   Pressable,
-  ScrollView,
   Text,
   TextInput,
   View,
@@ -24,6 +23,7 @@ import { PUNJAB_CITIES, getInitials, type Profile } from '@showwale/shared';
 import { AppHeader } from '@/components/AppHeader';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { CONTENT_MAX_WIDTH, shadow, useTabBarSpace } from '@/theme/glass';
+import { FormScrollView } from '@/components/keyboard';
 
 function ProfileForm({
   profile,
@@ -117,7 +117,7 @@ function ProfileForm({
   };
 
   return (
-    <ScrollView className="flex-1 px-4 pt-4">
+    <FormScrollView className="flex-1 px-4 pt-4">
       <View
         className="w-full self-center"
         style={{ paddingBottom: tabBarSpace + 24, maxWidth: CONTENT_MAX_WIDTH }}
@@ -341,7 +341,7 @@ function ProfileForm({
           </Pressable>
         )}
       </View>
-    </ScrollView>
+    </FormScrollView>
   );
 }
 

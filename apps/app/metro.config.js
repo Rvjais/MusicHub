@@ -16,4 +16,9 @@ config.resolver = {
   },
 };
 
-module.exports = withNativeWind(config, { input: './src/global.css' });
+module.exports = withNativeWind(config, {
+  input: './src/global.css',
+  // NativeWind counts 1rem as 14 on phones but browsers use 16, which made the
+  // whole Android app smaller than the web app.
+  inlineRem: 16,
+});

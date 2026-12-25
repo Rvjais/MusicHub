@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Animated, Easing, View, type ViewStyle } from 'react-native';
 import { BrandLogo } from '@/components/BrandLogo';
 import { AppAudioBars } from '@/components/MusicMotion';
-import { palette, radius, useAppTheme } from '@/theme/glass';
+import { dropShadow, palette, radius, useAppTheme } from '@/theme/glass';
 
 /** A single shimmering placeholder block (glass-tinted). */
 export function GlassSkeleton({
@@ -59,13 +59,12 @@ export function BrandedLoader({ label = 'Loading your Punjab stage…' }: { labe
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <View
         className="items-center rounded-3xl bg-white/70 dark:bg-white/[0.08] border border-white/60 dark:border-white/10 px-8 py-7"
-        style={{
+        style={dropShadow({
           shadowColor: '#2D2428',
           shadowOpacity: 0.1,
           shadowRadius: 24,
           shadowOffset: { width: 0, height: 14 },
-          elevation: 5,
-        }}
+        })}
       >
         <BrandLogo size={56} radius={16} />
         <View style={{ height: 14 }} />

@@ -25,7 +25,7 @@ export function GlassPressable({
 }: GlassPressableProps) {
   return (
     <Pressable {...rest}>
-      <GlassShine strength={material === 'tinted' ? 0.3 : 0.5} corner={corner} />
+      <GlassShine strength={material === 'tinted' ? 0.14 : 0.5} corner={corner} />
       {children}
     </Pressable>
   );

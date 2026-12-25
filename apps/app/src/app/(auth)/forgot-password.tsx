@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GlassPressable } from '@/components/glass';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { FormScrollView } from '@/components/keyboard';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -29,9 +30,8 @@ export default function ForgotPasswordScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView
+      <FormScrollView
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
-        keyboardShouldPersistTaps="handled"
         className="flex-1 px-4 py-6"
       >
         <View className="max-w-md w-full self-center rounded-3xl border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 p-6">
@@ -88,7 +88,7 @@ export default function ForgotPasswordScreen() {
             </Text>
           </Pressable>
         </View>
-      </ScrollView>
+      </FormScrollView>
     </SafeAreaView>
   );
 }

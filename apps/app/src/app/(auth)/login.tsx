@@ -7,7 +7,6 @@ import {
 import React, { useState } from 'react';
 import {
   Pressable,
-  ScrollView,
   Text,
   TextInput,
   View,
@@ -17,14 +16,15 @@ import { GlassPressable } from '@/components/glass';
 import { BrandLogo } from '@/components/BrandLogo';
 import { StageReveal } from '@/components/MusicMotion';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { dropShadow } from '@/theme/glass';
+import { FormScrollView } from '@/components/keyboard';
 
-const authShadow = {
+const authShadow = dropShadow({
   shadowColor: '#2D2428',
   shadowOpacity: 0.1,
   shadowRadius: 22,
   shadowOffset: { width: 0, height: 12 },
-  elevation: 4,
-} as const;
+});
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -55,7 +55,7 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView
+      <FormScrollView
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
         className="flex-1 px-4 py-6"
       >
@@ -174,7 +174,7 @@ export default function LoginScreen() {
             </View>
           </StageReveal>
         </View>
-      </ScrollView>
+      </FormScrollView>
     </SafeAreaView>
   );
 }

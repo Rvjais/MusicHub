@@ -10,12 +10,11 @@ import {
 import React, { useMemo, useState } from 'react';
 import {
   Pressable,
-  ScrollView,
   Text,
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ARTIST_CATEGORIES,
   EVENT_TYPES,
@@ -26,15 +25,15 @@ import {
 import { GlassPressable } from '@/components/glass';
 import { AppAudioBars, PulsingDot } from '@/components/MusicMotion';
 import { useShowWale } from '@/context/ShowWaleContext';
-import { CONTENT_MAX_WIDTH, useTabBarSpace } from '@/theme/glass';
+import { dropShadow, CONTENT_MAX_WIDTH, useTabBarSpace } from '@/theme/glass';
+import { FormScrollView } from '@/components/keyboard';
 
-const glassCard = {
+const glassCard = dropShadow({
   shadowColor: '#2D2428',
   shadowOpacity: 0.08,
   shadowRadius: 16,
   shadowOffset: { width: 0, height: 8 },
-  elevation: 3,
-} as const;
+});
 
 function SosBroadcastForm({
   initialCategory,
@@ -240,6 +239,7 @@ function SosBroadcastForm({
           value={notes}
           onChangeText={setNotes}
           multiline
+          textAlignVertical="top"
           placeholder="Tonight, 7:30 PM (Urgent)"
           placeholderTextColor="#A89BA1"
           className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-3.5 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-4"
@@ -296,6 +296,7 @@ function SosBroadcastForm({
 }
 
 export default function ManagerSosScreen() {
+  const insets = useSafeAreaInsets();
   const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const params = useLocalSearchParams<{
@@ -324,8 +325,11 @@ export default function ManagerSosScreen() {
   const formKey = `${params.category ?? ''}-${params.city ?? ''}-${params.venue ?? ''}-${params.price ?? ''}`;
 
   return (
-    <SafeAreaView className="flex-1" edges={['top']}>
-      <View className="bg-white/70 dark:bg-white/[0.08] px-4 py-3.5 border-b border-[#EEE5E8] dark:border-white/10">
+    <View className="flex-1">
+      <View
+        className="bg-white/70 dark:bg-white/[0.08] px-4 pb-3.5 border-b border-[#EEE5E8] dark:border-white/10"
+        style={{ paddingTop: insets.top + 14 }}
+      >
         <View
           className="w-full self-center flex-row items-center justify-between"
           style={{ maxWidth: CONTENT_MAX_WIDTH }}
@@ -351,7 +355,7 @@ export default function ManagerSosScreen() {
         </View>
       </View>
 
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16 }}>
+      <FormScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16 }}>
         <View
           className="w-full self-center pt-4"
           style={{ paddingBottom: tabBarSpace + 24, maxWidth: CONTENT_MAX_WIDTH }}
@@ -483,7 +487,7 @@ export default function ManagerSosScreen() {
             })
           )}
         </View>
-      </ScrollView>
-    </SafeAreaView>
+      </FormScrollView>
+    </View>
   );
 }

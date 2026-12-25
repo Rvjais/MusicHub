@@ -39,6 +39,7 @@ import { InlineReelModal } from '@/components/ReelPlayer';
 import { ServiceFeedbackModal } from '@/components/ServiceFeedbackModal';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { CONTENT_MAX_WIDTH, shadow, useTabBarSpace } from '@/theme/glass';
+import { FormScrollView } from '@/components/keyboard';
 
 function PortfolioEditorForm({
   profile,
@@ -311,7 +312,7 @@ function PortfolioEditorForm({
   const uploadedPhotos = mediaUrls.filter((m) => m.type === 'image');
 
   return (
-    <ScrollView className="flex-1 px-4 pt-4">
+    <FormScrollView className="flex-1 px-4 pt-4">
       <View
         className="w-full self-center"
         style={{ paddingBottom: tabBarSpace + 24, maxWidth: CONTENT_MAX_WIDTH }}
@@ -430,6 +431,7 @@ function PortfolioEditorForm({
               value={bio}
               onChangeText={setBio}
               multiline
+              textAlignVertical="top"
               numberOfLines={4}
               placeholder="Describe your ensemble, setlist style, and live experience..."
               placeholderTextColor="#A89BA1"
@@ -818,7 +820,7 @@ function PortfolioEditorForm({
         }}
         onSubmit={handleSaveServiceFeedback}
       />
-    </ScrollView>
+    </FormScrollView>
   );
 }
 

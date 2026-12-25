@@ -72,10 +72,10 @@ export function ResponsiveTabBar({
             <Pressable
               key={it.route.key}
               onPress={() => navigateToTab(it.route.key)}
-              style={({ pressed }) => [
+              className="active:opacity-80"
+              style={[
                 styles.navItem,
                 it.focused && { backgroundColor: theme.brandSoft },
-                pressed && !it.focused && { backgroundColor: theme.hover },
               ]}
             >
               <View style={styles.navIcon}>{it.icon}</View>

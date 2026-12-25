@@ -16,7 +16,7 @@ import { InkIcon } from '@/components/InkIcon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Image,
-  KeyboardAvoidingView,
+  Keyboard,
   Platform,
   Pressable,
   ScrollView,
@@ -24,7 +24,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   formatEventDate,
   formatINR,
@@ -35,6 +35,7 @@ import { useCalls } from '@/context/CallContext';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { describeCall } from '@/lib/calls/format';
 import { CONTENT_MAX_WIDTH, shadow } from '@/theme/glass';
+import { KeyboardLift } from '@/components/keyboard';
 
 export default function DirectChatScreen() {
   const router = useRouter();
@@ -50,6 +51,8 @@ export default function DirectChatScreen() {
   } = useShowWale();
 
   const [draft, setDraft] = useState('');
+  const [typing, setTyping] = useState(false);
+  const insets = useSafeAreaInsets();
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -162,6 +165,19 @@ export default function DirectChatScreen() {
     }, 60);
   }, [timeline.length]);
 
+  // Keep the latest message in view when the keyboard takes half the screen.
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', () => {
+      setTyping(true);
+      scrollRef.current?.scrollToEnd({ animated: true });
+    });
+    const hidden = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
+
   const handleSend = async (overrideText?: string) => {
     const content = (overrideText ?? draft).trim();
     if (!peerId || !content || sending) return;
@@ -192,9 +208,12 @@ export default function DirectChatScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
+    <View className="flex-1">
       {/* Translucent glass chat header */}
-      <View className="bg-white/70 dark:bg-white/[0.08] px-4 py-3 border-b border-[#EEE5E8] dark:border-white/10">
+      <View
+        className="bg-white/70 dark:bg-white/[0.08] px-4 pb-3 border-b border-[#EEE5E8] dark:border-white/10"
+        style={{ paddingTop: insets.top + 12 }}
+      >
         <View
           className="w-full self-center flex-row items-center justify-between gap-2"
           style={{ maxWidth: CONTENT_MAX_WIDTH }}
@@ -277,39 +296,37 @@ export default function DirectChatScreen() {
             accessibilityLabel="Close menu"
             onPress={() => setMenuOpen(false)}
           />
-          <SafeAreaView edges={['top']} pointerEvents="box-none">
+          <View
+            className="w-full self-center items-end px-4"
+            style={{ maxWidth: CONTENT_MAX_WIDTH, paddingTop: insets.top + 62 }}
+            pointerEvents="box-none"
+          >
             <View
-              className="w-full self-center items-end px-4"
-              style={{ maxWidth: CONTENT_MAX_WIDTH, paddingTop: 62 }}
-              pointerEvents="box-none"
+              className="rounded-2xl border border-[#ECE3E6] dark:border-white/10 bg-white dark:bg-[#2D2428] py-1.5"
+              style={{ minWidth: 190, ...shadow.md }}
             >
-              <View
-                className="rounded-2xl border border-[#ECE3E6] dark:border-white/10 bg-white dark:bg-[#2D2428] py-1.5"
-                style={{ minWidth: 190, ...shadow.md }}
+              <Pressable
+                onPress={() => void handleCall()}
+                accessibilityRole="menuitem"
+                className="flex-row items-center gap-3 px-4 py-3 active:opacity-70"
               >
-                <Pressable
-                  onPress={() => void handleCall()}
-                  accessibilityRole="menuitem"
-                  className="flex-row items-center gap-3 px-4 py-3 active:opacity-70"
-                >
-                  <Phone size={16} color="#E11D48" />
-                  <Text className="text-sm font-semibold text-[#1C1418] dark:text-[#F7F1F3]">
-                    Voice call
-                  </Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => void handleBlock()}
-                  accessibilityRole="menuitem"
-                  className="flex-row items-center gap-3 px-4 py-3 active:opacity-70"
-                >
-                  <Ban size={16} color="#C2390A" />
-                  <Text className="text-sm font-semibold text-[#C2390A] dark:text-[#FFAE8C]">
-                    {isBlocked ? 'Unblock' : 'Block'}
-                  </Text>
-                </Pressable>
-              </View>
+                <Phone size={16} color="#E11D48" />
+                <Text className="text-sm font-semibold text-[#1C1418] dark:text-[#F7F1F3]">
+                  Voice call
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => void handleBlock()}
+                accessibilityRole="menuitem"
+                className="flex-row items-center gap-3 px-4 py-3 active:opacity-70"
+              >
+                <Ban size={16} color="#C2390A" />
+                <Text className="text-sm font-semibold text-[#C2390A] dark:text-[#FFAE8C]">
+                  {isBlocked ? 'Unblock' : 'Block'}
+                </Text>
+              </Pressable>
             </View>
-          </SafeAreaView>
+          </View>
         </View>
       )}
 
@@ -364,12 +381,10 @@ export default function DirectChatScreen() {
         </Pressable>
       )}
 
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardLift className="flex-1">
         <ScrollView
           ref={scrollRef}
+          keyboardShouldPersistTaps="handled"
           className="flex-1 px-4 pt-4"
           contentContainerStyle={{ paddingBottom: 16 }}
         >
@@ -476,8 +491,8 @@ export default function DirectChatScreen() {
 
         {/* Quick Contract Chip + Glass Composer Bar */}
         <View
-          className="border-t border-[#EEE5E8] dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 px-4 pt-2.5 pb-3"
-          style={shadow.md}
+          className="border-t border-[#EEE5E8] dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 px-4 pt-2.5"
+          style={{ ...shadow.md, paddingBottom: typing ? 12 : Math.max(insets.bottom + 6, 12) }}
         >
           <View className="w-full self-center" style={{ maxWidth: CONTENT_MAX_WIDTH }}>
             {notice && (
@@ -530,7 +545,7 @@ export default function DirectChatScreen() {
             </View>
           </View>
         </View>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      </KeyboardLift>
+    </View>
   );
 }

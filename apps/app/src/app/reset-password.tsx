@@ -1,12 +1,13 @@
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { Platform, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GlassPressable } from '@/components/glass';
 import { BrandLogo } from '@/components/BrandLogo';
 import { BrandedLoader } from '@/components/GlassSkeleton';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { FormScrollView } from '@/components/keyboard';
 
 /** Opened from the emailed link. Sits outside (auth) because the link signs the
  * person in, and (auth) sends signed-in users straight to their home screen. */
@@ -47,9 +48,8 @@ export default function ResetPasswordScreen() {
 
   return (
     <SafeAreaView className="flex-1">
-      <ScrollView
+      <FormScrollView
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
-        keyboardShouldPersistTaps="handled"
         className="flex-1 px-4 py-6"
       >
         <View className="max-w-md w-full self-center rounded-3xl border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 p-6">
@@ -110,7 +110,7 @@ export default function ResetPasswordScreen() {
             </Text>
           </GlassPressable>
         </View>
-      </ScrollView>
+      </FormScrollView>
     </SafeAreaView>
   );
 }

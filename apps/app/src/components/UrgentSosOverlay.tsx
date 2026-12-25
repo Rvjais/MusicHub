@@ -6,6 +6,7 @@ import { formatINR } from '@showwale/shared';
 import { GlassPressable } from '@/components/glass';
 import { AppAudioBars } from '@/components/MusicMotion';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { dropShadow } from '@/theme/glass';
 
 export function UrgentSosOverlay() {
   const router = useRouter();
@@ -45,13 +46,12 @@ export function UrgentSosOverlay() {
       <View className="flex-1 bg-stone-950/60 items-center justify-center p-5">
         <View
           className="w-full max-w-md rounded-3xl bg-white/90 border border-[#FFD3BF] p-6"
-          style={{
+          style={dropShadow({
             shadowColor: '#F04E14',
             shadowOpacity: 0.28,
             shadowRadius: 28,
             shadowOffset: { width: 0, height: 14 },
-            elevation: 12,
-          }}
+          })}
         >
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-1.5 bg-[#F04E14] px-3 py-1 rounded-full">

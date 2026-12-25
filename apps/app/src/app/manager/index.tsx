@@ -29,7 +29,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ARTIST_CATEGORIES,
   BUDGET_RANGES,
@@ -43,9 +43,11 @@ import { ArtistCard, getArtistCoverUri } from '@/components/ArtistCard';
 import { PulsingDot, StageReveal } from '@/components/MusicMotion';
 import { extractArtistReels } from '@/components/ReelPlayer';
 import { useShowWale } from '@/context/ShowWaleContext';
-import { CONTENT_MAX_WIDTH, palette, useResponsive, useAppTheme, useTabBarSpace } from '@/theme/glass';
+import { dropShadow, CONTENT_MAX_WIDTH, palette, useResponsive, useAppTheme, useTabBarSpace } from '@/theme/glass';
+import { FormScrollView } from '@/components/keyboard';
 
 export default function ManagerDiscoverScreen() {
+  const insets = useSafeAreaInsets();
   const tabBarSpace = useTabBarSpace();
   const theme = useAppTheme();
   const glassPill = {
@@ -185,13 +187,14 @@ export default function ManagerDiscoverScreen() {
     columns === 1 ? '100%' : columns === 2 ? '48.8%' : '31.9%';
 
   return (
-    <SafeAreaView className="flex-1" edges={['top']}>
+    <View className="flex-1">
       {/* Glass top bar */}
       <BlurView
         intensity={Platform.OS === 'android' ? 0 : 36}
         tint={theme.blurTint}
         style={{
-          backgroundColor: Platform.OS === 'android' ? theme.barSolid : theme.bar,
+          backgroundColor: theme.bar,
+          paddingTop: insets.top,
           borderBottomWidth: 0.5,
           borderBottomColor: theme.hairline,
         }}
@@ -266,7 +269,7 @@ export default function ManagerDiscoverScreen() {
         </View>
       </BlurView>
 
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16 }}>
+      <FormScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16 }}>
         <View
           className="w-full self-center pt-4"
           style={{ paddingBottom: tabBarSpace + 24, maxWidth: CONTENT_MAX_WIDTH }}
@@ -351,7 +354,7 @@ export default function ManagerDiscoverScreen() {
                 onChangeText={setQuery}
                 placeholder="Search Singer, DJ, Dhol, Bhangra…"
                 placeholderTextColor="#A89BA1"
-                className="flex-1 text-sm text-[#1C1418] dark:text-[#F7F1F3]"
+                className="flex-1 py-0 text-sm text-[#1C1418] dark:text-[#F7F1F3]"
                 style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined}
               />
               {query.length > 0 && (
@@ -753,23 +756,21 @@ export default function ManagerDiscoverScreen() {
             </View>
           </ScrollView>
         </View>
-      </ScrollView>
-    </SafeAreaView>
+      </FormScrollView>
+    </View>
   );
 }
 
-const glassCardStyle = {
+const glassCardStyle = dropShadow({
   shadowColor: '#2D2428',
   shadowOpacity: 0.06,
   shadowRadius: 12,
   shadowOffset: { width: 0, height: 5 },
-  elevation: 2,
-} as const;
+});
 
-const brandShadow = {
+const brandShadow = dropShadow({
   shadowColor: '#E11D48',
   shadowOpacity: 0.3,
   shadowRadius: 14,
   shadowOffset: { width: 0, height: 8 },
-  elevation: 5,
-} as const;
+});

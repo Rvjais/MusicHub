@@ -17,6 +17,7 @@ import {
   type BookingStatus,
   type UserRole,
 } from '@showwale/shared';
+import { dropShadow } from '@/theme/glass';
 
 interface BookingCardProps {
   booking: Booking;
@@ -88,13 +89,12 @@ export function BookingCard({
   return (
     <View
       className="bg-white/80 dark:bg-[#241B1F]/80 rounded-3xl border border-white/60 dark:border-white/10 p-4 mb-3.5"
-      style={{
+      style={dropShadow({
         shadowColor: '#2D2428',
         shadowOpacity: 0.08,
         shadowRadius: 16,
         shadowOffset: { width: 0, height: 8 },
-        elevation: 3,
-      }}
+      })}
     >
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1">
