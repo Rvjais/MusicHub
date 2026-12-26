@@ -1,33 +1,18 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import * as Device from 'expo-device';
-import { AndroidImportance } from 'expo-notifications';
 import * as Notifications from 'expo-notifications';
 import notify, { AndroidNotificationSetting } from 'react-native-notify-kit';
 import { Linking, Platform } from 'react-native';
 import { CallScreen } from '../../../modules/call-screen';
-import { configureAndroidSosChannel, getExpoToken } from '../notifications';
+import { getExpoToken } from '../notifications';
 import { CALL_PUSH_TASK, onNotificationEvent } from './background';
+import { createChannels } from './channels';
 import { setPendingAction } from './pending';
 import type { PushState } from './types';
 
 export type { PushState } from './types';
 
 let deviceToken: string | null = null;
-
-async function createChannels(): Promise<void> {
-  await configureAndroidSosChannel();
-  if (Platform.OS !== 'android') return;
-  await Notifications.setNotificationChannelAsync('messages', {
-    name: 'Messages',
-    importance: AndroidImportance.HIGH,
-    sound: 'default',
-  });
-  await Notifications.setNotificationChannelAsync('bookings', {
-    name: 'Bookings',
-    importance: AndroidImportance.HIGH,
-    sound: 'default',
-  });
-}
 
 export async function getPushState(): Promise<PushState> {
   const { status, canAskAgain } = await Notifications.getPermissionsAsync();

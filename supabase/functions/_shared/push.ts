@@ -96,10 +96,12 @@ async function getGoogleToken(account: ServiceAccount): Promise<string> {
   return googleToken.value;
 }
 
-const CHANNELS: Partial<Record<PushMessage['type'], string>> = {
-  message: 'messages',
-  booking: 'bookings',
-  sos_alert: 'sos-urgent-alerts',
+// The ids in apps/app/src/lib/push/channels.ts, which also decide the sound.
+// The file names are for Android 7, which has no channels.
+const CHANNELS: Partial<Record<PushMessage['type'], { id: string; sound: string }>> = {
+  message: { id: 'messages-2', sound: 'mehfil_notify' },
+  booking: { id: 'bookings-2', sound: 'mehfil_notify' },
+  sos_alert: { id: 'sos-2', sound: 'mehfil_sos' },
 };
 
 export function fcmBody(token: string, msg: PushMessage) {
@@ -123,9 +125,9 @@ export function fcmBody(token: string, msg: PushMessage) {
               notification: {
                 title: msg.title,
                 body: msg.body,
-                channel_id: channel,
+                channel_id: channel.id,
                 tag: msg.tag,
-                sound: 'default',
+                sound: channel.sound,
               },
             }
           : {}),
@@ -275,33 +277,40 @@ async function sendWeb(
 
 // --- Both ----------------------------------------------------------------------
 
-/** Sends to every device; returns how many accepted it and which no longer exist. */
+/** Sends to every device; returns which accepted it and which no longer exist. */
 export async function sendToDevices(
   devices: PushDevice[],
   msg: PushMessage
-): Promise<{ sent: number; gone: string[] }> {
+): Promise<{ sent: number; reached: string[]; gone: string[] }> {
   const rawAccount = Deno.env.get('FIREBASE_SERVICE_ACCOUNT');
   const account = rawAccount ? (JSON.parse(rawAccount) as ServiceAccount) : null;
   const publicKey = Deno.env.get('VAPID_PUBLIC_KEY');
   const privateKey = Deno.env.get('VAPID_PRIVATE_KEY');
   const subject = Deno.env.get('VAPID_SUBJECT') ?? Deno.env.get('SUPABASE_URL') ?? '';
 
-  let sent = 0;
+  const reached: string[] = [];
   const gone: string[] = [];
-  await Promise.all(
-    devices.map(async (device) => {
-      try {
-        let result = { ok: false, gone: false };
-        if (device.kind === 'fcm' && account) result = await sendFcm(account, device, msg);
-        if (device.kind === 'web' && publicKey && privateKey) {
-          result = await sendWeb({ publicKey, privateKey, subject }, device, msg);
-        }
-        if (result.ok) sent += 1;
-        if (result.gone) gone.push(device.id);
-      } catch (err) {
-        console.error('push failed', device.kind, err instanceof Error ? err.message : err);
+  // Once up front, so a large batch doesn't sign in to Google many times over.
+  // If it fails, browsers must still get theirs; phones report it one by one.
+  if (account && devices.some((d) => d.kind === 'fcm')) {
+    await getGoogleToken(account).catch(() => {});
+  }
+
+  const send = async (device: PushDevice) => {
+    try {
+      let result = { ok: false, gone: false };
+      if (device.kind === 'fcm' && account) result = await sendFcm(account, device, msg);
+      if (device.kind === 'web' && publicKey && privateKey) {
+        result = await sendWeb({ publicKey, privateKey, subject }, device, msg);
       }
-    })
-  );
-  return { sent, gone };
+      if (result.ok) reached.push(device.id);
+      if (result.gone) gone.push(device.id);
+    } catch (err) {
+      console.error('push failed', device.kind, err instanceof Error ? err.message : err);
+    }
+  };
+  for (let i = 0; i < devices.length; i += 100) {
+    await Promise.all(devices.slice(i, i + 100).map(send));
+  }
+  return { sent: reached.length, reached, gone };
 }

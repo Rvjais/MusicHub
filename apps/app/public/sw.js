@@ -11,8 +11,9 @@ self.addEventListener('push', (event) => {
 
 async function show(msg) {
   const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-  // The open page shows its own banner or call screen.
-  if (windows.some((w) => w.visibilityState === 'visible')) {
+  // The open page shows its own banner or call screen, except an SOS sent to an
+  // event manager.
+  if (msg.audience !== 'manager' && windows.some((w) => w.visibilityState === 'visible')) {
     if (msg.type === 'call_close') await clear(msg.tag);
     return;
   }
@@ -39,7 +40,11 @@ async function show(msg) {
     ...options,
     renotify: Boolean(msg.tag),
     requireInteraction: isCall || msg.type === 'sos_alert',
-    vibrate: isCall ? [800, 500, 800, 500, 800, 500, 800] : [200, 100, 200],
+    vibrate: isCall
+      ? [800, 500, 800, 500, 800, 500, 800]
+      : msg.type === 'sos_alert'
+        ? [350, 200, 350, 200, 500]
+        : [200, 100, 200],
   });
 }
 

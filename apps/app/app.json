@@ -61,10 +61,12 @@
         "expo-notifications",
         {
           "color": "#FF375C",
-          "defaultChannel": "sos-urgent-alerts",
+          "defaultChannel": "messages-2",
           "icon": "./assets/images/notification-icon.png",
           "sounds": [
-            "./assets/sounds/ringtone.wav"
+            "./assets/sounds/ringtone.wav",
+            "./assets/sounds/mehfil_notify.wav",
+            "./assets/sounds/mehfil_sos.wav"
           ]
         }
       ],

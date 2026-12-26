@@ -1,13 +1,14 @@
 import { usePathname, useRouter } from 'expo-router';
 import { CalendarCheck2, MessageSquareText, PhoneMissed, X, type LucideIcon } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { AppState, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Booking } from '@showwale/shared';
 import { useCalls } from '@/context/CallContext';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { showInBackground } from '@/lib/push/callAlerts';
 import { isOwnBookingChange } from '@/lib/push/notify';
+import { playSound } from '@/lib/sounds';
 import { shadow } from '@/theme/glass';
 
 interface Banner {
@@ -57,6 +58,7 @@ export function NotificationBanners() {
   const show = useCallback(
     (next: Banner, tag: string) => {
       setTimeout(() => setBanner(next), 0);
+      if (AppState.currentState === 'active') playSound('mehfil_notify');
       // A hidden browser tab: the server's notification covers it when set up.
       if (pushState !== 'on') void showInBackground(next.title, next.body, next.url, tag);
     },

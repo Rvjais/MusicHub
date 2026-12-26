@@ -1,27 +1,27 @@
 import Constants from 'expo-constants';
 import * as Haptics from 'expo-haptics';
 import {
-  AndroidImportance,
   AndroidNotificationPriority,
-  AndroidNotificationVisibility,
   addNotificationResponseReceivedListener,
   getExpoPushTokenAsync,
   getLastNotificationResponseAsync,
   scheduleNotificationAsync,
-  setNotificationChannelAsync,
   setNotificationHandler,
 } from 'expo-notifications';
 import { AppState, Platform } from 'react-native';
 import type { SosAlert } from '@showwale/shared';
 import { formatINR } from '@showwale/shared';
-
-export const SOS_CHANNEL_ID = 'sos-urgent-alerts';
+import { CHANNEL } from '@/lib/push/channels';
+import { playSound } from '@/lib/sounds';
 
 setNotificationHandler({
   // Asked only while the app is on screen. Whatever the server sends then is
-  // already shown by the app itself (banners, call screen, SOS pop-up).
+  // already shown by the app itself (banners, call screen, SOS pop-up), except
+  // an SOS sent to an event manager, who has no pop-up for it.
   handleNotification: async ({ request }) => {
-    const show = (request.trigger as { type?: string } | null)?.type !== 'push';
+    const show =
+      (request.trigger as { type?: string } | null)?.type !== 'push' ||
+      request.content.data?.audience === 'manager';
     return {
       shouldShowBanner: show,
       shouldShowList: show,
@@ -36,23 +36,6 @@ let serverNotifies = false;
 /** Set once this device gets notifications from the server. */
 export function setServerNotifies(value: boolean): void {
   serverNotifies = value;
-}
-
-export async function configureAndroidSosChannel(): Promise<void> {
-  if (Platform.OS !== 'android') return;
-
-  await setNotificationChannelAsync(SOS_CHANNEL_ID, {
-    name: 'Urgent SOS Artist Alerts',
-    description:
-      'High-priority instant alerts when an Event Manager broadcasts an emergency replacement gig in Punjab.',
-    importance: AndroidImportance.MAX,
-    vibrationPattern: [0, 350, 200, 350, 200, 500],
-    lightColor: '#EA580C',
-    lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
-    bypassDnd: true,
-    enableVibrate: true,
-    sound: 'default',
-  });
 }
 
 export async function getExpoToken(): Promise<string | null> {
@@ -111,6 +94,7 @@ export function subscribeToSosNotificationTaps(
 }
 
 export async function fireSosHapticsAndLocalAlert(alert: SosAlert): Promise<void> {
+  if (Platform.OS === 'web') playSound('mehfil_sos');
   // In the background the server's own notification covers it.
   const covered = serverNotifies && AppState.currentState !== 'active';
   if (Platform.OS !== 'web' && !covered) {
@@ -125,11 +109,11 @@ export async function fireSosHapticsAndLocalAlert(alert: SosAlert): Promise<void
         content: {
           title: `🚨 URGENT SOS (${alert.city}): ${formatINR(alert.offered_price)}`,
           body: `${alert.required_category} needed at ${alert.venue_address}. Tap to accept immediately!`,
-          sound: 'default',
+          sound: 'mehfil_sos.wav',
           priority: AndroidNotificationPriority.MAX,
           data: { type: 'sos_alert', sosId: alert.id },
         },
-        trigger: null,
+        trigger: { channelId: CHANNEL.sos },
       });
     } catch {
       // Ignore if local notifications permission wasn't granted

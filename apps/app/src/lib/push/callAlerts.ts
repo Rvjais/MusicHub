@@ -5,9 +5,8 @@ import notify, {
   AndroidVisibility,
 } from 'react-native-notify-kit';
 import { Platform } from 'react-native';
+import { CHANNEL, createCallChannel, createMissedCallChannel } from './channels';
 
-const RINGING_CHANNEL = 'incoming-calls';
-const MISSED_CHANNEL = 'missed-calls';
 const ONGOING_CHANNEL = 'ongoing-call';
 const ONGOING_ID = 'ongoing-call';
 const ICON = 'notification_icon';
@@ -24,22 +23,14 @@ export interface IncomingCallInfo {
 /** Rings, and fills the screen when the phone is locked. */
 export async function showIncomingCall(call: IncomingCallInfo): Promise<void> {
   if (Platform.OS !== 'android') return;
-  const channelId = await notify.createChannel({
-    id: RINGING_CHANNEL,
-    name: 'Incoming calls',
-    importance: AndroidImportance.HIGH,
-    visibility: AndroidVisibility.PUBLIC,
-    sound: 'ringtone',
-    vibration: true,
-    vibrationPattern: [800, 700, 800, 700],
-  });
+  await createCallChannel();
   await notify.displayNotification({
     id: incomingId(call.callId),
     title: call.callerName,
     body: 'MehfilAdda voice call',
     data: { callId: call.callId, url: `/chat/${call.callerId}` },
     android: {
-      channelId,
+      channelId: CHANNEL.calls,
       smallIcon: ICON,
       color: ROSE,
       category: AndroidCategory.CALL,
@@ -72,18 +63,14 @@ export async function clearIncomingCall(callId: string): Promise<void> {
 
 export async function showMissedCall(call: IncomingCallInfo): Promise<void> {
   if (Platform.OS !== 'android') return;
-  const channelId = await notify.createChannel({
-    id: MISSED_CHANNEL,
-    name: 'Missed calls',
-    importance: AndroidImportance.DEFAULT,
-  });
+  await createMissedCallChannel();
   await notify.displayNotification({
     id: `missed-${call.callId}`,
     title: 'Missed call',
     body: `${call.callerName} called you. Tap to call back.`,
     data: { url: `/chat/${call.callerId}` },
     android: {
-      channelId,
+      channelId: CHANNEL.missed,
       smallIcon: ICON,
       color: ROSE,
       pressAction: { id: 'open', launchActivity: 'default' },

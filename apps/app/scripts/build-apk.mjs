@@ -35,8 +35,11 @@ if (!fs.readFileSync(strings, 'utf8').includes(`>${nativeVersion()}<`)) {
 }
 
 const gradle = process.platform === 'win32' ? '.\\gradlew.bat' : './gradlew';
+// The default 512 MB of metaspace is too little for this many native packages. Set
+// here because android/gradle.properties can be regenerated.
+const memory = '"-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8"';
 run(
-  `${gradle} :app:createBundleReleaseJsAndAssets --rerun :app:assembleRelease -PreactNativeArchitectures=arm64-v8a`,
+  `${gradle} ${memory} :app:createBundleReleaseJsAndAssets --rerun :app:assembleRelease -PreactNativeArchitectures=arm64-v8a`,
   androidDir
 );
 console.log(`\nDone: ${path.join(androidDir, 'app/build/outputs/apk/release/app-release.apk')}`);

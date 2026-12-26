@@ -1402,9 +1402,9 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
           }
         );
         if (fnData && typeof fnData === 'object') {
-          const matched = (fnData as { matched_artists?: number }).matched_artists;
-          if (matched) {
-            pushSummary = `Your SOS is live. ${matched} matching ${matched === 1 ? 'artist' : 'artists'} can see it now.`;
+          const notified = (fnData as { notified?: number }).notified;
+          if (notified) {
+            pushSummary = `Your SOS is live. We alerted ${notified} ${notified === 1 ? 'person' : 'people'}.`;
           }
         }
       } catch {

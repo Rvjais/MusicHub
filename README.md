@@ -41,10 +41,11 @@ ShowWale/
   - Discover Punjab artists by city, category, event type, INR budget range, and SOS availability.
   - Artist Profile view with gallery, performance video reels, pricing tiers, reviews, direct chat, and booking request modal.
   - Bookings tracker (`pending`, `confirmed`, `completed`, `cancelled`) with **Emergency SOS Backup** trigger directly on active events.
-  - Emergency SOS Command Center (`/manager/sos`) broadcasting urgent gigs via Supabase Realtime + `send-sos-push` Edge Function.
+  - Emergency SOS Command Center (`/manager/sos`) broadcasting urgent gigs via Supabase Realtime + `send-sos-push` Edge Function, which alerts every other account (only artists can accept).
 - **Artist Interface:**
   - Instant availability toggles (`Available for Bookings` and `Available for Urgent SOS Gigs`).
-  - Live **Urgent SOS Radar** + full-screen urgent alert overlay with Android `MAX`-priority notification channel (`sos-urgent-alerts`) and 1-tap **"Accept Urgent Gig"** calling the atomic PostgreSQL `claim_sos_alert()` transaction (`FOR UPDATE` row lock).
+  - Live **Urgent SOS Radar** + full-screen urgent alert overlay with Android `MAX`-priority notification channel (`sos-2`, own alarm sound) and 1-tap **"Accept Urgent Gig"** calling the atomic PostgreSQL `claim_sos_alert()` transaction (`FOR UPDATE` row lock).
+  - Own notification sounds (`apps/app/assets/sounds`, copied to `apps/app/public` for the web). Android fixes a channel's sound when it is created, so changing one needs a new channel id in `src/lib/push/channels.ts` and `supabase/functions/_shared/push.ts`, plus a new APK. Browsers always use their own sound while the site is closed.
   - Portfolio & media editor (`expo-image-picker` uploads to Supabase Storage `portfolios` bucket, video links, pricing tiers, Punjab cities).
   - Booking calendar management & real-time 1-on-1 chat.
 
