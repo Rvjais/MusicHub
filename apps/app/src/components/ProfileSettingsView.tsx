@@ -356,8 +356,9 @@ export function ProfileSettingsView() {
   } = useShowWale();
 
   const handleSignOut = async () => {
+    const role = profile?.role;
     await signOut();
-    router.replace('/login');
+    router.replace({ pathname: '/login', params: { role } });
   };
 
   const handleDeleteAccount = async () => {

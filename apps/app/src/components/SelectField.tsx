@@ -38,15 +38,15 @@ export function SelectField({
   };
 
   return (
-    <View className="mb-3">
-      <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">{label}</Text>
+    <View className="mb-3.5">
+      <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">{label}</Text>
       <Pressable
         onPress={() => setOpen((v) => !v)}
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${selected.join(', ') || placeholder}`}
         accessibilityState={{ expanded: open }}
-        className={`flex-row items-center gap-2 rounded-2xl border bg-white/60 dark:bg-white/[0.07] px-4 py-3 ${
-          open ? 'border-[#E11D48]' : 'border-white/50 dark:border-white/10'
+        className={`flex-row items-center gap-2 rounded-2xl border bg-white dark:bg-white/[0.07] px-4 py-3.5 ${
+          open ? 'border-[#E11D48]' : 'border-[#E6DADF] dark:border-white/15'
         }`}
       >
         <Text

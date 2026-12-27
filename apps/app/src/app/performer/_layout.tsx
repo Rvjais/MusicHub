@@ -23,7 +23,7 @@ export default function ArtistTabsLayout() {
   }
 
   if (!profile) {
-    return <Redirect href="/login" />;
+    return <Redirect href="/login?role=artist" />;
   }
   if (profile.role === 'manager') {
     return <Redirect href="/manager" />;

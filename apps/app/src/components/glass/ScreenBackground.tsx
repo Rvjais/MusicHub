@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
-import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import { meshGradient, useAppTheme } from '@/theme/glass';
 
 interface ScreenBackgroundProps {
@@ -51,7 +51,9 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: '#FFF8F9',
-    overflow: 'hidden',
+    // Browsers can still scroll a `hidden` box to reach a focused field, which
+    // slid the whole page; `clip` can't be scrolled.
+    overflow: Platform.OS === 'web' ? ('clip' as 'hidden') : 'hidden',
   },
   content: {
     flex: 1,

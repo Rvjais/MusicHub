@@ -18,7 +18,7 @@ const onAndroidBrowser =
  */
 export default function EmailVerificationScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ email?: string }>();
+  const params = useLocalSearchParams<{ email?: string; role?: string }>();
   const { loading, profile, resendVerification } = useShowWale();
   const [email, setEmail] = useState(params.email ?? '');
   const [sending, setSending] = useState(false);
@@ -119,7 +119,9 @@ export default function EmailVerificationScreen() {
                 />
               )}
               <GlassPressable
-                onPress={() => router.replace('/login')}
+                onPress={() =>
+                  router.replace({ pathname: '/login', params: { role: params.role } })
+                }
                 accessibilityRole="button"
                 className="rounded-full bg-[#E11D48] py-3.5 items-center active:opacity-85"
               >
