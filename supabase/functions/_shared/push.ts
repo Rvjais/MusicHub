@@ -7,6 +7,8 @@
 //   VAPID_SUBJECT             mailto: or https: address the push services can contact
 // Whichever is missing is skipped.
 
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
 export interface PushDevice {
   id: string;
   kind: 'fcm' | 'web';
@@ -313,4 +315,19 @@ export async function sendToDevices(
     await Promise.all(devices.slice(i, i + 100).map(send));
   }
   return { sent: reached.length, reached, gone };
+}
+
+/** Sends to all of one person's devices and forgets the ones that no longer exist. */
+export async function sendToPerson(
+  admin: SupabaseClient,
+  userId: string,
+  msg: PushMessage
+): Promise<number> {
+  const { data } = await admin
+    .from('push_devices')
+    .select('id, kind, token, p256dh, auth_secret')
+    .eq('user_id', userId);
+  const { sent, gone } = await sendToDevices((data ?? []) as PushDevice[], msg);
+  if (gone.length) await admin.from('push_devices').delete().in('id', gone);
+  return sent;
 }

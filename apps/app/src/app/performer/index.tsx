@@ -11,18 +11,22 @@ import {
   Zap,
 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import {
   formatEventDate,
+  formatEventTime,
   formatINR,
-  formatRelativeTime,
+  toDayKey,
 } from '@showwale/shared';
 import { GlassPressable, GlassSwitch } from '@/components/glass';
 import { AppHeader } from '@/components/AppHeader';
+import { BookingCard } from '@/components/BookingCard';
+import { FormScrollView } from '@/components/keyboard';
 import { PulsingDot, StageReveal } from '@/components/MusicMotion';
 import { ProfileCompletenessMeter } from '@/components/ProfileCompletenessMeter';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { dropShadow, CONTENT_MAX_WIDTH, palette, useResponsive, useTabBarSpace } from '@/theme/glass';
+import { timeAgo, tr } from '@/lib/i18n';
 
 const glassCard = dropShadow({
   shadowColor: '#2D2428',
@@ -30,6 +34,15 @@ const glassCard = dropShadow({
   shadowRadius: 16,
   shadowOffset: { width: 0, height: 8 },
 });
+
+function whenLabel(eventDate: string): string {
+  const midnight = (day: string) => new Date(`${day}T00:00:00`).getTime();
+  const days = Math.round(
+    (midnight(toDayKey(new Date(eventDate))) - midnight(toDayKey(new Date()))) / 86400000
+  );
+  if (days <= 0) return tr('Today');
+  return days === 1 ? tr('Tomorrow') : tr('In {0} days', days);
+}
 
 export default function ArtistShowRadarScreen() {
   const tabBarSpace = useTabBarSpace();
@@ -41,6 +54,8 @@ export default function ArtistShowRadarScreen() {
     bookings,
     toggleAvailability,
     claimSosAlert,
+    updateBookingStatus,
+    makePriceOffer,
   } = useShowWale();
 
   const [claimingId, setClaimingId] = useState<string | null>(null);
@@ -73,12 +88,22 @@ export default function ArtistShowRadarScreen() {
       });
   }, [sosAlerts, myPortfolio?.category]);
 
-  const upcomingShows = useMemo(() => {
-    return bookings.filter(
-      (b) =>
-        b.artist_id === profile?.id &&
-        (b.status === 'confirmed' || b.status === 'pending')
-    );
+  const { upcomingShows, nextShow, requests } = useMemo(() => {
+    // A show that started a few hours ago is still going on.
+    const since = new Date().getTime() - 6 * 60 * 60 * 1000;
+    const coming = bookings
+      .filter(
+        (b) =>
+          b.artist_id === profile?.id &&
+          (b.status === 'confirmed' || b.status === 'pending') &&
+          new Date(b.event_date).getTime() > since
+      )
+      .sort((a, b) => new Date(a.event_date).getTime() - new Date(b.event_date).getTime());
+    return {
+      upcomingShows: coming,
+      nextShow: coming.find((b) => b.status === 'confirmed'),
+      requests: coming.filter((b) => b.status === 'pending'),
+    };
   }, [bookings, profile?.id]);
 
   const handleClaim = async (sosId: string) => {
@@ -90,7 +115,7 @@ export default function ArtistShowRadarScreen() {
     if (result.success && result.manager_id) {
       setClaimFeedback({
         ok: true,
-        msg: 'Urgent show claimed & confirmed! Opening chat with the Event Manager...',
+        msg: tr('Urgent show claimed & confirmed! Opening chat with the Event Manager...'),
       });
       router.push(`/chat/${result.manager_id}`);
       return;
@@ -98,130 +123,96 @@ export default function ArtistShowRadarScreen() {
 
     setClaimFeedback({
       ok: false,
-      msg: result.error || 'Could not claim SOS alert.',
+      msg: result.error || tr('Could not claim SOS alert.'),
     });
   };
 
   return (
     <View className="flex-1">
       <AppHeader
-        title={myPortfolio?.stage_name || profile?.full_name || 'Artist Studio'}
-        subtitle={`${myPortfolio?.category || 'Live Performer'} · ${profile?.city || 'Punjab'}`}
+        title={myPortfolio?.stage_name || profile?.full_name || tr('Artist Studio')}
+        subtitle={`${tr(myPortfolio?.category || 'Live Performer')} · ${tr(profile?.city || 'Punjab')}`}
       />
 
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16 }}>
+      <FormScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16 }}>
         <View
           className="w-full self-center pt-4"
           style={{ paddingBottom: tabBarSpace + 24, maxWidth: CONTENT_MAX_WIDTH }}
         >
-          {/* Stats overview — responsive 2/4-up grid */}
           <StageReveal delayMs={25}>
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                justifyContent: 'space-between',
-                marginBottom: 16,
-              }}
-            >
-              <View style={{ width: statWidth, marginBottom: 12 }} className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-4">
-                <View className="h-9 w-9 rounded-xl bg-[#FFF0F3] dark:bg-[#E11D48]/20 items-center justify-center mb-2.5">
-                  <Clapperboard size={17} color={palette.brandStrong} />
-                </View>
-                <Text className="font-display text-xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                  {reelCount} {reelCount === 1 ? 'Reel' : 'Reels'}
+            <Text className="mb-3 font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
+              {tr('Next show')}
+            </Text>
+            {nextShow ? (
+              <Pressable
+                onPress={() => router.push('/performer/bookings')}
+                accessibilityRole="button"
+                className="mb-5 rounded-3xl border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 p-5 active:opacity-85"
+                style={glassCard}
+              >
+                <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
+                  {whenLabel(nextShow.event_date)}
                 </Text>
-                <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-                  Shown to Event Managers
+                <Text className="mt-1 font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
+                  {tr('{0} in {1}', tr(nextShow.event_type), tr(nextShow.city))}
                 </Text>
-              </View>
-
-              <View style={{ width: statWidth, marginBottom: 12 }} className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-4">
-                <View className="h-9 w-9 rounded-xl bg-[#FFF3EC] dark:bg-[#F04E14]/15 items-center justify-center mb-2.5">
-                  <Radio size={17} color={palette.sos} />
-                </View>
-                <Text className="font-display text-xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                  {openSosAlerts.length} Live SOS
-                </Text>
-                <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-                  Standby urgent openings
-                </Text>
-              </View>
-
-              <View style={{ width: statWidth, marginBottom: 12 }} className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-4">
-                <View className="h-9 w-9 rounded-xl bg-[#ECFDF5] dark:bg-[#10B981]/15 items-center justify-center mb-2.5">
-                  <Calendar size={17} color={palette.success} />
-                </View>
-                <Text className="font-display text-xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                  {upcomingShows.length} Shows
-                </Text>
-                <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-                  Confirmed & pending
-                </Text>
-              </View>
-
-              <View style={{ width: statWidth, marginBottom: 12 }} className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-4">
-                <View className="h-9 w-9 rounded-xl bg-[#FFF8E1] dark:bg-[#FCB404]/15 items-center justify-center mb-2.5">
-                  <IndianRupee size={17} color="#A66200" />
-                </View>
-                <Text className="font-display text-xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                  {formatINR(myPortfolio?.base_charge ?? 40000)}
-                </Text>
-                <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-                  Current base package
-                </Text>
-              </View>
-            </View>
-          </StageReveal>
-
-          <StageReveal delayMs={45}>
-            <ProfileCompletenessMeter
-              profile={profile ?? null}
-              portfolio={myPortfolio ?? null}
-            />
-          </StageReveal>
-
-          <StageReveal delayMs={60}>
-            <View className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-5" style={glassCard}>
-              <View className="flex-row items-center justify-between mb-4">
-                <View className="flex-1 pr-3">
-                  <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-                    Availability Controls
-                  </Text>
-                  <Text className="font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                    Manage Bookings
+                <View className="mt-2 flex-row items-center gap-1.5">
+                  <Calendar size={13} color="#E11D48" />
+                  <Text className="text-xs text-[#594E54] dark:text-[#DACFD4]">
+                    {formatEventDate(nextShow.event_date)}, {formatEventTime(nextShow.event_date)}
                   </Text>
                 </View>
+                <View className="mt-1.5 flex-row items-center gap-1.5">
+                  <MapPin size={13} color="#E11D48" />
+                  <Text className="flex-1 text-xs text-[#594E54] dark:text-[#DACFD4]">
+                    {nextShow.venue_address}
+                  </Text>
+                  <Text className="text-sm font-extrabold text-[#E11D48] dark:text-[#FF8FA5]">
+                    {formatINR(nextShow.agreed_price)}
+                  </Text>
+                </View>
+              </Pressable>
+            ) : (
+              <View
+                className="mb-5 rounded-3xl border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 p-5"
+                style={glassCard}
+              >
+                <Text className="text-xs leading-5 text-[#786C72] dark:text-[#A89BA1]">
+                  {tr(
+                    'No confirmed show yet. New stage videos in your portfolio help event managers pick you.'
+                  )}
+                </Text>
+              </View>
+            )}
+          </StageReveal>
 
+          {requests.length > 0 && (
+            <StageReveal delayMs={45}>
+              <View className="mb-3 flex-row items-center justify-between">
+                <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
+                  {tr('New requests ({0})', requests.length)}
+                </Text>
                 <Pressable
-                  onPress={() => router.push('/performer/portfolio')}
-                  className="rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFC9D3] dark:border-[#E11D48]/40 px-3.5 py-2 active:opacity-80"
+                  onPress={() => router.push('/performer/bookings')}
+                  accessibilityRole="button"
                 >
                   <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-                    Edit Portfolio & Reels
+                    {tr('See all')}
                   </Text>
                 </Pressable>
               </View>
-
-              <View className="rounded-2xl bg-white/60 dark:bg-white/[0.07] border border-white/50 dark:border-white/10 px-4 py-3 flex-row items-center justify-between">
-                <View className="flex-1 pr-3">
-                  <Text className="text-sm font-bold text-[#1C1418] dark:text-[#F7F1F3]">
-                    Available for Bookings
-                  </Text>
-                  <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-                    Appear in Event Manager search & Reels feed
-                  </Text>
-                </View>
-                <GlassSwitch
-                  value={isAvailable}
-                  onValueChange={(val) =>
-                    void toggleAvailability('is_available', val)
-                  }
-                  label="Available for bookings"
+              {requests.slice(0, 3).map((booking) => (
+                <BookingCard
+                  key={booking.id}
+                  booking={booking}
+                  viewerRole="artist"
+                  onChat={() => router.push(`/chat/${booking.manager_id}`)}
+                  onUpdateStatus={(status) => updateBookingStatus(booking.id, status)}
+                  onMakeOffer={(price) => makePriceOffer(booking.id, price)}
                 />
-              </View>
-            </View>
-          </StageReveal>
+              ))}
+            </StageReveal>
+          )}
 
           {claimFeedback && (
             <View
@@ -241,7 +232,7 @@ export default function ArtistShowRadarScreen() {
                   claimFeedback.ok ? 'text-[#047857] dark:text-[#6EE7B7]' : 'text-[#C2390A] dark:text-[#FFAE8C]'
                 }`}
               >
-                {claimFeedback.msg}
+                {tr(claimFeedback.msg)}
               </Text>
             </View>
           )}
@@ -251,12 +242,12 @@ export default function ArtistShowRadarScreen() {
               <View className="flex-row items-center gap-2">
                 <PulsingDot size={8} color="#F04E14" />
                 <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                  Urgent SOS Radar ({openSosAlerts.length})
+                  {tr('Urgent SOS Radar ({0})', openSosAlerts.length)}
                 </Text>
               </View>
               <View className="rounded-full bg-[#FFF3EC] dark:bg-[#F04E14]/15 border border-[#FFD3BF] dark:border-[#F04E14]/40 px-2.5 py-0.5">
                 <Text className="text-[11px] font-bold text-[#C2390A] dark:text-[#FFAE8C]">
-                  First-to-Claim
+                  {tr('First-to-Claim')}
                 </Text>
               </View>
             </View>
@@ -265,11 +256,10 @@ export default function ArtistShowRadarScreen() {
               <View className="rounded-3xl border border-dashed border-[#DACFD4] dark:border-white/15 bg-white/70 dark:bg-white/[0.08] p-7 items-center mb-6" style={glassCard}>
                 <Sparkles size={24} color={palette.brandStrong} />
                 <Text className="font-display text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mt-3">
-                  All SOS broadcasts covered right now
+                  {tr('All SOS broadcasts covered right now')}
                 </Text>
                 <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] text-center mt-1 leading-5">
-                  All artists receive urgent SOS broadcast alerts by default across
-                  Punjab.
+                  {tr('All artists receive urgent SOS broadcast alerts by default across Punjab.')}
                 </Text>
               </View>
             ) : (
@@ -295,13 +285,13 @@ export default function ArtistShowRadarScreen() {
                         <View className="flex-row items-center gap-1.5 bg-[#F04E14] px-2.5 py-1 rounded-full">
                           <Radio size={10} color="#FFFFFF" />
                           <Text className="text-[11px] font-bold text-white">
-                            SOS · {alert.required_category}
+                            {tr('SOS · {0}', tr(alert.required_category))}
                           </Text>
                         </View>
                         {isCategoryMatch && (
                           <View className="bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFC9D3] dark:border-[#E11D48]/40 px-2.5 py-1 rounded-full">
                             <Text className="text-[11px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-                              Exact Match
+                              {tr('Exact Match')}
                             </Text>
                           </View>
                         )}
@@ -312,7 +302,7 @@ export default function ArtistShowRadarScreen() {
                     </View>
 
                     <Text className="font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                      {alert.event_type} in {alert.city}
+                      {tr('{0} in {1}', tr(alert.event_type), tr(alert.city))}
                     </Text>
 
                     <View className="flex-row items-center gap-1.5 mt-1.5">
@@ -323,8 +313,7 @@ export default function ArtistShowRadarScreen() {
                     </View>
 
                     <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1] mt-1.5">
-                      Broadcast {formatRelativeTime(alert.created_at)} ·{' '}
-                      {alert.manager?.full_name || 'Punjab Event Coordinator'}
+                      {tr('Broadcast {0} · {1}', timeAgo(alert.created_at), alert.manager?.full_name || tr('Punjab Event Coordinator'))}
                     </Text>
 
                     {alert.notes ? (
@@ -341,8 +330,8 @@ export default function ArtistShowRadarScreen() {
                       <Zap size={16} color="#FFFFFF" fill="#FFFFFF" />
                       <Text className="text-xs font-bold text-white">
                         {isClaiming
-                          ? 'Claiming Show...'
-                          : 'Accept Urgent Show (1-Tap)'}
+                          ? tr('Claiming Show...')
+                          : tr('Accept Urgent Show (1-Tap)')}
                       </Text>
                     </GlassPressable>
                   </View>
@@ -351,64 +340,117 @@ export default function ArtistShowRadarScreen() {
             )}
           </StageReveal>
 
-          <StageReveal delayMs={140}>
-            <View className="flex-row items-center justify-between mt-2 mb-3">
-              <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                Upcoming Schedule ({upcomingShows.length})
-              </Text>
-              <Pressable onPress={() => router.push('/performer/bookings')}>
-                <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-                  Manage All →
-                </Text>
-              </Pressable>
-            </View>
+          <StageReveal delayMs={60}>
+            <View className="mt-2 rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-5" style={glassCard}>
+              <View className="flex-row items-center justify-between mb-4">
+                <View className="flex-1 pr-3">
+                  <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
+                    {tr('Availability Controls')}
+                  </Text>
+                  <Text className="font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
+                    {tr('Manage Bookings')}
+                  </Text>
+                </View>
 
-            {upcomingShows.length === 0 ? (
-              <View className="rounded-3xl border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 p-6 items-center" style={glassCard}>
-                <Text className="text-xs font-medium text-[#786C72] dark:text-[#A89BA1] text-center">
-                  No upcoming bookings yet. Upload fresh stage Reels in your
-                  Portfolio to attract planners.
+                <Pressable
+                  onPress={() => router.push('/performer/portfolio')}
+                  className="rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFC9D3] dark:border-[#E11D48]/40 px-3.5 py-2 active:opacity-80"
+                >
+                  <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
+                    {tr('Edit Portfolio & Reels')}
+                  </Text>
+                </Pressable>
+              </View>
+
+              <View className="rounded-2xl bg-white/60 dark:bg-white/[0.07] border border-white/50 dark:border-white/10 px-4 py-3 flex-row items-center justify-between">
+                <View className="flex-1 pr-3">
+                  <Text className="text-sm font-bold text-[#1C1418] dark:text-[#F7F1F3]">
+                    {tr('Available for Bookings')}
+                  </Text>
+                  <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
+                    {tr('Appear in Event Manager search & Reels feed')}
+                  </Text>
+                </View>
+                <GlassSwitch
+                  value={isAvailable}
+                  onValueChange={(val) =>
+                    void toggleAvailability('is_available', val)
+                  }
+                  label={tr('Available for bookings')}
+                />
+              </View>
+            </View>
+          </StageReveal>
+
+          <StageReveal delayMs={45}>
+            <ProfileCompletenessMeter
+              profile={profile ?? null}
+              portfolio={myPortfolio ?? null}
+            />
+          </StageReveal>
+
+          {/* Stats overview — responsive 2/4-up grid */}
+          <StageReveal delayMs={25}>
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                justifyContent: 'space-between',
+                marginBottom: 16,
+              }}
+            >
+              <View style={{ width: statWidth, marginBottom: 12 }} className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-4">
+                <View className="h-9 w-9 rounded-xl bg-[#FFF0F3] dark:bg-[#E11D48]/20 items-center justify-center mb-2.5">
+                  <Clapperboard size={17} color={palette.brandStrong} />
+                </View>
+                <Text className="font-display text-xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
+                  {reelCount} {reelCount === 1 ? tr('Reel') : tr('Reels')}
+                </Text>
+                <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
+                  {tr('Shown to Event Managers')}
                 </Text>
               </View>
-            ) : (
-              upcomingShows.slice(0, 3).map((show) => (
-                <Pressable
-                  key={show.id}
-                  onPress={() => router.push('/performer/bookings')}
-                  className="rounded-2xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-4 mb-2.5 flex-row items-center justify-between active:opacity-85"
-                  style={glassCard}
-                >
-                  <View className="flex-1 pr-3">
-                    <Text className="font-display text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                      {show.event_type} · {show.city}
-                    </Text>
-                    <View className="flex-row items-center gap-1.5 mt-1">
-                      <Calendar size={12} color="#E11D48" />
-                      <Text className="text-xs text-[#786C72] dark:text-[#A89BA1]">
-                        {formatEventDate(show.event_date)}
-                      </Text>
-                    </View>
-                  </View>
-                  <View className="items-end">
-                    <Text className="text-sm font-extrabold text-[#E11D48] dark:text-[#FF8FA5]">
-                      {formatINR(show.agreed_price)}
-                    </Text>
-                    <Text
-                      className={`text-[10px] font-bold uppercase mt-0.5 ${
-                        show.status === 'confirmed'
-                          ? 'text-[#047857] dark:text-[#6EE7B7]'
-                          : 'text-[#A66200] dark:text-[#FFD45E]'
-                      }`}
-                    >
-                      {show.status}
-                    </Text>
-                  </View>
-                </Pressable>
-              ))
-            )}
+
+              <View style={{ width: statWidth, marginBottom: 12 }} className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-4">
+                <View className="h-9 w-9 rounded-xl bg-[#FFF3EC] dark:bg-[#F04E14]/15 items-center justify-center mb-2.5">
+                  <Radio size={17} color={palette.sos} />
+                </View>
+                <Text className="font-display text-xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
+                  {tr('{0} Live SOS', openSosAlerts.length)}
+                </Text>
+                <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
+                  {tr('Standby urgent openings')}
+                </Text>
+              </View>
+
+              <View style={{ width: statWidth, marginBottom: 12 }} className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-4">
+                <View className="h-9 w-9 rounded-xl bg-[#ECFDF5] dark:bg-[#10B981]/15 items-center justify-center mb-2.5">
+                  <Calendar size={17} color={palette.success} />
+                </View>
+                <Text className="font-display text-xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
+                  {upcomingShows.length} {upcomingShows.length === 1 ? tr('Show') : tr('Shows')}
+                </Text>
+                <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
+                  {tr('Confirmed & pending')}
+                </Text>
+              </View>
+
+              <View style={{ width: statWidth, marginBottom: 12 }} className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-4">
+                <View className="h-9 w-9 rounded-xl bg-[#FFF8E1] dark:bg-[#FCB404]/15 items-center justify-center mb-2.5">
+                  <IndianRupee size={17} color="#A66200" />
+                </View>
+                <Text className="font-display text-xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
+                  {formatINR(myPortfolio?.base_charge ?? 40000)}
+                </Text>
+                <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
+                  {tr('Current base package')}
+                </Text>
+              </View>
+            </View>
           </StageReveal>
+
         </View>
-      </ScrollView>
+      </FormScrollView>
     </View>
   );
 }

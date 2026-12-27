@@ -39,8 +39,9 @@ import {
   subscribeToSosNotificationTaps,
 } from '@/lib/notifications';
 import { getPushState, turnOffPush, turnOnPush, type PushState } from '@/lib/push';
+import { tr } from '@/lib/i18n';
 import { markOwnBookingChange, notifyOther } from '@/lib/push/notify';
-import { emailLinkUrl } from '@/lib/site';
+import { appWebUrl } from '@/lib/site';
 import { getSupabaseClient } from '@/lib/supabase';
 
 const UNAVAILABLE_MSG =
@@ -148,6 +149,13 @@ interface ShowWaleContextValue {
     status: BookingStatus
   ) => Promise<{ error?: string }>;
   markBookingAdvancePaid: (bookingId: string) => Promise<{ error?: string }>;
+  /** Artist: ask for a different price than the one in the request. */
+  makePriceOffer: (bookingId: string, price: number) => Promise<{ error?: string }>;
+  /** Manager: accepting also confirms the booking. */
+  answerPriceOffer: (booking: Booking, accept: boolean) => Promise<{ error?: string }>;
+  /** Days (YYYY-MM-DD) the signed-in artist marked as busy. */
+  busyDays: string[];
+  setDayBusy: (day: string, busy: boolean) => Promise<{ error?: string }>;
   submitReview: (input: {
     bookingId: string;
     artistId: string;
@@ -186,6 +194,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [shortlistIds, setShortlistIds] = useState<string[]>([]);
+  const [busyDays, setBusyDays] = useState<string[]>([]);
   const [managerProfilesById, setManagerProfilesById] = useState<
     Record<string, Profile>
   >({});
@@ -275,6 +284,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         reviewsRes,
         shortlistRes,
         phoneRes,
+        busyRes,
       ] = await Promise.all([
         supabase
           .from('profiles')
@@ -313,6 +323,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
           .select('artist_id')
           .eq('manager_id', userId),
         supabase.rpc('get_my_phone'),
+        supabase.from('artist_busy_dates').select('day').eq('artist_id', userId),
       ]);
 
       const queryErr =
@@ -401,6 +412,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
           (row) => row.artist_id
         )
       );
+      setBusyDays(((busyRes.data ?? []) as { day: string }[]).map((row) => row.day));
       setManagerProfilesById((prev) => ({ ...prev, ...loadedManagers }));
 
       // Names of people who have only ever messaged, with no booking yet.
@@ -498,6 +510,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
           lastLoadRef.current = null;
           setProfile(null);
           setShortlistIds([]);
+          setBusyDays([]);
           setBookings([]);
           setSosAlerts([]);
           setMessages([]);
@@ -711,7 +724,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         email: input.email.trim(),
         password: input.password,
         options: {
-          emailRedirectTo: emailLinkUrl('/email-verification'),
+          emailRedirectTo: appWebUrl('/email-verification'),
           data: {
             role: input.role,
             full_name: input.fullName.trim(),
@@ -798,7 +811,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       const { error } = await supabase.auth.resend({
         type: 'signup',
         email: email.trim(),
-        options: { emailRedirectTo: emailLinkUrl('/email-verification') },
+        options: { emailRedirectTo: appWebUrl('/email-verification') },
       });
       if (!error) return {};
       return {
@@ -815,7 +828,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     async (email: string) => {
       if (!supabase) return { error: UNAVAILABLE_MSG };
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: emailLinkUrl('/reset-password'),
+        redirectTo: appWebUrl('/reset-password'),
       });
       return error ? { error: error.message } : {};
     },
@@ -860,7 +873,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
 
     // The account is gone; now clear its uploads. The current sign-in token
     // stays valid for storage until it expires.
-    for (const bucket of ['avatars', 'portfolios']) {
+    for (const bucket of ['avatars', 'portfolios', 'verification']) {
       const { data: files } = await supabase.storage
         .from(bucket)
         .list(curr.id, { limit: 1000 });
@@ -1209,7 +1222,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         !canTransitionBookingStatus(target.status, status, curr.role)
       ) {
         return {
-          error: `Cannot change booking from ${target.status} to ${status}.`,
+          error: tr('Cannot change booking from {0} to {1}.', tr(target.status), tr(status)),
         };
       }
 
@@ -1248,6 +1261,65 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
       return {};
     },
     [supabase, refreshBookingsOnly]
+  );
+
+  const makePriceOffer = useCallback(
+    async (bookingId: string, price: number) => {
+      const curr = profileRef.current;
+      if (!curr) return { error: 'Authentication required' };
+      if (!supabase) return { error: UNAVAILABLE_MSG };
+      const { error } = await supabase.rpc('make_price_offer', {
+        p_booking: bookingId,
+        p_price: price,
+      });
+      if (!error) notifyOther(supabase, 'booking', bookingId);
+      await refreshBookingsOnly(curr.id);
+      return error ? { error: error.message } : {};
+    },
+    [supabase, refreshBookingsOnly]
+  );
+
+  const answerPriceOffer = useCallback(
+    async (booking: Booking, accept: boolean) => {
+      const curr = profileRef.current;
+      if (!curr) return { error: 'Authentication required' };
+      if (!supabase) return { error: UNAVAILABLE_MSG };
+      markOwnBookingChange(booking.id);
+      const { error } = await supabase.rpc('answer_price_offer', {
+        p_booking: booking.id,
+        p_price: booking.artist_offer,
+        p_accept: accept,
+      });
+      if (!error) {
+        notifyOther(supabase, 'booking', booking.id, accept ? {} : { offer: 'declined' });
+      }
+      await refreshBookingsOnly(curr.id);
+      return error ? { error: error.message } : {};
+    },
+    [supabase, refreshBookingsOnly]
+  );
+
+  const setDayBusy = useCallback(
+    async (day: string, busy: boolean) => {
+      const curr = profileRef.current;
+      if (!curr) return { error: 'Authentication required' };
+      if (!supabase) return { error: UNAVAILABLE_MSG };
+      const mark = (on: boolean) =>
+        setBusyDays((prev) => (on ? [...new Set([...prev, day])] : prev.filter((d) => d !== day)));
+      // Shown at once, and put back if saving fails.
+      mark(busy);
+      const table = supabase.from('artist_busy_dates');
+      const { error } = busy
+        ? await table.insert({ artist_id: curr.id, day })
+        : await table.delete().eq('artist_id', curr.id).eq('day', day);
+      // 23505: it was already saved, for example from another phone.
+      if (error && error.code !== '23505') {
+        mark(!busy);
+        return { error: error.message };
+      }
+      return {};
+    },
+    [supabase]
   );
 
   const submitReview = useCallback(
@@ -1408,7 +1480,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
         if (fnData && typeof fnData === 'object') {
           const notified = (fnData as { notified?: number }).notified;
           if (notified) {
-            pushSummary = `Your SOS is live. We alerted ${notified} ${notified === 1 ? 'person' : 'people'}.`;
+            pushSummary = tr('Your SOS is live. People alerted: {0}', notified);
           }
         }
       } catch {
@@ -1591,6 +1663,10 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     createBooking,
     updateBookingStatus,
     markBookingAdvancePaid,
+    makePriceOffer,
+    answerPriceOffer,
+    busyDays,
+    setDayBusy,
     submitReview,
     submitArtistServiceFeedback,
     sendMessage,

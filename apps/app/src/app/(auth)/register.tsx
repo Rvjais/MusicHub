@@ -19,6 +19,7 @@ import {
 import { InkIcon } from '@/components/InkIcon';
 import { SelectField } from '@/components/SelectField';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { tr } from '@/lib/i18n';
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -46,15 +47,15 @@ export default function RegisterScreen() {
   const showDetails = !isArtist || step === 2;
 
   const accountProblem = () => {
-    if (!fullName.trim()) return 'Enter your full name.';
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return 'Enter a valid email address.';
-    if (password.length < 6) return 'Use a password of at least 6 characters.';
+    if (!fullName.trim()) return tr('Enter your full name.');
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return tr('Enter a valid email address.');
+    if (password.length < 6) return tr('Use a password of at least 6 characters.');
     return null;
   };
   const actProblem = () => {
-    if (!category) return 'Choose what you do.';
-    if (!subcategories.length) return `Choose at least one ${category} type.`;
-    if (!eventTypes.length) return 'Choose at least one event you perform at.';
+    if (!category) return tr('Choose what you do.');
+    if (!subcategories.length) return tr('Choose at least one {0} type.', tr(category));
+    if (!eventTypes.length) return tr('Choose at least one event you perform at.');
     return null;
   };
 
@@ -103,17 +104,17 @@ export default function RegisterScreen() {
       role={role}
       title={
         !isArtist
-          ? 'Create your manager account'
+          ? tr('Create your manager account')
           : step === 1
-            ? 'Create your artist account'
-            : 'Tell us about your act'
+            ? tr('Create your artist account')
+            : tr('Tell us about your act')
       }
       subtitle={
         !isArtist
-          ? 'Free to join. Start finding artists right away.'
+          ? tr('Free to join. Start finding artists right away.')
           : step === 1
-            ? 'Free to join. It takes about a minute.'
-            : 'This is how event managers will find you.'
+            ? tr('Free to join. It takes about a minute.')
+            : tr('This is how event managers will find you.')
       }
     >
       {isArtist && (
@@ -126,7 +127,7 @@ export default function RegisterScreen() {
               }}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel="Back to step 1"
+              accessibilityLabel={tr('Back to step 1')}
               className="h-8 w-8 items-center justify-center rounded-full border border-[#E6DADF] dark:border-white/15 active:opacity-70"
             >
               <InkIcon icon={ArrowLeft} size={15} />
@@ -141,7 +142,7 @@ export default function RegisterScreen() {
             />
           </View>
           <Text className="text-[11px] font-bold text-[#786C72] dark:text-[#A89BA1]">
-            Step {step} of 2
+            {tr('Step {0} of 2', step)}
           </Text>
         </View>
       )}
@@ -149,7 +150,7 @@ export default function RegisterScreen() {
       {showAccount && (
         <>
           <AuthField
-            label="Full name"
+            label={tr('Full name')}
             icon={User}
             value={fullName}
             onChangeText={setFullName}
@@ -158,10 +159,10 @@ export default function RegisterScreen() {
             returnKeyType="next"
             submitBehavior="submit"
             onSubmitEditing={() => emailRef.current?.focus()}
-            placeholder="e.g., Gurpreet Sandhu"
+            placeholder={tr('e.g., Gurpreet Sandhu')}
           />
           <AuthField
-            label="Email"
+            label={tr('Email')}
             icon={Mail}
             inputRef={emailRef}
             value={email}
@@ -177,7 +178,7 @@ export default function RegisterScreen() {
             placeholder="you@example.com"
           />
           <AuthField
-            label="Password"
+            label={tr('Password')}
             icon={Lock}
             password
             inputRef={passwordRef}
@@ -187,7 +188,7 @@ export default function RegisterScreen() {
             autoComplete="new-password"
             textContentType="newPassword"
             onSubmitEditing={isArtist ? handleNext : undefined}
-            placeholder="At least 6 characters"
+            placeholder={tr('At least 6 characters')}
           />
         </>
       )}
@@ -197,16 +198,16 @@ export default function RegisterScreen() {
           {isArtist && (
             <>
               <AuthField
-                label="Stage or band name (optional)"
+                label={tr('Stage or band name (optional)')}
                 icon={Mic2}
                 value={stageName}
                 onChangeText={setStageName}
-                placeholder="e.g., Sandhu Live"
-                hint="Leave empty to use your full name."
+                placeholder={tr('e.g., Sandhu Live')}
+                hint={tr('Leave empty to use your full name.')}
               />
               <SelectField
-                label="What do you do?"
-                placeholder="Choose a category"
+                label={tr('What do you do?')}
+                placeholder={tr('Choose a category')}
                 options={ARTIST_CATEGORIES}
                 selected={category ? [category] : []}
                 onChange={([next]) => {
@@ -217,8 +218,8 @@ export default function RegisterScreen() {
               {category !== '' && (
                 <SelectField
                   key={category}
-                  label={`${category} type`}
-                  placeholder="Choose one or more"
+                  label={tr('{0} type', tr(category))}
+                  placeholder={tr('Choose one or more')}
                   options={subcategoriesOf(category)}
                   selected={subcategories}
                   onChange={setSubcategories}
@@ -226,8 +227,8 @@ export default function RegisterScreen() {
                 />
               )}
               <SelectField
-                label="Events you perform at"
-                placeholder="Choose one or more"
+                label={tr('Events you perform at')}
+                placeholder={tr('Choose one or more')}
                 options={EVENT_TYPES}
                 selected={eventTypes}
                 onChange={setEventTypes}
@@ -236,14 +237,14 @@ export default function RegisterScreen() {
             </>
           )}
           <SelectField
-            label="Home city"
-            placeholder="Choose your city"
+            label={tr('Home city')}
+            placeholder={tr('Choose your city')}
             options={PUNJAB_CITIES}
             selected={[city]}
             onChange={([next]) => setCity(next)}
           />
           <AuthField
-            label="Phone number (optional)"
+            label={tr('Phone number (optional)')}
             icon={Phone}
             value={phone}
             onChangeText={setPhone}
@@ -255,12 +256,12 @@ export default function RegisterScreen() {
         </>
       )}
 
-      {errorMsg && <AuthError>{errorMsg}</AuthError>}
+      {errorMsg && <AuthError>{tr(errorMsg)}</AuthError>}
       {isArtist && step === 1 ? (
-        <AuthButton onPress={handleNext}>Continue</AuthButton>
+        <AuthButton onPress={handleNext}>{tr('Continue')}</AuthButton>
       ) : (
         <AuthButton disabled={submitting} onPress={() => void handleRegister()}>
-          {submitting ? 'Creating your account...' : 'Create account'}
+          {submitting ? tr('Creating your account...') : tr('Create account')}
         </AuthButton>
       )}
 

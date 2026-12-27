@@ -33,3 +33,8 @@ enabled = true
 [storage]
 enabled = true
 file_size_limit = "50MiB"
+
+# Called by the database's own timer, which has no sign-in. It takes no input and
+# only sends reminders that are due, once each.
+[functions.show-reminders]
+verify_jwt = false

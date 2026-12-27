@@ -112,11 +112,12 @@ export const POLICIES: Record<string, Policy> = {
         body: [
           [
             "Account details: name, email, password (stored in encrypted form), role, city, and a phone number if you choose to add one.",
-            "Artist profiles: stage name, category, bio, fees and packages, cities, photos, videos and availability.",
+            "Artist profiles: stage name, category, bio, fees and packages, cities, photos, videos, availability and the days marked as busy.",
             "Activity: booking requests and their venue, date, fee and notes; SOS alerts; shortlists; reviews; and chat messages.",
+            "Verification: if an artist asks for the verified badge, a photo of their ID and a short video of them.",
             "Device token: if you allow notifications, an identifier that lets us send alerts to your phone.",
           ],
-          "This website has no advertising or tracking cookies. It stores two small settings in your browser: your light or dark theme, and whether you have already seen the opening animation. The app also stores your sign-in so you stay logged in.",
+          "This website has no advertising or tracking cookies. It stores two small settings in your browser: your light or dark theme, and whether you have already seen the opening animation. The app also stores your sign-in, so you stay logged in, and your language.",
         ],
       },
       {
@@ -124,7 +125,9 @@ export const POLICIES: Record<string, Policy> = {
         body: [
           [
             "To run your account, bookings, chat and alerts.",
-            "To show artist profiles to hosts.",
+            "To show artist profiles to hosts, and which days an artist is free.",
+            "To check that artists asking for the verified badge are who they say they are.",
+            "To remind both sides of a confirmed show.",
             "To send SOS alerts to artists who match the request.",
             "To deal with problems, misuse and legal obligations.",
           ],
@@ -137,6 +140,8 @@ export const POLICIES: Record<string, Policy> = {
           [
             "Artist profiles are public, including completed events (type, city, date and any review). Phone numbers are not shown to other users.",
             "A host's profile is visible to artists they have a booking with.",
+            "Signed-in users can see which days an artist is busy or has a show, but not where or for whom.",
+            "ID photos and verification videos can be opened only by the artist and by our team members who check them. They are never shown on a profile.",
             "Chat messages are visible to the two people in the chat.",
             "An open SOS alert, including its venue and offer, is visible to artists.",
           ],
@@ -154,6 +159,7 @@ export const POLICIES: Record<string, Policy> = {
         heading: "How long we keep it",
         body: [
           "We keep your data while your account is open. When you delete it (Profile, then Delete account), we remove your profile, bookings, reviews, chats and uploads, except records we must keep by law or need for an open dispute.",
+          "ID photos and verification videos are deleted once we have checked them. We keep only the result.",
         ],
       },
       {

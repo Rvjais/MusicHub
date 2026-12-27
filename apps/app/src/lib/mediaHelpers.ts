@@ -1,5 +1,6 @@
 import * as VideoThumbnails from 'expo-video-thumbnails';
 import { Platform } from 'react-native';
+import { tr } from '@/lib/i18n';
 
 export async function generateVideoThumbnailUri(
   videoUri: string
@@ -91,12 +92,12 @@ export async function readValidatedUploadBuffer(
     const response = await fetch(uri);
     const buffer = await response.arrayBuffer();
     if (buffer.byteLength === 0) {
-      return { error: 'Selected media file is empty.' };
+      return { error: tr('Selected media file is empty.') };
     }
     if (buffer.byteLength > maxBytes) {
       const maxMb = Math.round(maxBytes / (1024 * 1024));
       return {
-        error: `Selected file is too large (max ${maxMb} MB allowed).`,
+        error: tr('Selected file is too large (max {0} MB allowed).', maxMb),
       };
     }
     return { buffer, size: buffer.byteLength };
@@ -105,7 +106,7 @@ export async function readValidatedUploadBuffer(
       error:
         err instanceof Error
           ? err.message
-          : 'Could not read selected media file.',
+          : tr('Could not read selected media file.'),
     };
   }
 }

@@ -10,6 +10,7 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { CONTENT_MAX_WIDTH, useAppTheme } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 interface AppHeaderProps {
   title: string;
@@ -62,7 +63,7 @@ export function AppHeader({
             <GlassPressable
               onPress={() => router.back()}
               accessibilityRole="button"
-              accessibilityLabel="Go back"
+              accessibilityLabel={tr('Go back')}
               style={{ width: 36, height: 36, flexShrink: 0 }}
               className="rounded-full bg-white dark:bg-[#2D2428] border border-[#ECE3E6] dark:border-white/10 items-center justify-center active:opacity-75"
             >
@@ -77,14 +78,14 @@ export function AppHeader({
               className={`font-display ${width < 340 ? "text-[15px]" : "text-base"} sm:text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3] tracking-tight`}
               numberOfLines={1}
             >
-              {title}
+              {tr(title)}
             </Text>
             {subtitle ? (
               <Text
                 className="mt-0.5 text-xs text-[#786C72] dark:text-[#A89BA1]"
                 numberOfLines={1}
               >
-                {subtitle}
+                {tr(subtitle)}
               </Text>
             ) : null}
           </View>
@@ -97,7 +98,7 @@ export function AppHeader({
               <Pressable
                 onPress={openProfile}
                 accessibilityRole="button"
-                accessibilityLabel="Open profile"
+                accessibilityLabel={tr('Open profile')}
                 style={{
                   width: 36,
                   height: 36,

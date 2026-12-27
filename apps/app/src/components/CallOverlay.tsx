@@ -11,6 +11,7 @@ import { formatDuration } from '@/lib/calls/format';
 import { canSwitchSpeaker } from '@/lib/calls/audio';
 import { isPhoneLocked } from '@/lib/push';
 import { shadow } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 const HEADER_HEIGHT = 64;
 
@@ -25,15 +26,15 @@ function useStatusText(view: CallView): string {
 
   switch (view.phase) {
     case 'incoming':
-      return 'MehfilAdda voice call';
+      return tr('MehfilAdda voice call');
     case 'outgoing':
-      return 'Calling...';
+      return tr('Calling...');
     case 'connecting':
-      return 'Connecting...';
+      return tr('Connecting...');
     case 'reconnecting':
-      return 'Reconnecting...';
+      return tr('Reconnecting...');
     case 'ended':
-      return view.note ?? 'Call ended';
+      return view.note ?? tr('Call ended');
     default:
       return formatDuration(Math.max(0, now - (view.since ?? now)));
   }
@@ -67,12 +68,12 @@ function RoundButton({
       <Button
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={tr(label)}
         className={`h-16 w-16 rounded-full items-center justify-center active:opacity-85 ${fill}`}
       >
         <Icon size={26} color={tone === 'plain' && on ? '#1C1418' : '#FFFFFF'} />
       </Button>
-      <Text className="text-xs font-semibold text-white/80">{label}</Text>
+      <Text className="text-xs font-semibold text-white/80">{tr(label)}</Text>
     </View>
   );
 }
@@ -92,11 +93,11 @@ function CallScreenBody({ view, onBack }: { view: CallView; onBack: () => void }
               <Pressable
                 onPress={onBack}
                 accessibilityRole="button"
-                accessibilityLabel="Back to the app"
+                accessibilityLabel={tr('Back to the app')}
                 className="h-11 flex-row items-center gap-1 rounded-full bg-white/15 pl-2.5 pr-4 active:opacity-80"
               >
                 <ChevronLeft size={20} color="#FFFFFF" />
-                <Text className="text-xs font-bold text-white">Back</Text>
+                <Text className="text-xs font-bold text-white">{tr('Back')}</Text>
               </Pressable>
             )}
           </View>
@@ -125,32 +126,34 @@ function CallScreenBody({ view, onBack }: { view: CallView; onBack: () => void }
               {person.name}
             </Text>
             <Text className="mt-2 text-sm font-medium text-white/75" accessibilityLiveRegion="polite">
-              {status}
+              {tr(status)}
             </Text>
             {view.note && phase !== 'ended' ? (
-              <Text className="mt-4 text-center text-sm leading-5 text-[#FFC9D3]">{view.note}</Text>
+              <Text className="mt-4 text-center text-sm leading-5 text-[#FFC9D3]">
+                {tr(view.note)}
+              </Text>
             ) : null}
           </View>
 
           <View className="flex-row justify-evenly" style={{ minHeight: 92 }}>
             {phase === 'incoming' && (
               <>
-                <RoundButton icon={PhoneOff} label="Decline" tone="end" onPress={() => void hangUp()} />
-                <RoundButton icon={Phone} label="Answer" tone="answer" onPress={() => void answer()} />
+                <RoundButton icon={PhoneOff} label={tr('Decline')} tone="end" onPress={() => void hangUp()} />
+                <RoundButton icon={Phone} label={tr('Answer')} tone="answer" onPress={() => void answer()} />
               </>
             )}
             {(phase === 'outgoing' || talking) && (
               <>
                 <RoundButton
                   icon={view.muted ? MicOff : Mic}
-                  label={view.muted ? 'Unmute' : 'Mute'}
+                  label={view.muted ? tr('Unmute') : tr('Mute')}
                   on={view.muted}
                   onPress={toggleMute}
                 />
                 {canSwitchSpeaker && (
-                  <RoundButton icon={Volume2} label="Speaker" on={view.loud} onPress={toggleLoud} />
+                  <RoundButton icon={Volume2} label={tr('Speaker')} on={view.loud} onPress={toggleLoud} />
                 )}
-                <RoundButton icon={PhoneOff} label="End" tone="end" onPress={() => void hangUp()} />
+                <RoundButton icon={PhoneOff} label={tr('End')} tone="end" onPress={() => void hangUp()} />
               </>
             )}
           </View>
@@ -176,7 +179,7 @@ function SmallButton({
       onPress={onPress}
       hitSlop={6}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={tr(label)}
       className={`rounded-full items-center justify-center active:opacity-80 ${className}`}
     >
       <Icon size={16} color="#FFFFFF" />
@@ -197,7 +200,7 @@ function IncomingPopup({ view, onOpen }: { view: CallView; onOpen: () => void })
       <Pressable
         onPress={onOpen}
         accessibilityRole="button"
-        accessibilityLabel={`${person.name} is calling. Open the call screen`}
+        accessibilityLabel={tr('{0} is calling. Open the call screen', person.name)}
         className="flex-1 flex-row items-center gap-3 active:opacity-80"
       >
         <View className="h-12 w-12 rounded-full overflow-hidden bg-[#E11D48]/40 items-center justify-center">
@@ -216,19 +219,19 @@ function IncomingPopup({ view, onOpen }: { view: CallView; onOpen: () => void })
             {person.name}
           </Text>
           <Text className="mt-0.5 text-xs text-white/75" numberOfLines={1}>
-            {status}
+            {tr(status)}
           </Text>
         </View>
       </Pressable>
       <SmallButton
         icon={PhoneOff}
-        label="Decline"
+        label={tr('Decline')}
         className="h-11 w-11 bg-[#E11D48]"
         onPress={() => void hangUp()}
       />
       <SmallButton
         icon={Phone}
-        label="Answer"
+        label={tr('Answer')}
         className="h-11 w-11 bg-[#10B981]"
         onPress={() => void answer()}
       />
@@ -251,25 +254,25 @@ function CallBar({ view, onOpen }: { view: CallView; onOpen: () => void }) {
         onPress={onOpen}
         disabled={ended}
         accessibilityRole="button"
-        accessibilityLabel={`Return to your call with ${view.person.name}`}
+        accessibilityLabel={tr('Return to your call with {0}', view.person.name)}
         className="h-9 flex-row items-center gap-2.5 pr-1 shrink"
       >
         <Phone size={15} color="#FFFFFF" />
         <Text className="text-xs font-bold text-white shrink" numberOfLines={1}>
-          {view.person.name} · {status}
+          {view.person.name} · {tr(status)}
         </Text>
       </Pressable>
       {!ended && (
         <>
           <SmallButton
             icon={view.muted ? MicOff : Mic}
-            label={view.muted ? 'Unmute' : 'Mute'}
+            label={view.muted ? tr('Unmute') : tr('Mute')}
             className={`h-9 w-9 ${view.muted ? 'bg-[#1C1418]' : 'bg-white/20'}`}
             onPress={toggleMute}
           />
           <SmallButton
             icon={PhoneOff}
-            label="End call"
+            label={tr('End call')}
             className="h-9 w-9 bg-[#E11D48]"
             onPress={() => void hangUp()}
           />

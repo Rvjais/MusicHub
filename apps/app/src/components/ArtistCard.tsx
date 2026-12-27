@@ -3,6 +3,7 @@ import React from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { formatINR, type ArtistListing } from '@showwale/shared';
 import { dropShadow } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 interface ArtistCardProps {
   artist: ArtistListing;
@@ -52,16 +53,14 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
           <View className="flex-row items-center gap-1.5">
             {artist.is_sos_available && (
               <View className="bg-[#F04E14] px-2.5 py-1 rounded-full">
-                <Text className="text-[11px] font-bold text-white">
-                  SOS Ready
-                </Text>
+                <Text className="text-[11px] font-bold text-white">{tr('SOS Ready')}</Text>
               </View>
             )}
             {reelCount > 0 && (
               <View className="bg-black/65 px-2.5 py-1 rounded-full flex-row items-center gap-1">
                 <Film size={11} color="#FFFFFF" />
                 <Text className="text-[11px] font-semibold text-white">
-                  {reelCount} {reelCount === 1 ? 'Reel' : 'Reels'}
+                  {reelCount} {reelCount === 1 ? tr('Reel') : tr('Reels')}
                 </Text>
               </View>
             )}
@@ -72,7 +71,7 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
             <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
               {artist.review_count > 0
                 ? Number(artist.rating_avg).toFixed(1)
-                : 'New'}
+                : tr('New')}
             </Text>
           </View>
         </View>
@@ -101,20 +100,19 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
 
             <View className="flex-row items-center gap-1.5 mt-0.5">
               <Text className="text-xs font-semibold text-[#E11D48] dark:text-[#FF8FA5]">
-                {artist.category}
+                {tr(artist.category)}
               </Text>
               <Text className="text-xs text-[#A89BA1] dark:text-[#786C72]">·</Text>
               <MapPin size={11} color="#786C72" />
               <Text className="text-xs text-[#786C72] dark:text-[#A89BA1]">
-                {artist.profile?.city || artist.cities_covered?.[0]} ·{' '}
-                {artist.experience_years} yrs exp
+                {tr('{0} · {1} yrs exp', tr(artist.profile?.city || artist.cities_covered?.[0]), artist.experience_years)}
               </Text>
             </View>
           </View>
         </View>
 
         <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] leading-5 mt-3" numberOfLines={2}>
-          {artist.bio || 'Available for live bookings.'}
+          {artist.bio || tr('Available for live bookings.')}
         </Text>
 
         {(artist.subcategories?.length ?? 0) > 0 && (
@@ -133,7 +131,7 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
               className="bg-[#F7F1F3] dark:bg-white/10 px-2.5 py-1 rounded-full"
             >
               <Text className="text-[11px] font-semibold text-[#594E54] dark:text-[#DACFD4]">
-                {ev}
+                {tr(ev)}
               </Text>
             </View>
           ))}
@@ -142,7 +140,7 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
         <View className="flex-row items-center justify-between border-t border-[#EEE5E8] dark:border-white/10 pt-3.5 mt-4">
           <View>
             <Text className="text-[11px] font-medium text-[#786C72] dark:text-[#A89BA1]">
-              Starting from
+              {tr('Starting from')}
             </Text>
             <Text className="font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
               {formatINR(artist.base_charge)}
@@ -150,7 +148,7 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
           </View>
 
           <View className="rounded-full bg-[#E11D48] px-4 py-2.5 flex-row items-center gap-1.5">
-            <Text className="text-xs font-bold text-white">View Profile</Text>
+            <Text className="text-xs font-bold text-white">{tr('View Profile')}</Text>
             <ArrowUpRight size={14} color="#FFFFFF" />
           </View>
         </View>

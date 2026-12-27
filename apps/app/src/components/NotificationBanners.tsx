@@ -3,13 +3,14 @@ import { CalendarCheck2, MessageSquareText, PhoneMissed, X, type LucideIcon } fr
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { Booking } from '@showwale/shared';
+import { formatINR, type Booking } from '@showwale/shared';
 import { useCalls } from '@/context/CallContext';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { showInBackground } from '@/lib/push/callAlerts';
 import { isOwnBookingChange } from '@/lib/push/notify';
 import { playSound } from '@/lib/sounds';
 import { shadow } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 interface Banner {
   key: string;
@@ -22,21 +23,31 @@ interface Banner {
 const isFresh = (at: string | null | undefined) =>
   Boolean(at) && Math.abs(Date.now() - new Date(at as string).getTime()) < 60_000;
 
-function describeBooking(booking: Booking, isArtist: boolean, isNew: boolean): [string, string] | null {
-  const what = `${booking.event_type} in ${booking.city}`;
+function describeBooking(
+  booking: Booking,
+  isArtist: boolean,
+  before: string | undefined
+): [string, string] | null {
+  const what = tr('{0} in {1}', tr(booking.event_type), tr(booking.city));
   const other = isArtist
     ? booking.manager?.full_name
     : booking.artist_portfolio?.stage_name || booking.artist?.full_name;
   const who = other ?? 'MehfilAdda';
   if (booking.status === 'pending') {
-    return isNew && isArtist ? ['New booking request', `${who} wants to book you: ${what}`] : null;
+    if (booking.artist_offer) {
+      if (isArtist) return null;
+      return [tr('New price offer'), tr('{0} asks {1}: {2}', who, formatINR(booking.artist_offer), what)];
+    }
+    if (!isArtist) return null;
+    if (before) return [tr('Price not accepted'), tr('{0} kept the first price: {1}', who, what)];
+    return [tr('New booking request'), tr('{0} wants to book you: {1}', who, what)];
   }
   if (booking.status === 'confirmed') {
-    if (booking.advance_paid) return isArtist ? ['Advance marked as paid', `${who}: ${what}`] : null;
-    return isArtist ? null : ['Booking confirmed', `${who} accepted: ${what}`];
+    if (booking.advance_paid) return isArtist ? [tr('Advance marked as paid'), `${who}: ${what}`] : null;
+    return [tr('Booking confirmed'), tr('{0} accepted: {1}', who, what)];
   }
-  if (booking.status === 'cancelled') return ['Booking cancelled', `${who}: ${what}`];
-  return ['Event completed', `${who}: ${what}`];
+  if (booking.status === 'cancelled') return [tr('Booking cancelled'), `${who}: ${what}`];
+  return [tr('Event completed'), `${who}: ${what}`];
 }
 
 /** Pop-ups inside the app for new messages, booking changes and missed calls. */
@@ -88,12 +99,12 @@ export function NotificationBanners() {
     }
 
     for (const booking of bookings) {
-      const state = `${booking.status}:${booking.advance_paid}`;
+      const state = `${booking.status}:${booking.advance_paid}:${booking.artist_offer ?? ''}`;
       const before = states.get(booking.id);
       states.set(booking.id, state);
       if (first || before === state || isOwnBookingChange(booking.id)) continue;
       if (before === undefined && !isFresh(booking.created_at)) continue;
-      const text = describeBooking(booking, isArtist, before === undefined);
+      const text = describeBooking(booking, isArtist, before);
       if (!text) continue;
       show(
         {
@@ -123,8 +134,8 @@ export function NotificationBanners() {
           {
             key: call.id,
             icon: PhoneMissed,
-            title: 'Missed call',
-            body: `${name} called you. Tap to call back.`,
+            title: tr('Missed call'),
+            body: tr('{0} called you. Tap to call back.', name),
             url,
           },
           `call-${call.id}`
@@ -166,17 +177,17 @@ export function NotificationBanners() {
             className="text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]"
             numberOfLines={1}
           >
-            {banner.title}
+            {tr(banner.title)}
           </Text>
           <Text className="mt-0.5 text-xs text-[#786C72] dark:text-[#A89BA1]" numberOfLines={2}>
-            {banner.body}
+            {tr(banner.body)}
           </Text>
         </View>
         <Pressable
           onPress={() => setBanner(null)}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Dismiss"
+          accessibilityLabel={tr('Dismiss')}
           className="h-8 w-8 rounded-full items-center justify-center"
         >
           <X size={15} color="#A89BA1" />

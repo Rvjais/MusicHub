@@ -7,8 +7,8 @@ import {
 } from 'lucide-react-native';
 import { GlassPressable } from '@/components/glass';
 import { InkIcon } from '@/components/InkIcon';
-import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import {
   formatEventDate,
   formatEventTime,
@@ -18,6 +18,7 @@ import {
   type UserRole,
 } from '@showwale/shared';
 import { dropShadow } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 interface BookingCardProps {
   booking: Booking;
@@ -25,7 +26,10 @@ interface BookingCardProps {
   hasReview?: boolean;
   hasArtistFeedback?: boolean;
   onChat: () => void;
-  onUpdateStatus?: (status: BookingStatus) => void;
+  /** Resolves with what went wrong, which the card then shows. */
+  onUpdateStatus?: (status: BookingStatus) => Promise<{ error?: string }>;
+  onMakeOffer?: (price: number) => Promise<{ error?: string }>;
+  onAnswerOffer?: (accept: boolean) => Promise<{ error?: string }>;
   onMarkAdvancePaid?: () => void;
   onTriggerSos?: () => void;
   onLeaveReview?: () => void;
@@ -69,22 +73,50 @@ export function BookingCard({
   hasArtistFeedback = false,
   onChat,
   onUpdateStatus,
+  onMakeOffer,
+  onAnswerOffer,
   onMarkAdvancePaid,
   onTriggerSos,
   onLeaveReview,
   onRateService,
 }: BookingCardProps) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [offering, setOffering] = useState(false);
+  const [offerText, setOfferText] = useState('');
+
+  const run = async (action: Promise<{ error?: string }>) => {
+    setBusy(true);
+    setError(null);
+    const res = await action;
+    setBusy(false);
+    if (res.error) setError(res.error);
+    return !res.error;
+  };
+  const changeStatus = (status: BookingStatus) => {
+    if (onUpdateStatus) void run(onUpdateStatus(status));
+  };
+  const sendOffer = async () => {
+    const price = Number(offerText.replace(/[^0-9]/g, ''));
+    if (!price || !onMakeOffer) {
+      setError(tr('Enter the price you want.'));
+      return;
+    }
+    if (await run(onMakeOffer(price))) setOffering(false);
+  };
+
+  const offer = booking.status === 'pending' ? booking.artist_offer : null;
   const style = STATUS_STYLES[booking.status] ?? STATUS_STYLES.pending;
   const counterpartyName =
     viewerRole === 'manager'
       ? booking.artist_portfolio?.stage_name ||
         booking.artist?.full_name ||
-        'Punjab Artist'
-      : booking.manager?.full_name || 'Event Manager';
+        tr('Punjab Artist')
+      : booking.manager?.full_name || tr('Event Manager');
   const counterpartyMeta =
     viewerRole === 'manager'
-      ? booking.artist_portfolio?.category || 'Live Performer'
-      : `Client · ${booking.manager?.city || booking.city}`;
+      ? tr(booking.artist_portfolio?.category || 'Live Performer')
+      : tr('Client · {0}', tr(booking.manager?.city || booking.city));
 
   return (
     <View
@@ -105,21 +137,19 @@ export function BookingCard({
             {booking.is_sos_booking && (
               <View className="bg-[#F04E14] px-2 py-0.5 rounded-full flex-row items-center gap-1">
                 <Radio size={10} color="#FFF" />
-                <Text className="text-[10px] font-bold text-white">
-                  SOS Claimed
-                </Text>
+                <Text className="text-[10px] font-bold text-white">{tr('SOS Claimed')}</Text>
               </View>
             )}
             {booking.advance_paid && (
               <View className="bg-[#ECFDF5] dark:bg-[#10B981]/15 border border-[#A7F3D0] dark:border-[#10B981]/40 px-2 py-0.5 rounded-full">
                 <Text className="text-[10px] font-bold text-[#047857] dark:text-[#6EE7B7]">
-                  Advance Paid
+                  {tr('Advance Paid')}
                 </Text>
               </View>
             )}
           </View>
           <Text className="text-xs font-medium text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-            {counterpartyMeta} · {booking.event_type}
+            {counterpartyMeta} · {tr(booking.event_type)}
           </Text>
         </View>
 
@@ -127,7 +157,7 @@ export function BookingCard({
           className={`px-2.5 py-1 rounded-full border ${style.bg} ${style.border}`}
         >
           <Text className={`text-[11px] font-bold ${style.text}`}>
-            {style.label}
+            {tr(style.label)}
           </Text>
         </View>
       </View>
@@ -143,7 +173,7 @@ export function BookingCard({
         <View className="flex-row items-center gap-2">
           <MapPin size={14} color="#786C72" />
           <Text className="text-xs text-[#594E54] dark:text-[#DACFD4] flex-1" numberOfLines={2}>
-            {booking.venue_address}, {booking.city}
+            {booking.venue_address}, {tr(booking.city)}
           </Text>
         </View>
         {booking.notes ? (
@@ -153,12 +183,87 @@ export function BookingCard({
         ) : null}
       </View>
 
+      {offer ? (
+        <View className="mt-3 rounded-2xl border border-[#FFE08A] dark:border-[#FCB404]/40 bg-[#FFF8E1] dark:bg-[#FCB404]/15 p-3.5">
+          <Text className="text-sm font-bold text-[#1C1418] dark:text-[#F7F1F3]">
+            {viewerRole === 'manager'
+              ? tr('{0} asks for {1}', counterpartyName, formatINR(offer))
+              : tr('You asked for {0}', formatINR(offer))}
+          </Text>
+          <Text className="mt-0.5 text-xs text-[#8A5200] dark:text-[#FFD45E]">
+            {viewerRole === 'manager'
+              ? tr('Accepting confirms the booking at this price.')
+              : tr('Waiting for the event manager to answer.')}
+          </Text>
+          {viewerRole === 'manager' && onAnswerOffer && (
+            <View className="mt-3 flex-row flex-wrap gap-2">
+              <GlassPressable
+                disabled={busy}
+                onPress={() => void run(onAnswerOffer(true))}
+                className="rounded-full bg-[#E11D48] px-4 py-2.5 active:opacity-80"
+              >
+                <Text className="text-xs font-bold text-white">
+                  {tr('Accept {0}', formatINR(offer))}
+                </Text>
+              </GlassPressable>
+              <Pressable
+                disabled={busy}
+                onPress={() => void run(onAnswerOffer(false))}
+                accessibilityRole="button"
+                className="rounded-full border border-[#ECE3E6] dark:border-white/10 bg-white dark:bg-[#2D2428] px-4 py-2.5 active:opacity-80"
+              >
+                <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
+                  {tr('Keep {0}', formatINR(booking.agreed_price))}
+                </Text>
+              </Pressable>
+            </View>
+          )}
+        </View>
+      ) : null}
+
+      {offering && booking.status === 'pending' && (
+        <View className="mt-3">
+          <Text className="mb-1.5 text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
+            {tr('Your price (₹)')}
+          </Text>
+          <View className="flex-row gap-2">
+            <TextInput
+              value={offerText}
+              onChangeText={setOfferText}
+              keyboardType="number-pad"
+              autoFocus
+              accessibilityLabel={tr('Your price')}
+              placeholder={String(booking.agreed_price)}
+              placeholderTextColor="#A89BA1"
+              onSubmitEditing={() => void sendOffer()}
+              className="min-w-0 flex-1 rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3]"
+            />
+            <GlassPressable
+              disabled={busy}
+              onPress={() => void sendOffer()}
+              className="justify-center rounded-full bg-[#E11D48] px-4 active:opacity-80"
+            >
+              <Text className="text-xs font-bold text-white">{tr('Send price')}</Text>
+            </GlassPressable>
+          </View>
+        </View>
+      )}
+
+      {error && (
+        <Text
+          accessibilityRole="alert"
+          className="mt-3 text-xs font-semibold text-[#C2390A] dark:text-[#FFAE8C]"
+        >
+          {tr(error)}
+        </Text>
+      )}
+
       {/* Fee + actions: the buttons wrap onto extra rows on narrow phones
           instead of running off the card. */}
       <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2.5 mt-3 pt-3 border-t border-white/60 dark:border-white/10">
         <View className="shrink-0">
           <Text className="text-[11px] font-medium text-[#786C72] dark:text-[#A89BA1]">
-            Agreed Fee
+            {booking.status === 'pending' ? tr('Price in the request') : tr('Agreed Fee')}
           </Text>
           <Text className="font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
             {formatINR(booking.agreed_price)}
@@ -174,7 +279,9 @@ export function BookingCard({
             className="flex-row items-center gap-1.5 rounded-full bg-white dark:bg-[#2D2428] border border-[#ECE3E6] dark:border-white/10 px-3.5 py-2 active:opacity-80"
           >
             <InkIcon icon={MessageSquare} size={13} />
-            <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">Chat</Text>
+            <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
+              {tr('Chat')}
+            </Text>
           </GlassPressable>
 
           {viewerRole === 'artist' &&
@@ -182,18 +289,33 @@ export function BookingCard({
             onUpdateStatus && (
               <>
                 <GlassPressable
-                  onPress={() => onUpdateStatus('cancelled')}
+                  onPress={() => changeStatus('cancelled')}
                   className="rounded-full bg-white dark:bg-[#2D2428] border border-[#ECE3E6] dark:border-white/10 px-3.5 py-2 active:opacity-80"
                 >
                   <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
-                    Decline
+                    {tr('Decline')}
                   </Text>
                 </GlassPressable>
+                {onMakeOffer && (
+                  <Pressable
+                    onPress={() => {
+                      setError(null);
+                      setOffering((v) => !v);
+                    }}
+                    accessibilityRole="button"
+                    className="rounded-full border border-[#FFC9D3] dark:border-[#E11D48]/40 bg-[#FFF0F3] dark:bg-[#E11D48]/20 px-3.5 py-2 active:opacity-80"
+                  >
+                    <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
+                      {offer ? tr('Change my price') : tr('Ask a different price')}
+                    </Text>
+                  </Pressable>
+                )}
                 <GlassPressable
-                  onPress={() => onUpdateStatus('confirmed')}
+                  disabled={busy}
+                  onPress={() => changeStatus('confirmed')}
                   className="rounded-full bg-[#E11D48] px-3.5 py-2 active:opacity-80"
                 >
-                  <Text className="text-xs font-bold text-white">Accept</Text>
+                  <Text className="text-xs font-bold text-white">{tr('Accept')}</Text>
                 </GlassPressable>
               </>
             )}
@@ -202,10 +324,10 @@ export function BookingCard({
             booking.status === 'confirmed' &&
             onUpdateStatus && (
               <GlassPressable
-                onPress={() => onUpdateStatus('completed')}
+                onPress={() => changeStatus('completed')}
                 className="rounded-full bg-[#1C1418] dark:bg-[#43393E] px-3.5 py-2 active:opacity-80"
               >
-                <Text className="text-xs font-bold text-white">Complete</Text>
+                <Text className="text-xs font-bold text-white">{tr('Complete')}</Text>
               </GlassPressable>
             )}
 
@@ -218,16 +340,16 @@ export function BookingCard({
                     className="flex-row items-center gap-1 rounded-full bg-[#F04E14] px-3.5 py-2 active:opacity-80"
                   >
                     <Radio size={12} color="#FFF" />
-                    <Text className="text-xs font-bold text-white">SOS</Text>
+                    <Text className="text-xs font-bold text-white">{tr('SOS')}</Text>
                   </GlassPressable>
                 )}
                 {onUpdateStatus && (
                   <GlassPressable
-                    onPress={() => onUpdateStatus('cancelled')}
+                    onPress={() => changeStatus('cancelled')}
                     className="rounded-full bg-white dark:bg-[#2D2428] border border-[#ECE3E6] dark:border-white/10 px-3 py-2 active:opacity-80"
                   >
                     <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
-                      Cancel
+                      {tr('Cancel')}
                     </Text>
                   </GlassPressable>
                 )}
@@ -243,7 +365,7 @@ export function BookingCard({
                 className="rounded-full bg-[#ECFDF5] dark:bg-[#10B981]/15 border border-[#A7F3D0] dark:border-[#10B981]/40 px-3 py-2 active:opacity-80"
               >
                 <Text className="text-xs font-bold text-[#047857] dark:text-[#6EE7B7]">
-                  Mark Advance Paid
+                  {tr('Mark Advance Paid')}
                 </Text>
               </Pressable>
             )}
@@ -252,10 +374,10 @@ export function BookingCard({
             booking.status === 'confirmed' &&
             onUpdateStatus && (
               <GlassPressable
-                onPress={() => onUpdateStatus('completed')}
+                onPress={() => changeStatus('completed')}
                 className="rounded-full bg-[#1C1418] dark:bg-[#43393E] px-3 py-2 active:opacity-80"
               >
-                <Text className="text-xs font-bold text-white">Complete</Text>
+                <Text className="text-xs font-bold text-white">{tr('Complete')}</Text>
               </GlassPressable>
             )}
 
@@ -268,7 +390,7 @@ export function BookingCard({
                 className="flex-row items-center gap-1 rounded-full bg-[#E11D48] px-3.5 py-2 active:opacity-80"
               >
                 <Star size={12} color="#FFFFFF" fill="#FFFFFF" />
-                <Text className="text-xs font-bold text-white">Review</Text>
+                <Text className="text-xs font-bold text-white">{tr('Review')}</Text>
               </GlassPressable>
             )}
 
@@ -293,7 +415,7 @@ export function BookingCard({
                     hasArtistFeedback ? 'text-[#E11D48] dark:text-[#FF8FA5]' : 'text-white'
                   }`}
                 >
-                  {hasArtistFeedback ? 'Edit Feedback' : 'Rate & Feedback'}
+                  {hasArtistFeedback ? tr('Edit Feedback') : tr('Rate & Feedback')}
                 </Text>
               </GlassPressable>
             )}

@@ -3,6 +3,7 @@ import { Linking, Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { ACTIVE_SOCIAL_LINKS, type SocialPlatform } from '@showwale/shared';
 import { shadow, useAppTheme } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 const PHONE =
   'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z';
@@ -87,10 +88,10 @@ export function SocialLinks() {
       style={shadow.md}
     >
       <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-        Follow MehfilAdda
+        {tr('Follow MehfilAdda')}
       </Text>
       <Text className="mt-1 text-xs text-[#786C72] dark:text-[#A89BA1] leading-5">
-        Stage reels, new artists and event updates.
+        {tr('Stage reels, new artists and event updates.')}
       </Text>
 
       <View className="mt-3.5 flex-row flex-wrap gap-2.5">
@@ -99,8 +100,8 @@ export function SocialLinks() {
             key={link.platform}
             onPress={() => void Linking.openURL(link.url).catch(() => undefined)}
             accessibilityRole="link"
-            accessibilityLabel={`MehfilAdda on ${link.label}`}
-            accessibilityHint="Opens outside the app"
+            accessibilityLabel={tr('MehfilAdda on {0}', tr(link.label))}
+            accessibilityHint={tr('Opens outside the app')}
             hitSlop={4}
             className="h-11 w-11 items-center justify-center rounded-full border border-[#FFC9D3] dark:border-[#E11D48]/40 bg-[#FFF0F3] dark:bg-[#E11D48]/20 active:opacity-75"
           >

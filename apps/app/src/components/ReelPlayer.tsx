@@ -34,6 +34,7 @@ import {
 } from '@showwale/shared';
 import { useCoversApp } from '@/lib/calls/covering';
 import { GlassPressable } from '@/components/glass';
+import { tr } from '@/lib/i18n';
 
 export interface ArtistReelItem {
   id: string;
@@ -246,7 +247,7 @@ export function ReelVideoCard({
             {muted ? (
               <>
                 <VolumeX size={16} color="#FFFFFF" />
-                <Text className="text-[11px] font-bold text-white">Sound</Text>
+                <Text className="text-[11px] font-bold text-white">{tr('Sound')}</Text>
               </>
             ) : (
               <Volume2 size={18} color="#FFFFFF" />
@@ -287,7 +288,7 @@ export function ReelVideoCard({
             )}
           </View>
           <View className="bg-[#E11D48] rounded-full px-1.5 py-0.5 -mt-2 border border-white">
-            <Text className="text-[9px] font-extrabold text-white">VIEW</Text>
+            <Text className="text-[9px] font-extrabold text-white">{tr('VIEW')}</Text>
           </View>
         </Pressable>
 
@@ -307,7 +308,7 @@ export function ReelVideoCard({
               />
             </View>
             <Text className="text-[10px] font-semibold text-white mt-1">
-              {isSaved ? 'Saved' : 'Save'}
+              {isSaved ? tr('Saved') : tr('Save')}
             </Text>
           </Pressable>
         )}
@@ -316,9 +317,7 @@ export function ReelVideoCard({
           <View className="h-11 w-11 rounded-full bg-white/20 border border-white/25 items-center justify-center">
             <MessageSquare size={18} color="#FFFFFF" />
           </View>
-          <Text className="text-[10px] font-semibold text-white mt-1">
-            Chat
-          </Text>
+          <Text className="text-[10px] font-semibold text-white mt-1">{tr('Chat')}</Text>
         </Pressable>
 
         <View className="gap-1.5 mt-1">
@@ -363,25 +362,25 @@ export function ReelVideoCard({
         <View className="flex-row flex-wrap items-center gap-2 mb-2">
           <View className="rounded-full bg-white/15 border border-white/20 px-2.5 py-0.5">
             <Text className="text-[11px] font-semibold text-white">
-              {reel.artist.category}
+              {tr(reel.artist.category)}
             </Text>
           </View>
           <View className="flex-row items-center gap-1">
             <MapPin size={11} color="#DACFD4" />
             <Text className="text-[11px] font-medium text-stone-200">
-              {reel.artist.profile?.city || 'Punjab'}
+              {tr(reel.artist.profile?.city || 'Punjab')}
             </Text>
           </View>
           <View className="rounded-full bg-[#E11D48] px-2.5 py-0.5">
             <Text className="text-[11px] font-bold text-white">
-              {formatINR(reel.artist.base_charge)} base
+              {tr('{0} base', formatINR(reel.artist.base_charge))}
             </Text>
           </View>
         </View>
 
         {reel.media.title ? (
           <Text className="text-xs text-stone-200 mb-3" numberOfLines={2}>
-            {reel.media.title}
+            {tr(reel.media.title)}
           </Text>
         ) : null}
 
@@ -391,9 +390,7 @@ export function ReelVideoCard({
             className="flex-row items-center gap-1.5 rounded-full bg-white px-4 py-2.5 active:opacity-85"
           >
             <UserRound size={14} color="#1C1418" />
-            <Text className="text-xs font-bold text-[#1C1418]">
-              View Profile
-            </Text>
+            <Text className="text-xs font-bold text-[#1C1418]">{tr('View Profile')}</Text>
           </Pressable>
 
           <GlassPressable
@@ -401,7 +398,7 @@ export function ReelVideoCard({
             className="flex-row items-center gap-1.5 rounded-full bg-[#E11D48] px-4 py-2.5 active:opacity-90"
           >
             <CalendarCheck size={14} color="#FFFFFF" />
-            <Text className="text-xs font-bold text-white">Book Artist</Text>
+            <Text className="text-xs font-bold text-white">{tr('Book Artist')}</Text>
           </GlassPressable>
         </View>
       </View>
@@ -454,7 +451,7 @@ export function InlineReelModal({
               className="text-xs font-bold text-white flex-1 pr-3"
               numberOfLines={1}
             >
-              {title || 'Stage Reel'}
+              {tr(title || tr('Stage Reel'))}
             </Text>
             <Pressable
               onPress={onClose}
@@ -476,16 +473,14 @@ export function InlineReelModal({
             ) : (
               <View className="p-6 items-center">
                 <Text className="text-xs text-stone-300 text-center mb-4">
-                  This reel is hosted on an external platform.
+                  {tr('This reel is hosted on an external platform.')}
                 </Text>
                 {videoUrl ? (
                   <GlassPressable
                     onPress={() => void Linking.openURL(videoUrl)}
                     className="rounded-full bg-[#E11D48] px-5 py-2.5"
                   >
-                    <Text className="text-xs font-bold text-white">
-                      Open Video Link
-                    </Text>
+                    <Text className="text-xs font-bold text-white">{tr('Open Video Link')}</Text>
                   </GlassPressable>
                 ) : null}
               </View>

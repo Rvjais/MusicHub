@@ -17,11 +17,12 @@ import { playSound } from '@/lib/sounds';
 setNotificationHandler({
   // Asked only while the app is on screen. Whatever the server sends then is
   // already shown by the app itself (banners, call screen, SOS pop-up), except
-  // an SOS sent to an event manager, who has no pop-up for it.
+  // an SOS sent to an event manager and messages marked `always`.
   handleNotification: async ({ request }) => {
     const show =
       (request.trigger as { type?: string } | null)?.type !== 'push' ||
-      request.content.data?.audience === 'manager';
+      request.content.data?.audience === 'manager' ||
+      request.content.data?.always === '1';
     return {
       shouldShowBanner: show,
       shouldShowList: show,

@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import type { ArtistPortfolio, Profile } from '@showwale/shared';
 import { GlassPressable } from '@/components/glass';
 import { dropShadow, palette, radius } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 interface ProfileCompletenessMeterProps {
   profile: Profile | null;
@@ -39,39 +40,39 @@ export function ProfileCompletenessMeter({
     const hasImage = media.some((m) => m.type === 'image');
     const hasReel = media.some((m) => m.type === 'video');
     const list: Step[] = [
-      { key: 'avatar', label: 'Add a profile photo', done: Boolean(profile?.avatar_url) },
+      { key: 'avatar', label: tr('Add a profile photo'), done: Boolean(profile?.avatar_url) },
       {
         key: 'subcategories',
-        label: 'Say exactly what you perform',
+        label: tr('Say exactly what you perform'),
         done: (portfolio?.subcategories?.length ?? 0) >= 1,
       },
       {
         key: 'bio',
-        label: 'Write a short bio',
+        label: tr('Write a short bio'),
         done: (portfolio?.bio?.trim().length ?? 0) >= 40,
       },
       {
         key: 'price',
-        label: 'Set your base price',
+        label: tr('Set your base price'),
         done: (portfolio?.base_charge ?? 0) > 0,
       },
       {
         key: 'tiers',
-        label: 'Add a pricing package',
+        label: tr('Add a pricing package'),
         done: (portfolio?.pricing_tiers?.length ?? 0) >= 1,
       },
       {
         key: 'events',
-        label: 'Pick the events you play',
+        label: tr('Pick the events you play'),
         done: (portfolio?.event_types?.length ?? 0) >= 1,
       },
       {
         key: 'cities',
-        label: 'List cities you cover',
+        label: tr('List cities you cover'),
         done: (portfolio?.cities_covered?.length ?? 0) >= 1,
       },
-      { key: 'photo', label: 'Upload a stage photo', done: hasImage },
-      { key: 'reel', label: 'Add at least one Reel', done: hasReel },
+      { key: 'photo', label: tr('Upload a stage photo'), done: hasImage },
+      { key: 'reel', label: tr('Add at least one Reel'), done: hasReel },
     ];
     const doneCount = list.filter((s) => s.done).length;
     return {
@@ -99,7 +100,7 @@ export function ProfileCompletenessMeter({
             <Sparkles size={14} color={palette.gold} />
           </View>
           <Text className="font-display text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-            Complete your artist profile
+            {tr('Complete your artist profile')}
           </Text>
         </View>
         <Text className="font-display text-lg font-extrabold text-[#E11D48] dark:text-[#FF8FA5]">
@@ -108,7 +109,7 @@ export function ProfileCompletenessMeter({
       </View>
 
       <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mb-3">
-        Event Managers look for Reels, photos and clear pricing before they book.
+        {tr('Event Managers look for Reels, photos and clear pricing before they book.')}
       </Text>
 
       {/* Progress bar */}
@@ -143,7 +144,7 @@ export function ProfileCompletenessMeter({
                     : 'font-semibold text-[#594E54] dark:text-[#DACFD4]'
                 }`}
               >
-                {s.label}
+                {tr(s.label)}
               </Text>
             </View>
           ))}
@@ -155,7 +156,7 @@ export function ProfileCompletenessMeter({
         className="rounded-full bg-[#E11D48] py-3 flex-row items-center justify-center gap-2 active:opacity-90"
         accessibilityRole="button"
         accessibilityLabel={
-          firstMissing ? `Next: ${firstMissing.label}` : 'Edit portfolio'
+          firstMissing ? tr('Next: {0}', tr(firstMissing.label)) : tr('Edit portfolio')
         }
         style={dropShadow({
           shadowColor: palette.brandStrong,
@@ -165,7 +166,7 @@ export function ProfileCompletenessMeter({
         })}
       >
         <Text className="text-xs font-bold text-white">
-          {firstMissing ? `Next: ${firstMissing.label}` : 'Finish your profile'}
+          {firstMissing ? tr('Next: {0}', tr(firstMissing.label)) : tr('Finish your profile')}
         </Text>
         <ArrowRight size={15} color="#FFFFFF" />
       </GlassPressable>

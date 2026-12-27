@@ -29,6 +29,8 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { GlassPressable } from '@/components/glass';
 import { FormScrollView } from '@/components/keyboard';
 import { shadow, useResponsive } from '@/theme/glass';
+import { LanguagePicker } from '@/components/LanguagePicker';
+import { tr } from '@/lib/i18n';
 
 const SIDES = {
   artist: {
@@ -104,15 +106,18 @@ export function AuthScreen({
           </View>
 
           <View className={wide ? 'flex-1 justify-center p-10' : 'p-5 pt-6'}>
+            <View className="mb-4">
+              <LanguagePicker />
+            </View>
             <Text
               accessibilityRole="header"
               className={`font-display text-2xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3] ${subtitle ? '' : 'mb-5'}`}
             >
-              {title}
+              {tr(title)}
             </Text>
             {subtitle && (
               <Text className="mt-1 mb-5 text-sm leading-5 text-[#786C72] dark:text-[#A89BA1]">
-                {subtitle}
+                {tr(subtitle)}
               </Text>
             )}
             {children}
@@ -147,7 +152,9 @@ export function AuthField({
 
   return (
     <View className="mb-3.5">
-      <Text className="mb-1.5 text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">{label}</Text>
+      <Text className="mb-1.5 text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
+        {tr(label)}
+      </Text>
       <View
         className={`flex-row items-center rounded-2xl border bg-white dark:bg-white/[0.07] pl-4 ${
           focused ? 'border-[#E11D48]' : 'border-[#E6DADF] dark:border-white/15'
@@ -156,7 +163,7 @@ export function AuthField({
         <Icon size={17} color={focused ? '#E11D48' : '#A89BA1'} />
         <TextInput
           ref={inputRef}
-          accessibilityLabel={label}
+          accessibilityLabel={tr(label)}
           placeholderTextColor="#A89BA1"
           secureTextEntry={password && !shown}
           {...input}
@@ -169,14 +176,14 @@ export function AuthField({
           <Pressable
             onPress={() => setShown((v) => !v)}
             accessibilityRole="button"
-            accessibilityLabel={shown ? 'Hide password' : 'Show password'}
+            accessibilityLabel={shown ? tr('Hide password') : tr('Show password')}
             className="px-4 py-3.5 active:opacity-60"
           >
             <EyeIcon size={17} color="#A89BA1" />
           </Pressable>
         )}
       </View>
-      {hint && <Text className="mt-1 text-[11px] text-[#786C72] dark:text-[#A89BA1]">{hint}</Text>}
+      {hint && <Text className="mt-1 text-[11px] text-[#786C72] dark:text-[#A89BA1]">{tr(hint)}</Text>}
     </View>
   );
 }
@@ -235,7 +242,7 @@ export function AuthFooter({
     <>
       <View className="mt-3 flex-row flex-wrap items-center justify-center gap-x-1.5">
         <Text className="text-xs text-[#786C72] dark:text-[#A89BA1]">
-          {signingIn ? 'New to MehfilAdda?' : 'Already have an account?'}
+          {signingIn ? tr('New to MehfilAdda?') : tr('Already have an account?')}
         </Text>
         <Link
           href={{ pathname: signingIn ? '/register' : '/login', params: { role } }}
@@ -244,7 +251,7 @@ export function AuthFooter({
         >
           <Pressable hitSlop={10} accessibilityRole="link" className="py-2">
             <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-              {signingIn ? 'Create an account' : 'Sign in'}
+              {signingIn ? tr('Create an account') : tr('Sign in')}
             </Text>
           </Pressable>
         </Link>
@@ -259,8 +266,7 @@ export function AuthFooter({
       >
         <OtherIcon size={16} color="#E11D48" />
         <Text className="text-sm font-bold text-[#1C1418] dark:text-[#F7F1F3]">
-          {signingIn ? 'Sign in' : 'Sign up'} as an{' '}
-          {other === 'artist' ? 'Artist' : 'Event Manager'}
+          {tr('{0} as an {1}', signingIn ? tr('Sign in') : tr('Sign up'), other === 'artist' ? tr('Artist') : tr('Event Manager'))}
         </Text>
       </Pressable>
     </>

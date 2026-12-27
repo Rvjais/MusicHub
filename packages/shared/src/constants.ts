@@ -128,10 +128,29 @@ export function formatINR(amount: number): string {
   return `₹${num.toLocaleString('en-IN')}`;
 }
 
+/** Starts with Sunday and January, like Date does. */
+export interface DateWords {
+  weekdays: readonly string[];
+  months: readonly string[];
+}
+
+let dateLocale = 'en-IN';
+let dateWords: DateWords | null = null;
+
+/** The language dates are written in. Pass the words for one that browsers don't know. */
+export function setDateLocale(locale: string, words: DateWords | null = null): void {
+  dateLocale = locale;
+  dateWords = words;
+}
+
 export function formatEventDate(isoString: string): string {
   const d = new Date(isoString);
   if (Number.isNaN(d.getTime())) return isoString;
-  return d.toLocaleDateString('en-IN', {
+  if (dateWords) {
+    const { weekdays, months } = dateWords;
+    return `${weekdays[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  }
+  return d.toLocaleDateString(dateLocale, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -142,10 +161,21 @@ export function formatEventDate(isoString: string): string {
 export function formatEventTime(isoString: string): string {
   const d = new Date(isoString);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleTimeString('en-IN', {
+  return d.toLocaleTimeString(dateLocale, {
     hour: 'numeric',
     minute: '2-digit',
   });
+}
+
+export function formatMonth(date: Date): string {
+  if (dateWords) return `${dateWords.months[date.getMonth()]} ${date.getFullYear()}`;
+  return date.toLocaleDateString(dateLocale, { month: 'long', year: 'numeric' });
+}
+
+/** The calendar day of a date where the person is, as YYYY-MM-DD. */
+export function toDayKey(date: Date): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 }
 
 export function formatRelativeTime(isoString: string): string {

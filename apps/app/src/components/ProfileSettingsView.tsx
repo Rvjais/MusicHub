@@ -1,8 +1,10 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import {
+  BadgeCheck,
   Camera,
   CheckCircle2,
+  ChevronRight,
   LogOut,
   MapPin,
   Trash2,
@@ -10,6 +12,7 @@ import {
 import { GlassPressable } from '@/components/glass';
 import { InkIcon } from '@/components/InkIcon';
 import { NotificationSettingsCard } from '@/components/NotificationSettingsCard';
+import { LanguagePicker } from '@/components/LanguagePicker';
 import { SocialLinks } from '@/components/SocialLinks';
 import React, { useState } from 'react';
 import {
@@ -23,8 +26,10 @@ import { PUNJAB_CITIES, getInitials, type Profile } from '@showwale/shared';
 import { AppHeader } from '@/components/AppHeader';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { CONTENT_MAX_WIDTH, shadow, useTabBarSpace } from '@/theme/glass';
+import { useIsAdmin } from '@/lib/verification';
 import { SelectField } from '@/components/SelectField';
 import { FormScrollView } from '@/components/keyboard';
+import { tr } from '@/lib/i18n';
 
 function ProfileForm({
   profile,
@@ -43,6 +48,8 @@ function ProfileForm({
   onDeleteAccount: () => Promise<{ error?: string }>;
 }) {
   const tabBarSpace = useTabBarSpace();
+  const router = useRouter();
+  const isAdmin = useIsAdmin(profile?.id);
   const [fullName, setFullName] = useState(profile?.full_name ?? '');
   const [phone, setPhone] = useState(profile?.phone ?? '');
   const [city, setCity] = useState(profile?.city ?? 'Ludhiana');
@@ -70,7 +77,7 @@ function ProfileForm({
     if (!perm.granted) {
       setFeedback({
         ok: false,
-        msg: 'Photo library permission is needed to update your profile picture.',
+        msg: tr('Photo library permission is needed to update your profile picture.'),
       });
       return;
     }
@@ -94,7 +101,7 @@ function ProfileForm({
     setFeedback(
       res.error
         ? { ok: false, msg: res.error }
-        : { ok: true, msg: 'Profile photo updated!' }
+        : { ok: true, msg: tr('Profile photo updated!') }
     );
   };
 
@@ -113,7 +120,7 @@ function ProfileForm({
     setFeedback(
       res.error
         ? { ok: false, msg: res.error }
-        : { ok: true, msg: 'Profile details saved.' }
+        : { ok: true, msg: tr('Profile details saved.') }
     );
   };
 
@@ -157,17 +164,17 @@ function ProfileForm({
               <View className="self-start rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 px-2.5 py-0.5 mb-1">
                 <Text className="text-[11px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
                   {profile?.role === 'artist'
-                    ? 'Performing Artist'
-                    : 'Event Manager'}
+                    ? tr('Performing Artist')
+                    : tr('Event Manager')}
                 </Text>
               </View>
               <Text className="font-display text-xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                {profile?.full_name || 'MehfilAdda Member'}
+                {profile?.full_name || tr('MehfilAdda Member')}
               </Text>
               <View className="flex-row items-center gap-1.5 mt-0.5">
                 <MapPin size={12} color="#786C72" />
                 <Text className="text-xs font-medium text-[#786C72] dark:text-[#A89BA1]">
-                  {profile?.city || 'Punjab'}
+                  {tr(profile?.city || 'Punjab')}
                 </Text>
               </View>
             </View>
@@ -180,7 +187,7 @@ function ProfileForm({
           >
             <InkIcon icon={Camera} size={14} />
             <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
-              {uploadingPhoto ? 'Uploading Photo...' : 'Change Profile Picture'}
+              {uploadingPhoto ? tr('Uploading Photo...') : tr('Change Profile Picture')}
             </Text>
           </Pressable>
         </View>
@@ -190,22 +197,22 @@ function ProfileForm({
           style={shadow.md}
         >
           <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mb-4">
-            Personal Details
+            {tr('Personal Details')}
           </Text>
 
           <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
-            Full Name
+            {tr('Full Name')}
           </Text>
           <TextInput
             value={fullName}
             onChangeText={setFullName}
-            placeholder="e.g., Harpreet Singh Gill"
+            placeholder={tr('e.g., Harpreet Singh Gill')}
             placeholderTextColor="#A89BA1"
             className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
           />
 
           <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
-            Phone Number (India)
+            {tr('Phone Number (India)')}
           </Text>
           <TextInput
             value={phone}
@@ -217,8 +224,8 @@ function ProfileForm({
           />
 
           <SelectField
-            label="Home city"
-            placeholder="Choose a city"
+            label={tr('Home city')}
+            placeholder={tr('Choose a city')}
             options={PUNJAB_CITIES}
             selected={[city]}
             onChange={([next]) => setCity(next)}
@@ -241,7 +248,7 @@ function ProfileForm({
                   feedback.ok ? 'text-[#047857] dark:text-[#6EE7B7]' : 'text-[#C2390A] dark:text-[#FFAE8C]'
                 }`}
               >
-                {feedback.msg}
+                {tr(feedback.msg)}
               </Text>
             </View>
           )}
@@ -252,9 +259,34 @@ function ProfileForm({
             className="rounded-full bg-[#1C1418] dark:bg-[#43393E] py-3.5 items-center active:opacity-85"
           >
             <Text className="text-xs font-bold text-white">
-              {saving ? 'Saving...' : 'Save Account Details'}
+              {saving ? tr('Saving...') : tr('Save Account Details')}
             </Text>
           </GlassPressable>
+        </View>
+
+        {isAdmin && (
+          <Pressable
+            onPress={() => router.push('/review-artists')}
+            accessibilityRole="button"
+            className="mb-4 flex-row items-center gap-3 rounded-3xl border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 p-5 active:opacity-85"
+            style={shadow.md}
+          >
+            <BadgeCheck size={20} color="#E11D48" />
+            <Text className="flex-1 font-display text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
+              {tr('Check artists')}
+            </Text>
+            <ChevronRight size={18} color="#A89BA1" />
+          </Pressable>
+        )}
+
+        <View
+          className="mb-4 rounded-3xl border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 p-5"
+          style={shadow.md}
+        >
+          <Text className="mb-3 font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
+            {tr('Language')}
+          </Text>
+          <LanguagePicker />
         </View>
 
         <NotificationSettingsCard />
@@ -266,21 +298,24 @@ function ProfileForm({
           className="flex-row items-center justify-center gap-2 rounded-full border border-[#FFD3BF] dark:border-[#F04E14]/40 bg-[#FFF3EC] dark:bg-[#F04E14]/15 py-3.5 active:opacity-80"
         >
           <LogOut size={16} color="#C2390A" />
-          <Text className="text-xs font-bold text-[#C2390A] dark:text-[#FFAE8C]">Sign Out</Text>
+          <Text className="text-xs font-bold text-[#C2390A] dark:text-[#FFAE8C]">
+            {tr('Sign Out')}
+          </Text>
         </Pressable>
 
         {confirmingDelete ? (
           <View className="mt-4 rounded-3xl border border-[#FFD3BF] dark:border-[#F04E14]/40 bg-white/80 dark:bg-[#241B1F]/80 p-5">
             <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-              Delete your account?
+              {tr('Delete your account?')}
             </Text>
             <Text className="mt-1.5 text-xs leading-5 text-[#786C72] dark:text-[#A89BA1]">
-              This removes your profile, photos, videos, bookings, reviews and
-              chats for good. It can’t be undone.
+              {tr(
+                'This removes your profile, photos, videos, bookings, reviews and chats for good. It can’t be undone.'
+              )}
             </Text>
             {deleteError && (
               <Text className="mt-3 text-xs font-semibold text-[#C2390A] dark:text-[#FFAE8C]">
-                {deleteError}
+                {tr(deleteError)}
               </Text>
             )}
             <View className="mt-4 flex-row gap-2.5">
@@ -294,7 +329,7 @@ function ProfileForm({
                 className="flex-1 items-center rounded-full border border-[#ECE3E6] dark:border-white/10 py-3 active:opacity-80"
               >
                 <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
-                  Keep account
+                  {tr('Keep account')}
                 </Text>
               </Pressable>
               <Pressable
@@ -304,7 +339,7 @@ function ProfileForm({
                 className="flex-1 items-center rounded-full bg-[#C2390A] py-3 active:opacity-85"
               >
                 <Text className="text-xs font-bold text-white">
-                  {deleting ? 'Deleting...' : 'Delete for good'}
+                  {deleting ? tr('Deleting...') : tr('Delete for good')}
                 </Text>
               </Pressable>
             </View>
@@ -317,7 +352,7 @@ function ProfileForm({
           >
             <Trash2 size={14} color="#786C72" />
             <Text className="text-xs font-bold text-[#786C72] dark:text-[#A89BA1]">
-              Delete account
+              {tr('Delete account')}
             </Text>
           </Pressable>
         )}
@@ -351,9 +386,9 @@ export function ProfileSettingsView() {
   return (
     <View className="flex-1">
       <AppHeader
-        title="Profile & Settings"
+        title={tr('Profile & Settings')}
         subtitle={
-          profile?.role === 'artist' ? 'Performing Artist' : 'Event Manager'
+          profile?.role === 'artist' ? tr('Performing Artist') : tr('Event Manager')
         }
       />
       <ProfileForm

@@ -28,7 +28,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   formatEventDate,
   formatINR,
-  formatRelativeTime,
   getInitials,
 } from '@showwale/shared';
 import { useCalls } from '@/context/CallContext';
@@ -36,6 +35,7 @@ import { useShowWale } from '@/context/ShowWaleContext';
 import { describeCall } from '@/lib/calls/format';
 import { CONTENT_MAX_WIDTH, shadow } from '@/theme/glass';
 import { KeyboardLift } from '@/components/keyboard';
+import { timeAgo, tr } from '@/lib/i18n';
 
 export default function DirectChatScreen() {
   const router = useRouter();
@@ -81,11 +81,11 @@ export default function DirectChatScreen() {
       ? sharedBooking.manager?.full_name
       : sharedBooking?.artist?.full_name) ||
     conversations.find((c) => c.peer.id === peerId)?.peer.full_name ||
-    'MehfilAdda Partner';
+    tr('MehfilAdda Partner');
 
   const peerSubtitle = peerArtist
-    ? `${peerArtist.category} · ${peerArtist.profile?.city || 'Punjab'}`
-    : `Event Coordinator · ${sharedBooking?.city || 'Punjab'}`;
+    ? `${tr(peerArtist.category)} · ${tr(peerArtist.profile?.city || 'Punjab')}`
+    : tr('Event Coordinator · {0}', tr(sharedBooking?.city || 'Punjab'));
 
   const peerAvatar =
     peerArtist?.profile?.avatar_url ||
@@ -134,7 +134,7 @@ export default function DirectChatScreen() {
     setNotice(null);
     if (!peerId) return;
     if (isBlocked) {
-      setNotice(`Unblock ${peerName} to call.`);
+      setNotice(tr('Unblock {0} to call.', peerName));
       return;
     }
     const { error } = await startCall({ id: peerId, name: peerName, avatar: peerAvatar });
@@ -148,8 +148,8 @@ export default function DirectChatScreen() {
     setNotice(
       error ??
         (isBlocked
-          ? `${peerName} can call and message you again.`
-          : `${peerName} can no longer call or message you.`)
+          ? tr('{0} can call and message you again.', peerName)
+          : tr('{0} can no longer call or message you.', peerName))
     );
   };
 
@@ -194,8 +194,8 @@ export default function DirectChatScreen() {
       if (!overrideText) setDraft(content);
       setNotice(
         isBlocked
-          ? `Unblock ${peerName} to send messages.`
-          : "Your message wasn't sent. Please try again."
+          ? tr('Unblock {0} to send messages.', peerName)
+          : tr("Your message wasn't sent. Please try again.")
       );
     }
   };
@@ -203,7 +203,7 @@ export default function DirectChatScreen() {
   const handleSendQuickContract = () => {
     const summary = sharedBooking
       ? `Quick Contract Summary: ${sharedBooking.event_type} at ${sharedBooking.venue_address}, ${sharedBooking.city} on ${formatEventDate(sharedBooking.event_date)}. Agreed fee: ${formatINR(sharedBooking.agreed_price)} (${sharedBooking.status.toUpperCase()}).`
-      : `Quick Contract Summary: Requesting confirmation of soundcheck timing, set duration, and stage arrival details in Punjab.`;
+      : 'Quick Contract Summary: Requesting confirmation of soundcheck timing, set duration, and stage arrival details in Punjab.';
     void handleSend(summary);
   };
 
@@ -268,7 +268,7 @@ export default function DirectChatScreen() {
           <GlassPressable
             onPress={() => void handleCall()}
             accessibilityRole="button"
-            accessibilityLabel={`Call ${peerName}`}
+            accessibilityLabel={tr('Call {0}', peerName)}
             className="h-10 w-10 rounded-full bg-[#E11D48] items-center justify-center active:opacity-85"
           >
             <Phone size={17} color="#FFFFFF" />
@@ -276,7 +276,7 @@ export default function DirectChatScreen() {
           <Pressable
             onPress={() => setMenuOpen((open) => !open)}
             accessibilityRole="button"
-            accessibilityLabel="Chat menu"
+            accessibilityLabel={tr('Chat menu')}
             accessibilityState={{ expanded: menuOpen }}
             className="h-10 w-8 items-center justify-center active:opacity-70"
           >
@@ -293,7 +293,7 @@ export default function DirectChatScreen() {
         >
           <Pressable
             className="absolute inset-0"
-            accessibilityLabel="Close menu"
+            accessibilityLabel={tr('Close menu')}
             onPress={() => setMenuOpen(false)}
           />
           <View
@@ -312,7 +312,7 @@ export default function DirectChatScreen() {
               >
                 <Phone size={16} color="#E11D48" />
                 <Text className="text-sm font-semibold text-[#1C1418] dark:text-[#F7F1F3]">
-                  Voice call
+                  {tr('Voice call')}
                 </Text>
               </Pressable>
               <Pressable
@@ -322,7 +322,7 @@ export default function DirectChatScreen() {
               >
                 <Ban size={16} color="#C2390A" />
                 <Text className="text-sm font-semibold text-[#C2390A] dark:text-[#FFAE8C]">
-                  {isBlocked ? 'Unblock' : 'Block'}
+                  {isBlocked ? tr('Unblock') : tr('Block')}
                 </Text>
               </Pressable>
             </View>
@@ -366,13 +366,13 @@ export default function DirectChatScreen() {
                   className="text-xs font-extrabold text-[#1C1418] dark:text-[#F7F1F3]"
                   numberOfLines={1}
                 >
-                  {sharedBooking.is_sos_booking ? 'SOS Show' : 'Booking'} ·{' '}
+                  {sharedBooking.is_sos_booking ? tr('SOS Show') : tr('Booking')} ·{' '}
                   {sharedBooking.venue_address}
                 </Text>
                 <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1]">
                   {formatEventDate(sharedBooking.event_date)} ·{' '}
                   {formatINR(sharedBooking.agreed_price)} (
-                  {sharedBooking.status})
+                  {tr(sharedBooking.status)})
                 </Text>
               </View>
             </View>
@@ -391,18 +391,19 @@ export default function DirectChatScreen() {
           <View className="w-full self-center" style={{ maxWidth: CONTENT_MAX_WIDTH }}>
             <View className="self-center rounded-full border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 px-3 py-1 mb-4">
               <Text className="text-[11px] font-bold text-[#786C72] dark:text-[#A89BA1]">
-                Today
+                {tr('Today')}
               </Text>
             </View>
 
             {timeline.length === 0 ? (
               <View className="rounded-3xl border border-dashed border-[#DACFD4] dark:border-white/15 bg-white/70 dark:bg-white/[0.08] p-6 items-center mt-4">
                 <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                  Coordinate with {peerName}
+                  {tr('Coordinate with {0}', peerName)}
                 </Text>
                 <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] text-center mt-1.5 leading-5">
-                  Lock song requests, soundcheck times, green room access, or
-                  urgent dispatch logistics in real time.
+                  {tr(
+                    'Lock song requests, soundcheck times, green room access, or urgent dispatch logistics in real time.'
+                  )}
                 </Text>
               </View>
             ) : (
@@ -414,7 +415,7 @@ export default function DirectChatScreen() {
                       key={call.id}
                       onPress={() => void handleCall()}
                       accessibilityRole="button"
-                      accessibilityLabel={`${call.text}. Call back`}
+                      accessibilityLabel={tr('{0}. Call back', tr(call.text))}
                       className="mb-3 self-center flex-row items-center gap-2 rounded-full border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 px-3.5 py-2 active:opacity-80"
                     >
                       <Icon size={13} color={call.missed ? '#E11D48' : '#786C72'} />
@@ -425,7 +426,7 @@ export default function DirectChatScreen() {
                             : 'text-[#594E54] dark:text-[#D9CDD2]'
                         }`}
                       >
-                        {call.text}
+                        {tr(call.text)}
                       </Text>
                     </Pressable>
                   );
@@ -479,7 +480,7 @@ export default function DirectChatScreen() {
                         </Text>
                       </View>
                       <Text className="text-[10px] text-[#A89BA1] dark:text-[#786C72] mt-1 px-1">
-                        {formatRelativeTime(msg.created_at)}
+                        {timeAgo(msg.created_at)}
                       </Text>
                     </View>
                   </View>
@@ -500,7 +501,7 @@ export default function DirectChatScreen() {
                 className="mb-2 text-xs font-semibold text-[#C2390A] dark:text-[#FFAE8C]"
                 accessibilityLiveRegion="polite"
               >
-                {notice}
+                {tr(notice)}
               </Text>
             )}
             <View className="flex-row justify-end mb-2">
@@ -510,7 +511,7 @@ export default function DirectChatScreen() {
               >
                 <FileText size={12} color="#E11D48" />
                 <Text className="text-[11px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-                  Quick Contract
+                  {tr('Quick Contract')}
                 </Text>
               </Pressable>
             </View>
@@ -521,7 +522,7 @@ export default function DirectChatScreen() {
                   value={draft}
                   onChangeText={setDraft}
                   onSubmitEditing={() => void handleSend()}
-                  placeholder="Type a message..."
+                  placeholder={tr('Type a message...')}
                   placeholderTextColor="#A89BA1"
                   className="flex-1 text-sm text-[#1C1418] dark:text-[#F7F1F3] py-1"
                   style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined}

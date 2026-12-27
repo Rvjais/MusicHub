@@ -4,6 +4,7 @@ import { AppState, Platform, Pressable, Text, View } from 'react-native';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { getRingingFixes, openNotificationSettings, type PushState, type RingingFix } from '@/lib/push';
 import { shadow } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 const STATUS: Record<PushState, [string, string]> = {
   on: ['On', 'You will hear about calls, messages, bookings and SOS shows on this device.'],
@@ -47,9 +48,9 @@ export function NotificationSettingsCard() {
 
   const button =
     pushState === 'ask'
-      ? { label: 'Turn on notifications', onPress: () => void enablePushNotifications() }
+      ? { label: tr('Turn on notifications'), onPress: () => void enablePushNotifications() }
       : pushState === 'blocked' && Platform.OS !== 'web'
-        ? { label: 'Open phone settings', onPress: openNotificationSettings }
+        ? { label: tr('Open phone settings'), onPress: openNotificationSettings }
         : null;
 
   return (
@@ -60,11 +61,13 @@ export function NotificationSettingsCard() {
       <View className="flex-row items-center gap-2">
         <BellRing size={18} color="#F04E14" />
         <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-          Notifications
+          {tr('Notifications')}
         </Text>
       </View>
-      <Text className="mt-1.5 text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">{status}</Text>
-      <Text className="mt-1 text-xs text-[#786C72] dark:text-[#A89BA1] leading-5">{help}</Text>
+      <Text className="mt-1.5 text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
+        {tr(status)}
+      </Text>
+      <Text className="mt-1 text-xs text-[#786C72] dark:text-[#A89BA1] leading-5">{tr(help)}</Text>
 
       {button && (
         <Pressable
@@ -73,7 +76,7 @@ export function NotificationSettingsCard() {
           className="mt-3 rounded-full border border-[#FFC9D3] dark:border-[#E11D48]/40 bg-[#FFF0F3] dark:bg-[#E11D48]/20 py-2.5 items-center active:opacity-80"
         >
           <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-            {button.label}
+            {tr(button.label)}
           </Text>
         </Pressable>
       )}
@@ -81,7 +84,7 @@ export function NotificationSettingsCard() {
       {allowed && fixes.length > 0 && (
         <View className="mt-4 border-t border-[#EEE5E8] dark:border-white/10 pt-3">
           <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
-            If calls don&apos;t ring when the app is closed
+            {tr("If calls don't ring when the app is closed")}
           </Text>
           {fixes.map((fix) => (
             <Pressable
@@ -90,7 +93,9 @@ export function NotificationSettingsCard() {
               accessibilityRole="button"
               className="flex-row items-center justify-between py-2.5 active:opacity-70"
             >
-              <Text className="flex-1 text-xs text-[#594E54] dark:text-[#D9CDD2]">{fix.label}</Text>
+              <Text className="flex-1 text-xs text-[#594E54] dark:text-[#D9CDD2]">
+                {tr(fix.label)}
+              </Text>
               <ChevronRight size={15} color="#A89BA1" />
             </Pressable>
           ))}

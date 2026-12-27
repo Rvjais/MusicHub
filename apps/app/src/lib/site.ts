@@ -10,8 +10,8 @@ const APP_WEB_URL = (
   process.env.EXPO_PUBLIC_APP_WEB_URL || 'https://music-hub-swart.vercel.app/app'
 ).replace(/\/$/, '');
 
-/** The full address of one of the app's screens, for use in an email. */
-export function emailLinkUrl(path: string): string {
+/** The full address of one of the app's screens, for an email or to share. */
+export function appWebUrl(path: string): string {
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
     const { hostname, origin } = window.location;
     // A link to localhost only works on the computer running the code.

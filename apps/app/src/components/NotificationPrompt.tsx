@@ -7,6 +7,7 @@ import { GlassPressable } from '@/components/glass';
 import { useCalls } from '@/context/CallContext';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { shadow, useTabBarSpace } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 const KEY = 'mehfiladda-notifications-later';
 const ASK_AGAIN_MS = 7 * 86_400_000;
@@ -48,11 +49,13 @@ export function NotificationPrompt() {
             <BellRing size={18} color="#E11D48" />
           </View>
           <Text className="flex-1 font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-            Know when someone calls
+            {tr('Know when someone calls')}
           </Text>
         </View>
         <Text className="mt-3 text-sm leading-5 text-[#786C72] dark:text-[#A89BA1]">
-          Turn on notifications for calls, messages and bookings, even when MehfilAdda is closed.
+          {tr(
+            'Turn on notifications for calls, messages and bookings, even when MehfilAdda is closed.'
+          )}
         </Text>
         <View className="mt-4 flex-row gap-2.5">
           <Pressable
@@ -60,7 +63,9 @@ export function NotificationPrompt() {
             accessibilityRole="button"
             className="flex-1 rounded-full border border-[#ECE3E6] dark:border-white/15 py-3 items-center active:opacity-80"
           >
-            <Text className="text-xs font-bold text-[#594E54] dark:text-[#D9CDD2]">Not now</Text>
+            <Text className="text-xs font-bold text-[#594E54] dark:text-[#D9CDD2]">
+              {tr('Not now')}
+            </Text>
           </Pressable>
           <GlassPressable
             onPress={() => {
@@ -70,7 +75,7 @@ export function NotificationPrompt() {
             accessibilityRole="button"
             className="flex-1 rounded-full bg-[#E11D48] py-3 items-center active:opacity-85"
           >
-            <Text className="text-xs font-bold text-white">Turn on</Text>
+            <Text className="text-xs font-bold text-white">{tr('Turn on')}</Text>
           </GlassPressable>
         </View>
       </View>

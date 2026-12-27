@@ -4,12 +4,12 @@
 // notification is sent once.
 
 import { reply, serveSignedIn } from '../_shared/http.ts';
-import { sendToDevices, type PushDevice, type PushMessage } from '../_shared/push.ts';
+import { sendToPerson, type PushMessage } from '../_shared/push.ts';
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 interface Outgoing {
-  to: string;
+  to: string | string[];
   key: string;
   message: PushMessage;
 }
@@ -58,12 +58,26 @@ serveSignedIn(async ({ admin, userId, body }) => {
       const name = await nameOf(userId);
       const what = `${b.event_type} in ${b.city}`;
       let text: [string, string] | null = null;
-      if (b.status === 'pending' && toArtist) {
+      let change = `${b.status}:${b.advance_paid}`;
+      if (body.offer === 'declined') {
+        if (b.status === 'pending' && toArtist && !b.artist_offer) {
+          text = ['Price not accepted', `${name} kept the first price: ${what}`];
+          change = `offer-declined:${b.updated_at}`;
+        }
+      } else if (b.status === 'pending' && b.artist_offer) {
+        if (!toArtist) {
+          text = ['New price offer', `${name} asks ₹${Number(b.artist_offer).toLocaleString('en-IN')}: ${what}`];
+          change = `offer:${b.updated_at}`;
+        }
+      } else if (b.status === 'pending' && toArtist) {
         text = ['New booking request', `${name} wants to book you: ${what}`];
       } else if (b.status === 'confirmed' && b.advance_paid) {
         text = ['Advance marked as paid', `${name}: ${what}`];
-      } else if (b.status === 'confirmed' && !toArtist) {
-        text = ['Booking confirmed', `${name} accepted: ${what}`];
+      } else if (b.status === 'confirmed') {
+        text = [
+          'Booking confirmed',
+          toArtist ? `${name} accepted your price: ${what}` : `${name} accepted: ${what}`,
+        ];
       } else if (b.status === 'cancelled') {
         text = ['Booking cancelled', `${name}: ${what}`];
       } else if (b.status === 'completed') {
@@ -72,7 +86,7 @@ serveSignedIn(async ({ admin, userId, body }) => {
       if (text) {
         out = {
           to: toArtist ? b.artist_id : b.manager_id,
-          key: `booking:${id}:${b.status}:${b.advance_paid}`,
+          key: `booking:${id}:${change}`,
           message: {
             type: 'booking',
             title: text[0],
@@ -82,6 +96,43 @@ serveSignedIn(async ({ admin, userId, body }) => {
           },
         };
       }
+    }
+  }
+
+  if (event === 'verification') {
+    const { data: v } = await admin
+      .from('verification_requests')
+      .select('artist_id, status, reason, created_at, reviewed_at')
+      .eq('id', id)
+      .maybeSingle();
+    const { data: admins } = await admin.from('app_admins').select('user_id');
+    const adminIds = (admins ?? []).map((a) => a.user_id as string);
+    const base = { type: 'booking' as const, tag: `verification-${id}`, data: { always: '1' } };
+    if (v?.status === 'pending' && v.artist_id === userId && isRecent(v.created_at, 5)) {
+      out = {
+        to: adminIds,
+        key: `verification:${id}:new`,
+        message: {
+          ...base,
+          title: 'New verification request',
+          body: `${await nameOf(userId)} wants the verified badge`,
+          url: '/review-artists',
+        },
+      };
+    } else if (v?.reviewed_at && adminIds.includes(userId) && isRecent(v.reviewed_at, 5)) {
+      const approved = v.status === 'approved';
+      out = {
+        to: v.artist_id,
+        key: `verification:${id}:${v.status}`,
+        message: {
+          ...base,
+          title: approved ? 'You are verified' : 'Verification not approved',
+          body: approved
+            ? 'The verified badge is now on your profile.'
+            : v.reason || 'Open MehfilAdda to try again.',
+          url: '/performer/portfolio',
+        },
+      };
     }
   }
 
@@ -136,11 +187,7 @@ serveSignedIn(async ({ admin, userId, body }) => {
       .lt('created_at', new Date(Date.now() - 30 * 86_400_000).toISOString());
   }
 
-  const { data: devices } = await admin
-    .from('push_devices')
-    .select('id, kind, token, p256dh, auth_secret')
-    .eq('user_id', out.to);
-  const { sent, gone } = await sendToDevices((devices ?? []) as PushDevice[], out.message);
-  if (gone.length) await admin.from('push_devices').delete().in('id', gone);
+  let sent = 0;
+  for (const person of [out.to].flat()) sent += await sendToPerson(admin, person, out.message);
   return reply({ sent });
 });

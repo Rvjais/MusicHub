@@ -35,8 +35,8 @@ import { CONTENT_MAX_WIDTH, shadow, useAppTheme } from '@/theme/glass';
 import {
   EVENT_TYPES,
   PUNJAB_CITIES,
+  formatEventTime,
   formatINR,
-  formatRelativeTime,
   isValidFutureEventDate,
   type ArtistListing,
   type CompletedEventItem,
@@ -45,6 +45,7 @@ import {
   type Review,
 } from '@showwale/shared';
 import { getArtistCoverUri } from '@/components/ArtistCard';
+import { CalendarKey, DateField } from '@/components/MonthCalendar';
 import { CompletedEventCard } from '@/components/CompletedEventCard';
 import { PulsingDot, StageReveal } from '@/components/MusicMotion';
 import { InlineReelModal, isDirectVideoUrl } from '@/components/ReelPlayer';
@@ -54,6 +55,17 @@ import {
 } from '@/context/ShowWaleContext';
 import { SelectField } from '@/components/SelectField';
 import { FormScrollView } from '@/components/keyboard';
+import { BrandedLoader } from '@/components/GlassSkeleton';
+import { shareArtist } from '@/lib/share';
+import { useBusyDays } from '@/lib/useBusyDays';
+import { timeAgo, tr } from '@/lib/i18n';
+
+// From late morning, through the night, to early morning.
+const START_TIMES = Array.from({ length: 48 }, (_, i) => {
+  const half = (i + 20) % 48;
+  return `${String(Math.floor(half / 2)).padStart(2, '0')}:${half % 2 ? '30' : '00'}`;
+});
+const timeLabel = (time: string) => formatEventTime(`2026-01-01T${time}:00`);
 
 type ProfileTab = 'about' | 'videos' | 'experience' | 'reviews';
 
@@ -62,6 +74,7 @@ function ArtistDetailContent({
   profile,
   artistReviews,
   initialBookingOpen,
+  initialDay,
   isSaved,
   onToggleSave,
   createBooking,
@@ -70,6 +83,8 @@ function ArtistDetailContent({
   profile: Profile | null;
   artistReviews: Review[];
   initialBookingOpen: boolean;
+  /** YYYY-MM-DD, or '' */
+  initialDay: string;
   isSaved: boolean;
   onToggleSave: () => Promise<{ error?: string }>;
   createBooking: (
@@ -92,14 +107,20 @@ function ArtistDetailContent({
   const [eventType, setEventType] = useState<string>(
     artist.event_types?.[0] || 'Wedding'
   );
-  const [eventDateInput, setEventDateInput] = useState(() => {
-    const future = new Date(Date.now() + 7 * 86400000);
-    return future.toISOString().slice(0, 10);
-  });
-  const [eventTimeInput, setEventTimeInput] = useState('19:30');
+  const [eventDay, setEventDay] = useState(initialDay);
+  const [startTime, setStartTime] = useState('19:30');
+  const busyDays = useBusyDays(bookingModalOpen, artist.artist_id);
+  const dayMarks = useMemo(
+    () =>
+      Object.fromEntries(
+        busyDays.map((d) => [d.day, d.has_show ? ('show' as const) : ('busy' as const)])
+      ),
+    [busyDays]
+  );
   const [offerPrice, setOfferPrice] = useState(
     String(artist.base_charge ?? 45000)
   );
+  const [linkCopied, setLinkCopied] = useState(false);
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
@@ -116,7 +137,7 @@ function ArtistDetailContent({
   const avatarUri = artist.profile?.avatar_url || coverUri;
   // The database gives new artists a default score; only show earned ones.
   const ratingLabel =
-    artist.review_count > 0 ? Number(artist.rating_avg).toFixed(2) : 'New';
+    artist.review_count > 0 ? Number(artist.rating_avg).toFixed(2) : tr('New');
 
   const ensureSignedIn = (): boolean => {
     if (!profile) {
@@ -132,7 +153,7 @@ function ArtistDetailContent({
     setOfferPrice(String(price));
     setBookingError(
       profile?.role === 'artist'
-        ? 'Artist accounts cannot create manager bookings. Sign in with an Event Manager account.'
+        ? tr('Artist accounts cannot create manager bookings. Sign in with an Event Manager account.')
         : null
     );
     setBookingSuccess(false);
@@ -143,6 +164,13 @@ function ArtistDetailContent({
     const allowed = ensureSignedIn();
     if (!allowed) return;
     router.push(`/chat/${artist.artist_id}`);
+  };
+
+  const handleShare = async () => {
+    if (await shareArtist(artist.artist_id, artist.stage_name)) {
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2500);
+    }
   };
 
   const handleOpenMedia = (media: MediaItem) => {
@@ -159,36 +187,36 @@ function ArtistDetailContent({
     setBookingError(null);
     if (profile?.role === 'artist') {
       setBookingError(
-        'Artist accounts cannot send booking requests. Sign in with an Event Manager account.'
+        tr('Artist accounts cannot send booking requests. Sign in with an Event Manager account.')
       );
       return;
     }
     if (!ensureSignedIn()) return;
     if (!venueAddress.trim()) {
-      setBookingError('Enter the venue / palace address in Punjab.');
+      setBookingError(tr('Enter the venue / palace address in Punjab.'));
       return;
     }
 
-    const isoCandidate = new Date(
-      `${eventDateInput.trim()}T${eventTimeInput.trim() || '19:30'}:00`
-    );
-    if (!isValidFutureEventDate(isoCandidate)) {
-      setBookingError(
-        'Enter an upcoming date as YYYY-MM-DD (e.g. 2026-12-20).'
-      );
+    if (!eventDay) {
+      setBookingError(tr('Choose the event date.'));
+      return;
+    }
+    const startsAt = new Date(`${eventDay}T${startTime}:00`);
+    if (!isValidFutureEventDate(startsAt)) {
+      setBookingError(tr('That time has already passed. Choose a later one.'));
       return;
     }
 
     const priceNum = Number(offerPrice.replace(/[^0-9.]/g, ''));
     if (!Number.isFinite(priceNum) || priceNum <= 0) {
-      setBookingError('Enter a valid booking fee in INR.');
+      setBookingError(tr('Enter a valid booking fee in INR.'));
       return;
     }
 
     setSubmitting(true);
     const res = await createBooking({
       artistId: artist.artist_id,
-      eventDate: isoCandidate.toISOString(),
+      eventDate: startsAt.toISOString(),
       venueAddress: venueAddress.trim(),
       city: selectedCity,
       eventType,
@@ -269,10 +297,21 @@ function ArtistDetailContent({
                 resizeMode="cover"
               />
 
+              {linkCopied && (
+                <View
+                  accessibilityLiveRegion="polite"
+                  className="absolute top-16 right-4 rounded-full bg-black/80 px-3.5 py-2"
+                >
+                  <Text className="text-xs font-bold text-white">{tr('Link copied')}</Text>
+                </View>
+              )}
+
               {/* Top Floating Back, Watch Reel & Message Circular Controls */}
               <View className="absolute top-4 left-4 right-4 flex-row items-center justify-between">
                 <Pressable
-                  onPress={() => router.back()}
+                  onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+                  accessibilityRole="button"
+                  accessibilityLabel={tr('Go back')}
                   className="h-10 w-10 rounded-full bg-white/95 dark:bg-[#1D1519] border border-[#ECE3E6] dark:border-white/10 items-center justify-center shadow-sm"
                 >
                   <InkIcon icon={ArrowLeft} size={17} />
@@ -286,7 +325,7 @@ function ArtistDetailContent({
                     >
                       <Play size={13} color="#E11D48" fill="#E11D48" />
                       <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
-                        Play Reel
+                        {tr('Play Reel')}
                       </Text>
                     </Pressable>
                   )}
@@ -305,7 +344,9 @@ function ArtistDetailContent({
                     />
                   </Pressable>
                   <Pressable
-                    onPress={() => handleMessageArtist()}
+                    onPress={() => void handleShare()}
+                    accessibilityRole="button"
+                    accessibilityLabel={tr('Share this artist')}
                     className="h-10 w-10 rounded-full bg-white/95 dark:bg-[#1D1519] border border-[#ECE3E6] dark:border-white/10 items-center justify-center shadow-sm"
                   >
                     <InkIcon icon={Share2} size={15} />
@@ -317,9 +358,7 @@ function ArtistDetailContent({
               {artist.is_sos_available && (
                 <View className="absolute bottom-4 left-4 flex-row items-center gap-1.5 rounded-full bg-[#F04E14] px-3 py-1.5 shadow-sm">
                   <PulsingDot size={7} color="#FFFFFF" />
-                  <Text className="text-[11px] font-bold text-white">
-                    SOS Ready
-                  </Text>
+                  <Text className="text-[11px] font-bold text-white">{tr('SOS Ready')}</Text>
                 </View>
               )}
             </View>
@@ -359,12 +398,12 @@ function ArtistDetailContent({
                     </Text>
                     <View className="flex-row items-center gap-1.5 mt-1">
                       <Text className="text-xs font-semibold text-[#E11D48] dark:text-[#FF8FA5]">
-                        {artist.category}
+                        {tr(artist.category)}
                       </Text>
                       <Text className="text-xs text-[#A89BA1] dark:text-[#786C72]">·</Text>
                       <MapPin size={12} color="#786C72" />
                       <Text className="text-xs text-[#786C72] dark:text-[#A89BA1]">
-                        {artist.profile?.city || 'Ludhiana'}, Punjab
+                        {tr('{0}, Punjab', tr(artist.profile?.city || 'Ludhiana'))}
                       </Text>
                     </View>
                     {(artist.subcategories?.length ?? 0) > 0 && (
@@ -376,7 +415,7 @@ function ArtistDetailContent({
 
                   <View className="items-end">
                     <Text className="text-[11px] font-medium text-[#786C72] dark:text-[#A89BA1]">
-                      Starting fee
+                      {tr('Starting fee')}
                     </Text>
                     <Text className="font-display text-xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
                       {formatINR(artist.base_charge)}
@@ -404,7 +443,7 @@ function ArtistDetailContent({
                                 selected ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                               }`}
                             >
-                              {ev}
+                              {tr(ev)}
                             </Text>
                           </Pressable>
                         );
@@ -422,7 +461,7 @@ function ArtistDetailContent({
                       </Text>
                     </View>
                     <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-                      Rating
+                      {tr('Rating')}
                     </Text>
                   </View>
 
@@ -433,16 +472,16 @@ function ArtistDetailContent({
                         : artist.review_count}
                     </Text>
                     <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-                      Events
+                      {tr('Events')}
                     </Text>
                   </View>
 
                   <View className="flex-1 items-center border-r border-white/60 dark:border-white/10">
                     <Text className="text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                      {artist.experience_years} Yrs
+                      {tr('{0} Yrs', artist.experience_years)}
                     </Text>
                     <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-                      Exp
+                      {tr('Exp')}
                     </Text>
                   </View>
 
@@ -451,7 +490,7 @@ function ArtistDetailContent({
                       {(artist.media_urls || []).filter((m) => m.type === 'video').length}
                     </Text>
                     <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-                      Reels
+                      {tr('Reels')}
                     </Text>
                   </View>
                 </View>
@@ -460,10 +499,10 @@ function ArtistDetailContent({
                 <View className="flex-row border-b border-white/60 dark:border-white/10 mt-5 mb-4">
                   {(
                     [
-                      { key: 'about', label: 'About' },
-                      { key: 'videos', label: 'Reels' },
-                      { key: 'experience', label: 'Packages' },
-                      { key: 'reviews', label: 'Reviews' },
+                      { key: 'about', label: tr('About') },
+                      { key: 'videos', label: tr('Reels') },
+                      { key: 'experience', label: tr('Packages') },
+                      { key: 'reviews', label: tr('Reviews') },
                     ] as { key: ProfileTab; label: string }[]
                   ).map((tab) => {
                     const active = activeTab === tab.key;
@@ -483,7 +522,7 @@ function ArtistDetailContent({
                           }`}
                           numberOfLines={1}
                         >
-                          {tab.label}
+                          {tr(tab.label)}
                         </Text>
                       </Pressable>
                     );
@@ -498,7 +537,7 @@ function ArtistDetailContent({
                     </Text>
 
                     <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3] mb-2.5">
-                      Punjab Coverage Cities
+                      {tr('Punjab Coverage Cities')}
                     </Text>
                     <View className="flex-row flex-wrap gap-2 mb-6">
                       {(artist.cities_covered || []).map((city) => (
@@ -507,14 +546,14 @@ function ArtistDetailContent({
                           className="rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFC9D3] dark:border-[#E11D48]/40 px-3.5 py-1.5"
                         >
                           <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-                            {city}
+                            {tr(city)}
                           </Text>
                         </View>
                       ))}
                     </View>
 
                     <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3] mb-2.5">
-                      Stage Reels & Gallery
+                      {tr('Stage Reels & Gallery')}
                     </Text>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                       <View className="flex-row gap-3 pb-2">
@@ -559,7 +598,7 @@ function ArtistDetailContent({
                                     className="text-[11px] font-bold text-white"
                                     numberOfLines={1}
                                   >
-                                    {media.title || 'Stage Reel'}
+                                    {tr(media.title || tr('Stage Reel'))}
                                   </Text>
                                 </View>
                               </View>
@@ -571,12 +610,12 @@ function ArtistDetailContent({
 
                     <View className="flex-row items-center justify-between mt-6 mb-2.5">
                       <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
-                        Completed Events Portfolio ({completedEvents.length})
+                        {tr('Completed Events Portfolio ({0})', completedEvents.length)}
                       </Text>
                       {completedEvents.length > 0 && (
                         <Pressable onPress={() => setActiveTab('reviews')}>
                           <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-                            See all & feedback →
+                            {tr('See all & feedback →')}
                           </Text>
                         </Pressable>
                       )}
@@ -584,7 +623,9 @@ function ArtistDetailContent({
                     {completedEvents.length === 0 ? (
                       <View className="rounded-2xl bg-white/60 dark:bg-white/[0.07] border border-white/50 dark:border-white/10 p-4">
                         <Text className="text-xs text-[#786C72] dark:text-[#A89BA1]">
-                          Completed bookings automatically appear here with organizer reviews and artist service feedback.
+                          {tr(
+                            'Completed bookings automatically appear here with organizer reviews and artist service feedback.'
+                          )}
                         </Text>
                       </View>
                     ) : (
@@ -610,7 +651,7 @@ function ArtistDetailContent({
                           />
                           {media.title ? (
                             <Text className="text-xs font-semibold text-[#594E54] dark:text-[#DACFD4] mt-2 px-1">
-                              {media.title}
+                              {tr(media.title)}
                             </Text>
                           ) : null}
                         </View>
@@ -626,14 +667,14 @@ function ArtistDetailContent({
                             </View>
                             <View className="flex-1">
                               <Text className="text-xs font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                                {media.title || 'Live Stage Reel'}
+                                {tr(media.title || tr('Live Stage Reel'))}
                               </Text>
                               <Text
                                 className="text-[11px] text-[#786C72] dark:text-[#A89BA1] mt-0.5"
                                 numberOfLines={1}
                               >
                                 {isDirectVideoUrl(media.url)
-                                  ? 'Tap to play vertical stage reel'
+                                  ? tr('Tap to play vertical stage reel')
                                   : media.url}
                               </Text>
                             </View>
@@ -652,15 +693,15 @@ function ArtistDetailContent({
                 {activeTab === 'experience' && (
                   <View>
                     <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-3">
-                      Packages (Tap any tier to request booking)
+                      {tr('Packages (Tap any tier to request booking)')}
                     </Text>
                     {(artist.pricing_tiers && artist.pricing_tiers.length > 0
                       ? artist.pricing_tiers
                       : [
                           {
-                            name: 'Standard Live Performance',
+                            name: tr('Standard Live Performance'),
                             price: artist.base_charge,
-                            description: 'Full live appearance within Punjab',
+                            description: tr('Full live appearance within Punjab'),
                           },
                         ]
                     ).map((tier, idx) => (
@@ -671,11 +712,11 @@ function ArtistDetailContent({
                       >
                         <View className="flex-1 pr-3">
                           <Text className="text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                            {tier.name}
+                            {tr(tier.name)}
                           </Text>
                           {tier.description ? (
                             <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-                              {tier.description}
+                              {tr(tier.description)}
                             </Text>
                           ) : null}
                         </View>
@@ -684,7 +725,7 @@ function ArtistDetailContent({
                             {formatINR(tier.price)}
                           </Text>
                           <Text className="text-[11px] font-semibold text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-                            Select tier
+                            {tr('Select tier')}
                           </Text>
                         </View>
                       </Pressable>
@@ -704,7 +745,7 @@ function ArtistDetailContent({
                           </Text>
                         </View>
                         <Text className="text-[10px] text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-                          Client Rating ({artist.review_count})
+                          {tr('Client Rating ({0})', artist.review_count)}
                         </Text>
                       </View>
                       <View className="flex-1 items-center border-r border-white/60 dark:border-white/10">
@@ -712,7 +753,7 @@ function ArtistDetailContent({
                           {artistServiceAvg ? `${artistServiceAvg} ★` : '—'}
                         </Text>
                         <Text className="text-[10px] text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-                          Artist Service ({ratedServiceEvents.length})
+                          {tr('Artist Service ({0})', ratedServiceEvents.length)}
                         </Text>
                       </View>
                       <View className="flex-1 items-center">
@@ -720,7 +761,7 @@ function ArtistDetailContent({
                           {completedEvents.length}
                         </Text>
                         <Text className="text-[10px] text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-                          Portfolio Events
+                          {tr('Portfolio Events')}
                         </Text>
                       </View>
                     </View>
@@ -738,8 +779,8 @@ function ArtistDetailContent({
                           >
                             <View className="flex-row items-center justify-between">
                               <Text className="text-xs font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                                {rev.manager?.full_name || 'Punjab Event Host'} ·{' '}
-                                {rev.manager?.city || 'Punjab'}
+                                {rev.manager?.full_name || tr('Punjab Event Host')} ·{' '}
+                                {tr(rev.manager?.city || 'Punjab')}
                               </Text>
                               <View className="flex-row items-center gap-1 rounded-full bg-[#FFF8E1] dark:bg-[#FCB404]/15 px-2 py-0.5">
                                 <Star size={11} color="#FCB404" fill="#FCB404" />
@@ -752,7 +793,7 @@ function ArtistDetailContent({
                               {rev.comment}
                             </Text>
                             <Text className="text-[10px] text-[#A89BA1] dark:text-[#786C72] mt-1.5">
-                              {formatRelativeTime(rev.created_at)}
+                              {timeAgo(rev.created_at)}
                             </Text>
                           </View>
                         ))}
@@ -762,8 +803,9 @@ function ArtistDetailContent({
                     {completedEvents.length === 0 && extraReviews.length === 0 && (
                       <View className="rounded-2xl bg-white/60 dark:bg-white/[0.07] border border-white/50 dark:border-white/10 p-4">
                         <Text className="text-xs text-[#786C72] dark:text-[#A89BA1]">
-                          Completed events and organizer ratings will appear here
-                          after shows wrap up.
+                          {tr(
+                            'Completed events and organizer ratings will appear here after shows wrap up.'
+                          )}
                         </Text>
                       </View>
                     )}
@@ -789,7 +831,7 @@ function ArtistDetailContent({
             className="flex-1 flex-row items-center justify-center gap-2 rounded-full bg-[#1A1417] py-3.5 active:opacity-85"
           >
             <MessageSquare size={16} color="#FFFFFF" />
-            <Text className="text-xs font-bold text-white">Message</Text>
+            <Text className="text-xs font-bold text-white">{tr('Message')}</Text>
           </GlassPressable>
 
           <GlassPressable
@@ -798,7 +840,7 @@ function ArtistDetailContent({
             style={shadow.brand}
           >
             <Zap size={15} color="#FFFFFF" fill="#FFFFFF" />
-            <Text className="text-xs font-bold text-white">Instant Book</Text>
+            <Text className="text-xs font-bold text-white">{tr('Instant Book')}</Text>
           </GlassPressable>
         </View>
       </View>
@@ -808,7 +850,7 @@ function ArtistDetailContent({
         visible={Boolean(activeReelPreview)}
         videoUrl={activeReelPreview?.url ?? null}
         title={
-          activeReelPreview?.title || `${artist.stage_name} · Stage Reel`
+          tr(activeReelPreview?.title || tr('{0} · Stage Reel', artist.stage_name))
         }
         onClose={() => setActiveReelPreview(null)}
       />
@@ -828,10 +870,10 @@ function ArtistDetailContent({
             <View className="flex-row items-center justify-between mb-4">
               <View className="flex-1 pr-3">
                 <Text className="font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                  Book {artist.stage_name}
+                  {tr('Book {0}', artist.stage_name)}
                 </Text>
                 <Text className="text-xs text-[#786C72] dark:text-[#A89BA1]">
-                  Send an official offer & lock event stage logistics
+                  {tr('Send an official offer & lock event stage logistics')}
                 </Text>
               </View>
               <GlassPressable
@@ -844,20 +886,20 @@ function ArtistDetailContent({
 
             <FormScrollView showsVerticalScrollIndicator={false}>
               <SelectField
-                label="Event city"
-                placeholder="Choose a city"
+                label={tr('Event city')}
+                placeholder={tr('Choose a city')}
                 options={PUNJAB_CITIES}
                 selected={[selectedCity]}
                 onChange={([next]) => setSelectedCity(next)}
               />
 
               <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
-                Venue / Resort Address
+                {tr('Venue / Resort Address')}
               </Text>
               <TextInput
                 value={venueAddress}
                 onChangeText={setVenueAddress}
-                placeholder="e.g., Imperial Manor Resort, Ferozepur Rd"
+                placeholder={tr('e.g., Imperial Manor Resort, Ferozepur Rd')}
                 placeholderTextColor="#A89BA1"
                 className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
                 style={
@@ -867,45 +909,32 @@ function ArtistDetailContent({
                 }
               />
 
-              <View className="flex-row gap-3 mb-3">
-                <View className="flex-1">
-                  <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
-                    Date (YYYY-MM-DD)
-                  </Text>
-                  <TextInput
-                    value={eventDateInput}
-                    onChangeText={setEventDateInput}
-                    placeholder="2026-12-24"
-                    placeholderTextColor="#A89BA1"
-                    className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3]"
-                    style={
-                      Platform.OS === 'web'
-                        ? ({ outlineStyle: 'none' } as object)
-                        : undefined
-                    }
-                  />
-                </View>
-                <View className="w-28">
-                  <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
-                    Call Time
-                  </Text>
-                  <TextInput
-                    value={eventTimeInput}
-                    onChangeText={setEventTimeInput}
-                    placeholder="19:30"
-                    placeholderTextColor="#A89BA1"
-                    className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3]"
-                    style={
-                      Platform.OS === 'web'
-                        ? ({ outlineStyle: 'none' } as object)
-                        : undefined
-                    }
-                  />
-                </View>
-              </View>
+              <DateField
+                label={tr('Event date')}
+                value={eventDay}
+                onChange={setEventDay}
+                marks={dayMarks}
+                isBlocked={(day) => dayMarks[day] === 'busy'}
+              >
+                <CalendarKey
+                  marks={[
+                    { mark: 'busy', label: tr('Artist is busy') },
+                    { mark: 'show', label: tr('Has a show, but you can still ask') },
+                  ]}
+                />
+              </DateField>
+              <SelectField
+                label={tr('Start time')}
+                placeholder={tr('Choose a time')}
+                options={START_TIMES.map(timeLabel)}
+                selected={[timeLabel(startTime)]}
+                onChange={([next]) =>
+                  setStartTime(START_TIMES.find((time) => timeLabel(time) === next) ?? startTime)
+                }
+              />
 
               <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
-                Event Format
+                {tr('Event Format')}
               </Text>
               <View className="flex-row flex-wrap gap-1.5 mb-3">
                 {EVENT_TYPES.map((ev) => (
@@ -923,14 +952,14 @@ function ArtistDetailContent({
                         eventType === ev ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                       }`}
                     >
-                      {ev}
+                      {tr(ev)}
                     </Text>
                   </Pressable>
                 ))}
               </View>
 
               <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
-                Offered Fee (INR)
+                {tr('Offered Fee (INR)')}
               </Text>
               <TextInput
                 value={offerPrice}
@@ -945,7 +974,7 @@ function ArtistDetailContent({
               />
 
               <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
-                Stage & Soundcheck Notes
+                {tr('Stage & Soundcheck Notes')}
               </Text>
               <TextInput
                 value={notes}
@@ -953,7 +982,7 @@ function ArtistDetailContent({
                 multiline
                 textAlignVertical="top"
                 numberOfLines={3}
-                placeholder="Stage soundcheck timing, bridal entry tracks..."
+                placeholder={tr('Stage soundcheck timing, bridal entry tracks...')}
                 placeholderTextColor="#A89BA1"
                 className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] p-3.5 text-sm text-[#1C1418] dark:text-[#F7F1F3] min-h-20 mb-4"
                 style={
@@ -965,7 +994,7 @@ function ArtistDetailContent({
 
               {bookingError && (
                 <Text className="text-xs font-bold text-[#C2390A] dark:text-[#FFAE8C] mb-3">
-                  {bookingError}
+                  {tr(bookingError)}
                 </Text>
               )}
 
@@ -973,7 +1002,7 @@ function ArtistDetailContent({
                 <View className="flex-row items-center gap-2 rounded-2xl bg-[#ECFDF5] dark:bg-[#10B981]/15 border border-[#A7F3D0] dark:border-[#10B981]/40 p-3 mb-3">
                   <CheckCircle2 size={16} color="#047857" />
                   <Text className="text-xs font-bold text-[#047857] dark:text-[#6EE7B7]">
-                    Booking request sent! Opening your bookings dashboard...
+                    {tr('Booking request sent! Opening your bookings dashboard...')}
                   </Text>
                 </View>
               )}
@@ -985,7 +1014,7 @@ function ArtistDetailContent({
               >
                 <Calendar size={16} color="#FFFFFF" />
                 <Text className="text-xs font-bold text-white">
-                  {submitting ? 'Sending Request...' : 'Send Booking Request'}
+                  {submitting ? tr('Sending Request...') : tr('Send Booking Request')}
                 </Text>
               </GlassPressable>
             </FormScrollView>
@@ -998,7 +1027,7 @@ function ArtistDetailContent({
 
 export default function ArtistProfileDetailScreen() {
   const router = useRouter();
-  const { id, book } = useLocalSearchParams<{ id: string; book?: string }>();
+  const { id, book, date } = useLocalSearchParams<{ id: string; book?: string; date?: string }>();
   const {
     artists,
     profile,
@@ -1007,6 +1036,7 @@ export default function ArtistProfileDetailScreen() {
     toggleShortlist,
     createBooking,
     loadArtistReviews,
+    loading,
   } = useShowWale();
 
   const artist = useMemo(
@@ -1025,18 +1055,19 @@ export default function ArtistProfileDetailScreen() {
     [artist, reviewsByArtist]
   );
 
+  if (!artist && loading) return <BrandedLoader />;
   if (!artist) {
     return (
       <SafeAreaView className="flex-1">
         <View className="flex-1 items-center justify-center p-6">
           <Text className="font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-            Artist not found
+            {tr('Artist not found')}
           </Text>
           <GlassPressable
             onPress={() => router.replace('/')}
             className="mt-4 rounded-full bg-[#E11D48] px-5 py-2.5"
           >
-            <Text className="text-xs font-bold text-white">Return Home</Text>
+            <Text className="text-xs font-bold text-white">{tr('Return Home')}</Text>
           </GlassPressable>
         </View>
       </SafeAreaView>
@@ -1050,6 +1081,7 @@ export default function ArtistProfileDetailScreen() {
       profile={profile}
       artistReviews={artistReviews}
       initialBookingOpen={book === '1'}
+      initialDay={/^\d{4}-\d{2}-\d{2}$/.test(date ?? '') ? (date as string) : ''}
       isSaved={shortlistIds.includes(artist.artist_id)}
       onToggleSave={() => toggleShortlist(artist.artist_id)}
       createBooking={createBooking}

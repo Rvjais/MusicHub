@@ -4,6 +4,8 @@ import path from 'node:path';
 import test from 'node:test';
 import {
   ARTIST_CATEGORIES,
+  BUDGET_RANGES,
+  EVENT_TYPES,
   subcategoriesOf,
   PUNJAB_CITIES,
   canTransitionBookingStatus,
@@ -232,4 +234,26 @@ test('Atomic first-to-claim SOS transition prevents double booking under concurr
   assert.equal(res2.success, false);
   assert.equal(createdBookings.length, 1);
   assert.equal(alertState.claimed_by, 'artist-a');
+});
+
+test('Everything the app says has a Punjabi and a Hindi translation', () => {
+  const src = path.join(ROOT, 'apps/app/src');
+  const table = fs.readFileSync(path.join(src, 'lib/translations.ts'), 'utf8');
+  const has = (text) =>
+    [`'${text}': [`, `"${text}": [`, `  ${text}: [`].some((start) => table.includes(start));
+
+  const missing = new Set(
+    [...ARTIST_CATEGORIES, ...ARTIST_CATEGORIES.flatMap(subcategoriesOf), ...EVENT_TYPES, ...PUNJAB_CITIES, ...BUDGET_RANGES.map((b) => b.label)].filter(
+      (text) => !has(text)
+    )
+  );
+  for (const file of fs.readdirSync(src, { recursive: true })) {
+    if (!/\.tsx?$/.test(file)) continue;
+    const code = fs.readFileSync(path.join(src, file), 'utf8');
+    for (const [, single, double] of code.matchAll(/\btr\(\s*(?:'([^']+)'|"([^"]+)")/g)) {
+      const text = single ?? double;
+      if (!has(text)) missing.add(text);
+    }
+  }
+  assert.deepEqual([...missing], []);
 });

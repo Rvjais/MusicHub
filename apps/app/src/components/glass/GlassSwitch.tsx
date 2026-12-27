@@ -1,6 +1,7 @@
 import React from 'react';
 import { Switch } from 'react-native';
 import { palette } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 export interface GlassSwitchProps {
   value: boolean;
@@ -14,7 +15,7 @@ export function GlassSwitch({ value, onValueChange, label }: GlassSwitchProps) {
     <Switch
       value={value}
       onValueChange={onValueChange}
-      accessibilityLabel={label}
+      accessibilityLabel={tr(label)}
       trackColor={{ false: '#DACFD4', true: palette.brandStrong }}
       thumbColor="#FFFFFF"
     />

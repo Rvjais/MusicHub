@@ -3,7 +3,7 @@ import {
   Briefcase,
   CalendarDays,
   MessageSquare,
-  Radio,
+  Home,
   UserCircle,
 } from 'lucide-react-native';
 import React from 'react';
@@ -11,7 +11,7 @@ import { ResponsiveTabBar } from '@/components/ResponsiveTabBar';
 import { BrandedLoader } from '@/components/GlassSkeleton';
 import { ScreenBackground } from '@/components/glass';
 import { useShowWale } from '@/context/ShowWaleContext';
-import { palette, useAppTheme, useResponsive } from '@/theme/glass';
+import { useAppTheme, useResponsive } from '@/theme/glass';
 
 export default function ArtistTabsLayout() {
   const { loading, profile, unreadMessagesCount, sosAlerts } = useShowWale();
@@ -48,10 +48,10 @@ export default function ArtistTabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'SOS Radar',
+          title: 'Home',
           tabBarBadge: openSosCount > 0 ? openSosCount : undefined,
           tabBarIcon: ({ color, size }) => (
-            <Radio size={size} color={color === theme.accentText ? palette.sos : color} />
+            <Home size={size} color={color} />
           ),
         }}
       />

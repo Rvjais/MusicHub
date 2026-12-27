@@ -20,7 +20,6 @@ import {
   EVENT_TYPES,
   PUNJAB_CITIES,
   formatINR,
-  formatRelativeTime,
 } from '@showwale/shared';
 import { GlassPressable } from '@/components/glass';
 import { AppAudioBars, PulsingDot } from '@/components/MusicMotion';
@@ -28,6 +27,7 @@ import { useShowWale } from '@/context/ShowWaleContext';
 import { dropShadow, CONTENT_MAX_WIDTH, useTabBarSpace } from '@/theme/glass';
 import { SelectField } from '@/components/SelectField';
 import { FormScrollView } from '@/components/keyboard';
+import { timeAgo, tr } from '@/lib/i18n';
 
 const glassCard = dropShadow({
   shadowColor: '#2D2428',
@@ -75,14 +75,14 @@ function SosBroadcastForm({
     if (!venueAddress.trim()) {
       setStatusBanner({
         type: 'err',
-        text: 'Please enter the Punjab venue / resort address.',
+        text: tr('Please enter the Punjab venue / resort address.'),
       });
       return;
     }
     if (!Number.isFinite(priceNum) || priceNum <= 0) {
       setStatusBanner({
         type: 'err',
-        text: 'Enter a valid urgent payout offer in INR.',
+        text: tr('Enter a valid urgent payout offer in INR.'),
       });
       return;
     }
@@ -106,7 +106,7 @@ function SosBroadcastForm({
         type: 'ok',
         text:
           res.pushSummary ||
-          'Emergency SOS Alert is LIVE! First qualified artist to accept claims the show.',
+          tr('Emergency SOS Alert is LIVE! First qualified artist to accept claims the show.'),
       });
     }
   };
@@ -119,21 +119,21 @@ function SosBroadcastForm({
         </View>
         <View className="flex-1">
           <Text className="font-display text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-            Artist No-Show?
+            {tr('Artist No-Show?')}
           </Text>
           <Text className="text-xs text-[#7A2607] dark:text-[#FFD3BF] mt-0.5">
-            Blast an instant SOS alert to standby Punjab performers nearby.
+            {tr('Blast an instant SOS alert to standby Punjab performers nearby.')}
           </Text>
         </View>
       </View>
 
       <View className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-5" style={glassCard}>
         <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mb-4">
-          Live SOS Dispatch
+          {tr('Live SOS Dispatch')}
         </Text>
 
         <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
-          Event Type
+          {tr('Event Type')}
         </Text>
         <View className="flex-row flex-wrap gap-1.5 mb-3">
           {EVENT_TYPES.map((ev) => (
@@ -151,14 +151,14 @@ function SosBroadcastForm({
                   eventType === ev ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                 }`}
               >
-                {ev}
+                {tr(ev)}
               </Text>
             </Pressable>
           ))}
         </View>
 
         <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
-          Required Category
+          {tr('Required Category')}
         </Text>
         <View className="flex-row flex-wrap gap-1.5 mb-3">
           {ARTIST_CATEGORIES.map((cat) => (
@@ -179,22 +179,22 @@ function SosBroadcastForm({
                   category === cat ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                 }`}
               >
-                {cat}
+                {tr(cat)}
               </Text>
             </Pressable>
           ))}
         </View>
 
         <SelectField
-          label="City"
-          placeholder="Choose a city"
+          label={tr('City')}
+          placeholder={tr('Choose a city')}
           options={PUNJAB_CITIES}
           selected={[city]}
           onChange={([next]) => setCity(next)}
         />
 
         <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
-          Venue Address
+          {tr('Venue Address')}
         </Text>
         <TextInput
           value={venueAddress}
@@ -205,7 +205,7 @@ function SosBroadcastForm({
         />
 
         <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
-          Urgent Offer (₹ INR)
+          {tr('Urgent Offer (₹ INR)')}
         </Text>
         <TextInput
           value={offeredPrice}
@@ -217,7 +217,7 @@ function SosBroadcastForm({
         />
 
         <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
-          Stage & Sound Notes
+          {tr('Stage & Sound Notes')}
         </Text>
         <TextInput
           value={notes}
@@ -232,10 +232,10 @@ function SosBroadcastForm({
         <View className="rounded-2xl bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFC9D3] dark:border-[#E11D48]/40 px-3.5 py-3 mb-4 flex-row items-center justify-between gap-2.5">
           <View className="flex-1">
             <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
-              {matchingStandbyCount} standby {category}s online now
+              {tr('Standby artists online now: {0} ({1})', matchingStandbyCount, tr(category))}
             </Text>
             <Text className="text-[11px] font-semibold text-[#E11D48] dark:text-[#FF8FA5] mt-0.5">
-              Atomic First-to-Claim lock active
+              {tr('Atomic First-to-Claim lock active')}
             </Text>
           </View>
           <AppAudioBars bars={5} height={18} color="#F04E14" />
@@ -259,7 +259,7 @@ function SosBroadcastForm({
                 statusBanner.type === 'ok' ? 'text-[#047857] dark:text-[#6EE7B7]' : 'text-[#C2390A] dark:text-[#FFAE8C]'
               }`}
             >
-              {statusBanner.text}
+              {tr(statusBanner.text)}
             </Text>
           </View>
         )}
@@ -271,7 +271,7 @@ function SosBroadcastForm({
         >
           <Radio size={16} color="#FFFFFF" />
           <Text className="text-xs font-bold text-white">
-            {submitting ? 'Broadcasting SOS...' : 'Trigger SOS Broadcast'}
+            {submitting ? tr('Broadcasting SOS...') : tr('Trigger SOS Broadcast')}
           </Text>
         </GlassPressable>
       </View>
@@ -324,17 +324,19 @@ export default function ManagerSosScreen() {
             </View>
             <View>
               <Text className="font-display text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                SOS Dispatch Board
+                {tr('SOS Dispatch Board')}
               </Text>
               <Text className="text-[11px] font-semibold text-[#C2390A] dark:text-[#FFAE8C]">
-                Emergency Stage Rescue
+                {tr('Emergency Stage Rescue')}
               </Text>
             </View>
           </View>
 
           <View className="flex-row items-center gap-1.5 rounded-full bg-[#FFF3EC] dark:bg-[#F04E14]/15 border border-[#FFD3BF] dark:border-[#F04E14]/40 px-3 py-1">
             <PulsingDot size={7} color="#F04E14" />
-            <Text className="text-[11px] font-bold text-[#C2390A] dark:text-[#FFAE8C]">Live</Text>
+            <Text className="text-[11px] font-bold text-[#C2390A] dark:text-[#FFAE8C]">
+              {tr('Live')}
+            </Text>
           </View>
         </View>
       </View>
@@ -356,13 +358,13 @@ export default function ManagerSosScreen() {
           />
 
           <Text className="text-xs font-bold text-[#786C72] dark:text-[#A89BA1] mb-3">
-            Recent Responses ({myAlerts.length})
+            {tr('Recent Responses ({0})', myAlerts.length)}
           </Text>
 
           {myAlerts.length === 0 ? (
             <View className="rounded-3xl border border-dashed border-[#DACFD4] dark:border-white/15 bg-white/70 dark:bg-white/[0.08] p-8 items-center" style={glassCard}>
               <Text className="text-xs font-medium text-[#786C72] dark:text-[#A89BA1]">
-                No SOS broadcasts sent yet.
+                {tr('No SOS broadcasts sent yet.')}
               </Text>
             </View>
           ) : (
@@ -399,11 +401,11 @@ export default function ManagerSosScreen() {
                               : 'text-[#786C72] dark:text-[#A89BA1]'
                           }`}
                         >
-                          {isClaimed ? 'Claimed' : alert.status}
+                          {isClaimed ? tr('Claimed') : tr(alert.status)}
                         </Text>
                       </View>
                       <Text className="font-display text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                        {alert.required_category} · {alert.city}
+                        {tr(alert.required_category)} · {tr(alert.city)}
                       </Text>
                     </View>
                     <Text className="font-display text-base font-extrabold text-[#E11D48] dark:text-[#FF8FA5]">
@@ -421,19 +423,16 @@ export default function ManagerSosScreen() {
                   <View className="flex-row items-center gap-1.5 mb-2">
                     <Clock size={12} color="#786C72" />
                     <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1]">
-                      {alert.event_type} · {formatRelativeTime(alert.created_at)}
+                      {tr(alert.event_type)} · {timeAgo(alert.created_at)}
                     </Text>
                   </View>
 
                   <View className="flex-row items-center justify-between pt-2.5 border-t border-[#EEE5E8] dark:border-white/10">
                     {isClaimed && alert.claimed_by ? (
                       <>
-                        <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5] flex-1">
-                          {alert.claimed_portfolio?.stage_name ||
+                        <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5] flex-1">{tr('{0} claimed', alert.claimed_portfolio?.stage_name ||
                             alert.claimed_artist?.full_name ||
-                            'Standby Artist'}{' '}
-                          claimed
-                        </Text>
+                            tr('Standby Artist'))}</Text>
                         <GlassPressable
                           onPress={() =>
                             router.push(`/chat/${alert.claimed_by}`)
@@ -441,28 +440,26 @@ export default function ManagerSosScreen() {
                           className="flex-row items-center gap-1.5 rounded-full bg-[#E11D48] px-4 py-2"
                         >
                           <MessageSquare size={12} color="#FFFFFF" />
-                          <Text className="text-xs font-bold text-white">
-                            Open Chat
-                          </Text>
+                          <Text className="text-xs font-bold text-white">{tr('Open Chat')}</Text>
                         </GlassPressable>
                       </>
                     ) : isOpen ? (
                       <>
                         <Text className="text-xs font-semibold text-[#C2390A] dark:text-[#FFAE8C] flex-1">
-                          Waiting for artist response...
+                          {tr('Waiting for artist response...')}
                         </Text>
                         <GlassPressable
                           onPress={() => void expireSosAlert(alert.id)}
                           className="rounded-full bg-white dark:bg-[#2D2428] px-3.5 py-1.5"
                         >
                           <Text className="text-[11px] font-bold text-[#594E54] dark:text-[#DACFD4]">
-                            Close
+                            {tr('Close')}
                           </Text>
                         </GlassPressable>
                       </>
                     ) : (
                       <Text className="text-[11px] text-[#A89BA1] dark:text-[#786C72]">
-                        Closed / Expired
+                        {tr('Closed / Expired')}
                       </Text>
                     )}
                   </View>

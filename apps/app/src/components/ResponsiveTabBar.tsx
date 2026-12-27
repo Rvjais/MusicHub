@@ -6,6 +6,7 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { FloatingTabBar } from '@/components/glass/FloatingTabBar';
 import { palette, radius, SIDEBAR_WIDTH, useAppTheme, useTabBarOffset } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 interface ResponsiveTabBarProps extends BottomTabBarProps {
   isDesktop: boolean;
@@ -86,7 +87,7 @@ export function ResponsiveTabBar({
                 ]}
                 numberOfLines={1}
               >
-                {it.label}
+                {tr(it.label)}
               </Text>
               {it.badge != null && (
                 <View
@@ -104,7 +105,9 @@ export function ResponsiveTabBar({
 
         <View style={styles.sidebarFooter}>
           <ThemeToggle label />
-          <Text style={[styles.footerNote, { color: theme.faint }]}>Punjab live events · SOS rescue</Text>
+          <Text style={[styles.footerNote, { color: theme.faint }]}>
+            {tr('Punjab live events · SOS rescue')}
+          </Text>
         </View>
       </BlurView>
     );
@@ -119,7 +122,7 @@ export function ResponsiveTabBar({
         <FloatingTabBar
           items={items.map((it) => ({
             key: it.route.key,
-            label: it.label,
+            label: tr(it.label),
             icon: it.icon,
             badge: it.badge,
             isSos: it.isSos,

@@ -8,6 +8,7 @@ import { AppAudioBars } from '@/components/MusicMotion';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { useCoversApp } from '@/lib/calls/covering';
 import { dropShadow } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 export function UrgentSosOverlay() {
   const router = useRouter();
@@ -35,7 +36,7 @@ export function UrgentSosOverlay() {
       return;
     }
 
-    setErrorMsg(result.error || 'Another artist just claimed this show.');
+    setErrorMsg(result.error || tr('Another artist just claimed this show.'));
   };
 
   return (
@@ -53,9 +54,7 @@ export function UrgentSosOverlay() {
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-1.5 bg-[#F04E14] px-3 py-1 rounded-full">
               <Radio size={12} color="#FFFFFF" />
-              <Text className="text-[11px] font-bold text-white">
-                Urgent SOS Broadcast
-              </Text>
+              <Text className="text-[11px] font-bold text-white">{tr('Urgent SOS Broadcast')}</Text>
             </View>
             <GlassPressable
               onPress={dismissUrgentSos}
@@ -67,17 +66,14 @@ export function UrgentSosOverlay() {
 
           <View className="mt-4 flex-row items-center justify-between gap-2">
             <Text className="font-display text-2xl font-extrabold text-[#1C1418] flex-1">
-              {incomingUrgentSos.required_category} needed in{' '}
-              {incomingUrgentSos.city}
+              {tr('{0} needed in {1}', tr(incomingUrgentSos.required_category), tr(incomingUrgentSos.city))}
             </Text>
             <AppAudioBars bars={5} height={22} color="#F04E14" />
           </View>
 
           <View className="mt-4 rounded-2xl bg-[#FFF3EC] border border-[#FFD3BF] p-4">
             <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-bold text-[#C2390A]">
-                Guaranteed Payout
-              </Text>
+              <Text className="text-xs font-bold text-[#C2390A]">{tr('Guaranteed Payout')}</Text>
               <Text className="font-display text-2xl font-extrabold text-[#1C1418]">
                 {formatINR(incomingUrgentSos.offered_price)}
               </Text>
@@ -86,7 +82,7 @@ export function UrgentSosOverlay() {
             <View className="flex-row items-center gap-1.5 mt-3">
               <MapPin size={14} color="#C2390A" />
               <Text className="text-sm font-semibold text-[#1C1418] flex-1">
-                {incomingUrgentSos.venue_address}, {incomingUrgentSos.city}
+                {incomingUrgentSos.venue_address}, {tr(incomingUrgentSos.city)}
               </Text>
             </View>
 
@@ -114,7 +110,7 @@ export function UrgentSosOverlay() {
             >
               <Zap size={17} color="#FFFFFF" />
               <Text className="text-sm font-bold text-white">
-                {claiming ? 'Claiming Show...' : 'Accept Urgent Show Now'}
+                {claiming ? tr('Claiming Show...') : tr('Accept Urgent Show Now')}
               </Text>
             </GlassPressable>
 
@@ -122,9 +118,7 @@ export function UrgentSosOverlay() {
               onPress={dismissUrgentSos}
               className="items-center justify-center rounded-full bg-[#F7F1F3] py-3"
             >
-              <Text className="text-xs font-bold text-[#594E54]">
-                Dismiss Alert
-              </Text>
+              <Text className="text-xs font-bold text-[#594E54]">{tr('Dismiss Alert')}</Text>
             </GlassPressable>
           </View>
         </View>

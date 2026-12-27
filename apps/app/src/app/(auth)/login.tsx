@@ -11,6 +11,7 @@ import {
   roleFromParam,
 } from '@/components/AuthScreen';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { tr } from '@/lib/i18n';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -29,7 +30,7 @@ export default function LoginScreen() {
   const handleEmailLogin = async () => {
     setErrorMsg(null);
     if (!email.trim() || !password) {
-      setErrorMsg('Enter your email and password.');
+      setErrorMsg(tr('Enter your email and password.'));
       return;
     }
     setSubmitting(true);
@@ -40,7 +41,7 @@ export default function LoginScreen() {
     } else if (res.error) {
       setErrorMsg(
         /invalid login credentials/i.test(res.error)
-          ? 'That email and password don’t match. Check them and try again.'
+          ? tr('That email and password don’t match. Check them and try again.')
           : res.error
       );
     } else {
@@ -52,10 +53,10 @@ export default function LoginScreen() {
     <AuthScreen
       key={role}
       role={role}
-      title={role === 'artist' ? 'Artist sign in' : 'Event manager sign in'}
+      title={role === 'artist' ? tr('Artist sign in') : tr('Event manager sign in')}
     >
       <AuthField
-        label="Email"
+        label={tr('Email')}
         icon={Mail}
         value={email}
         onChangeText={setEmail}
@@ -70,7 +71,7 @@ export default function LoginScreen() {
         placeholder="you@example.com"
       />
       <AuthField
-        label="Password"
+        label={tr('Password')}
         icon={Lock}
         password
         inputRef={passwordRef}
@@ -81,19 +82,19 @@ export default function LoginScreen() {
         textContentType="password"
         returnKeyType="go"
         onSubmitEditing={() => void handleEmailLogin()}
-        placeholder="Your password"
+        placeholder={tr('Your password')}
       />
       <Link href={{ pathname: '/forgot-password', params: { role } }} asChild>
         <Pressable hitSlop={10} accessibilityRole="link" className="-mt-1.5 mb-3 self-end py-1.5">
           <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-            Forgot password?
+            {tr('Forgot password?')}
           </Text>
         </Pressable>
       </Link>
 
-      {errorMsg && <AuthError>{errorMsg}</AuthError>}
+      {errorMsg && <AuthError>{tr(errorMsg)}</AuthError>}
       <AuthButton disabled={submitting} onPress={() => void handleEmailLogin()}>
-        {submitting ? 'Signing in...' : 'Sign in'}
+        {submitting ? tr('Signing in...') : tr('Sign in')}
       </AuthButton>
       <AuthFooter
         page="login"

@@ -10,6 +10,7 @@ import { PulsingDot } from '@/components/MusicMotion';
 import { ServiceFeedbackModal } from '@/components/ServiceFeedbackModal';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { CONTENT_MAX_WIDTH, useResponsive, useTabBarSpace } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 const STATUS_FILTERS: ('all' | BookingStatus)[] = [
   'all',
@@ -29,6 +30,7 @@ export default function ManagerBookingsScreen() {
     reviewsByArtist,
     updateBookingStatus,
     markBookingAdvancePaid,
+    answerPriceOffer,
     submitReview,
   } = useShowWale();
 
@@ -80,8 +82,8 @@ export default function ManagerBookingsScreen() {
   return (
     <View className="flex-1">
       <AppHeader
-        title="Event Bookings"
-        subtitle="Manage event dates & standby SOS dispatch"
+        title={tr('Event Bookings')}
+        subtitle={tr('Manage event dates & standby SOS dispatch')}
       />
 
       <ScrollView className="flex-1 px-4 pt-4">
@@ -94,12 +96,13 @@ export default function ManagerBookingsScreen() {
               <View className="flex-row items-center gap-2">
                 <PulsingDot size={8} color="#F04E14" />
                 <Text className="text-xs font-bold text-[#C2390A] dark:text-[#FFAE8C]">
-                  Artist Dropped Out?
+                  {tr('Artist Dropped Out?')}
                 </Text>
               </View>
               <Text className="text-xs text-[#7A2607] dark:text-[#FFD3BF] mt-1">
-                Broadcast an Urgent SOS alert to standby Punjab artists for
-                instant replacement.
+                {tr(
+                  'Broadcast an Urgent SOS alert to standby Punjab artists for instant replacement.'
+                )}
               </Text>
             </View>
             <GlassPressable
@@ -107,7 +110,7 @@ export default function ManagerBookingsScreen() {
               className="rounded-full bg-[#F04E14] px-4 py-2.5 flex-row items-center gap-1.5 active:opacity-85"
             >
               <Radio size={12} color="#FFFFFF" />
-              <Text className="text-xs font-bold text-white">SOS</Text>
+              <Text className="text-xs font-bold text-white">{tr('SOS')}</Text>
             </GlassPressable>
           </View>
 
@@ -134,7 +137,7 @@ export default function ManagerBookingsScreen() {
                         active ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                       }`}
                     >
-                      {status}
+                      {tr(status)}
                     </Text>
                   </Pressable>
                 );
@@ -146,18 +149,16 @@ export default function ManagerBookingsScreen() {
             <View className="rounded-3xl border border-dashed border-[#DACFD4] dark:border-white/15 bg-white/70 dark:bg-white/[0.08] p-8 items-center">
               <CalendarX2 size={28} color="#A89BA1" />
               <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mt-3">
-                No {filter === 'all' ? '' : filter} bookings
+                {filter === 'all' ? tr('No bookings') : tr('No {0} bookings', tr(filter))}
               </Text>
               <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] text-center mt-1">
-                Explore Punjab artists & Reels to lock your event lineup.
+                {tr('Explore Punjab artists & Reels to lock your event lineup.')}
               </Text>
               <GlassPressable
                 onPress={() => router.push('/manager')}
                 className="mt-4 rounded-full bg-[#E11D48] px-5 py-2.5"
               >
-                <Text className="text-xs font-bold text-white">
-                  Explore Artists
-                </Text>
+                <Text className="text-xs font-bold text-white">{tr('Explore Artists')}</Text>
               </GlassPressable>
             </View>
           ) : (
@@ -190,8 +191,9 @@ export default function ManagerBookingsScreen() {
                       hasReview={reviewed}
                       onChat={() => router.push(`/chat/${booking.artist_id}`)}
                       onUpdateStatus={(status) =>
-                        void updateBookingStatus(booking.id, status)
+                        updateBookingStatus(booking.id, status)
                       }
+                      onAnswerOffer={(accept) => answerPriceOffer(booking, accept)}
                       onMarkAdvancePaid={() =>
                         void markBookingAdvancePaid(booking.id)
                       }
@@ -211,17 +213,15 @@ export default function ManagerBookingsScreen() {
 
       <ServiceFeedbackModal
         visible={Boolean(reviewTarget)}
-        title={`Review ${
-          reviewTarget?.artist_portfolio?.stage_name ||
+        title={tr('Review {0}', reviewTarget?.artist_portfolio?.stage_name ||
           reviewTarget?.artist?.full_name ||
-          'Artist'
-        }`}
+          tr('Artist'))}
         subtitle={
-          reviewTarget ? `${reviewTarget.event_type} · ${reviewTarget.city}` : ''
+          reviewTarget ? `${tr(reviewTarget.event_type)} · ${tr(reviewTarget.city)}` : ''
         }
-        helperNote="Your verified review updates this event in the artist portfolio for future organizers."
-        placeholder="How was the crowd response, punctuality, and stage energy?"
-        submitLabel="Submit Review"
+        helperNote={tr('Your verified review updates this event in the artist portfolio for future organizers.')}
+        placeholder={tr('How was the crowd response, punctuality, and stage energy?')}
+        submitLabel={tr('Submit Review')}
         saving={savingReview}
         errorMessage={reviewError}
         onClose={() => {

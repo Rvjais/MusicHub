@@ -10,6 +10,7 @@ import {
   roleFromParam,
 } from '@/components/AuthScreen';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { tr } from '@/lib/i18n';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -23,7 +24,7 @@ export default function ForgotPasswordScreen() {
   const handleSend = async () => {
     setErrorMsg(null);
     if (!email.trim()) {
-      setErrorMsg('Enter the email you signed up with.');
+      setErrorMsg(tr('Enter the email you signed up with.'));
       return;
     }
     setSending(true);
@@ -36,17 +37,17 @@ export default function ForgotPasswordScreen() {
   return (
     <AuthScreen
       role={role}
-      title={sent ? 'Check your email' : 'Reset your password'}
+      title={sent ? tr('Check your email') : tr('Reset your password')}
       subtitle={
         sent
-          ? `If ${email.trim()} has an account, a link to set a new password is on its way. Check your spam folder too.`
-          : 'Enter your email and we’ll send you a link to set a new one.'
+          ? tr('If {0} has an account, a link to set a new password is on its way. Check your spam folder too.', email.trim())
+          : tr('Enter your email and we’ll send you a link to set a new one.')
       }
     >
       {!sent && (
         <>
           <AuthField
-            label="Email"
+            label={tr('Email')}
             icon={Mail}
             value={email}
             onChangeText={setEmail}
@@ -58,9 +59,9 @@ export default function ForgotPasswordScreen() {
             onSubmitEditing={() => void handleSend()}
             placeholder="you@example.com"
           />
-          {errorMsg && <AuthError>{errorMsg}</AuthError>}
+          {errorMsg && <AuthError>{tr(errorMsg)}</AuthError>}
           <AuthButton disabled={sending} onPress={() => void handleSend()}>
-            {sending ? 'Sending...' : 'Send reset link'}
+            {sending ? tr('Sending...') : tr('Send reset link')}
           </AuthButton>
         </>
       )}
@@ -71,7 +72,7 @@ export default function ForgotPasswordScreen() {
         className="mt-3 self-center py-2"
       >
         <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-          Back to sign in
+          {tr('Back to sign in')}
         </Text>
       </Pressable>
     </AuthScreen>

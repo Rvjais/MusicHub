@@ -12,8 +12,9 @@ self.addEventListener('push', (event) => {
 async function show(msg) {
   const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   // The open page shows its own banner or call screen, except an SOS sent to an
-  // event manager.
-  if (msg.audience !== 'manager' && windows.some((w) => w.visibilityState === 'visible')) {
+  // event manager and messages marked `always`.
+  const covered = msg.audience !== 'manager' && msg.always !== '1';
+  if (covered && windows.some((w) => w.visibilityState === 'visible')) {
     if (msg.type === 'call_close') await clear(msg.tag);
     return;
   }

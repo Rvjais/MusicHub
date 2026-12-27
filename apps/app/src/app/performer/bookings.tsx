@@ -6,8 +6,11 @@ import type { Booking, BookingStatus } from '@showwale/shared';
 import { AppHeader } from '@/components/AppHeader';
 import { BookingCard } from '@/components/BookingCard';
 import { ServiceFeedbackModal } from '@/components/ServiceFeedbackModal';
+import { FormScrollView } from '@/components/keyboard';
+import { ArtistCalendarCard } from '@/components/ArtistCalendarCard';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { CONTENT_MAX_WIDTH, useResponsive, useTabBarSpace } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 const TABS: { key: 'all' | BookingStatus; label: string }[] = [
   { key: 'all', label: 'All Shows' },
@@ -25,6 +28,7 @@ export default function ArtistBookingsScreen() {
     profile,
     myPortfolio,
     updateBookingStatus,
+    makePriceOffer,
     submitArtistServiceFeedback,
   } = useShowWale();
   const [tab, setTab] = useState<'all' | BookingStatus>('all');
@@ -68,6 +72,7 @@ export default function ArtistBookingsScreen() {
       setJustCompleted(true);
       setFeedbackTarget(booking);
     }
+    return res;
   };
 
   const handleSaveServiceFeedback = async (rating: number, comment: string) => {
@@ -91,15 +96,17 @@ export default function ArtistBookingsScreen() {
   return (
     <View className="flex-1">
       <AppHeader
-        title="Bookings & Calendar"
-        subtitle="Completed shows automatically join your portfolio with service ratings"
+        title={tr('Bookings & Calendar')}
+        subtitle={tr('Completed shows automatically join your portfolio with service ratings')}
       />
 
-      <ScrollView className="flex-1 px-4 pt-4">
+      <FormScrollView className="flex-1 px-4 pt-4">
         <View
           className="w-full self-center"
           style={{ paddingBottom: tabBarSpace + 24, maxWidth: CONTENT_MAX_WIDTH }}
         >
+          <ArtistCalendarCard />
+
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -123,7 +130,7 @@ export default function ArtistBookingsScreen() {
                         active ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                       }`}
                     >
-                      {t.label}
+                      {tr(t.label)}
                     </Text>
                   </Pressable>
                 );
@@ -135,10 +142,10 @@ export default function ArtistBookingsScreen() {
             <View className="rounded-3xl border border-dashed border-[#DACFD4] dark:border-white/15 bg-white/70 dark:bg-white/[0.08] p-8 items-center">
               <CalendarDays size={28} color="#A89BA1" />
               <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mt-3">
-                No shows in this view
+                {tr('No shows in this view')}
               </Text>
               <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] text-center mt-1">
-                New client requests and SOS claims appear here automatically.
+                {tr('New client requests and SOS claims appear here automatically.')}
               </Text>
             </View>
           ) : (
@@ -170,8 +177,9 @@ export default function ArtistBookingsScreen() {
                       hasArtistFeedback={hasArtistFeedback}
                       onChat={() => router.push(`/chat/${booking.manager_id}`)}
                       onUpdateStatus={(status) =>
-                        void handleStatusChange(booking, status)
+                        handleStatusChange(booking, status)
                       }
+                      onMakeOffer={(price) => makePriceOffer(booking.id, price)}
                       onRateService={() => {
                         setFeedbackError(null);
                         setJustCompleted(false);
@@ -184,26 +192,26 @@ export default function ArtistBookingsScreen() {
             </View>
           )}
         </View>
-      </ScrollView>
+      </FormScrollView>
 
       <ServiceFeedbackModal
         visible={Boolean(feedbackTarget)}
-        title="Rate Service & Event Feedback"
+        title={tr('Rate Service & Event Feedback')}
         subtitle={
           feedbackTarget
-            ? `${feedbackTarget.event_type} · ${feedbackTarget.venue_address}, ${feedbackTarget.city}`
+            ? `${tr(feedbackTarget.event_type)} · ${feedbackTarget.venue_address}, ${tr(feedbackTarget.city)}`
             : ''
         }
         helperNote={
           justCompleted
-            ? 'Event added to your portfolio! Rate the service & leave feedback so Event Managers can evaluate your work.'
-            : 'Shown in your portfolio & public profile for Event Managers.'
+            ? tr('Event added to your portfolio! Rate the service & leave feedback so Event Managers can evaluate your work.')
+            : tr('Shown in your portfolio & public profile for Event Managers.')
         }
         initialRating={activeEntry?.artist_rating ?? 5}
         initialComment={activeEntry?.artist_feedback ?? ''}
-        placeholder="Describe crowd energy, sound coordination, set timing, and overall service delivery..."
-        submitLabel="Save to Portfolio"
-        cancelLabel={justCompleted ? 'Rate Later' : 'Cancel'}
+        placeholder={tr('Describe crowd energy, sound coordination, set timing, and overall service delivery...')}
+        submitLabel={tr('Save to Portfolio')}
+        cancelLabel={justCompleted ? tr('Rate Later') : tr('Cancel')}
         saving={savingFeedback}
         errorMessage={feedbackError}
         onClose={() => {

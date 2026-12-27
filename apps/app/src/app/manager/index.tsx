@@ -2,8 +2,10 @@ import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
+  ArrowUpDown,
   BadgeCheck,
   Bell,
+  CalendarDays,
   ChevronDown,
   ChevronRight,
   Clapperboard,
@@ -36,8 +38,10 @@ import {
   EVENT_TYPES,
   subcategoriesOf,
   PUNJAB_CITIES,
+  formatEventDate,
   formatINR,
   getInitials,
+  type ArtistListing,
 } from '@showwale/shared';
 import { BrandLogo } from '@/components/BrandLogo';
 import { ArtistCard, getArtistCoverUri } from '@/components/ArtistCard';
@@ -46,9 +50,26 @@ import { extractArtistReels } from '@/components/ReelPlayer';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { dropShadow, CONTENT_MAX_WIDTH, palette, useResponsive, useAppTheme, useTabBarSpace } from '@/theme/glass';
 import { OptionList } from '@/components/SelectField';
+import { MonthCalendar } from '@/components/MonthCalendar';
 import { FormScrollView } from '@/components/keyboard';
+import { useBusyDays } from '@/lib/useBusyDays';
+import { tr } from '@/lib/i18n';
 
 const ALL_CITIES = 'All Punjab';
+
+const newestFirst = (a: ArtistListing, b: ArtistListing) =>
+  b.created_at.localeCompare(a.created_at);
+const SORTS: Record<string, (a: ArtistListing, b: ArtistListing) => number> = {
+  // Artists without a review have a default score, so they come after rated ones.
+  'Top rated': (a, b) =>
+    Number(b.review_count > 0) - Number(a.review_count > 0) ||
+    b.rating_avg - a.rating_avg ||
+    Number(b.is_verified) - Number(a.is_verified) ||
+    newestFirst(a, b),
+  'Price: low to high': (a, b) => a.base_charge - b.base_charge || newestFirst(a, b),
+  'Price: high to low': (a, b) => b.base_charge - a.base_charge || newestFirst(a, b),
+  Newest: newestFirst,
+};
 
 export default function ManagerDiscoverScreen() {
   const insets = useSafeAreaInsets();
@@ -100,6 +121,10 @@ export default function ManagerDiscoverScreen() {
   const [budgetIdx, setBudgetIdx] = useState<number>(0);
   const [onlyAvailable, setOnlyAvailable] = useState<boolean>(true);
   const [onlySaved, setOnlySaved] = useState<boolean>(false);
+  const [eventDay, setEventDay] = useState('');
+  const [sortBy, setSortBy] = useState('Top rated');
+  const [openPicker, setOpenPicker] = useState<'date' | 'sort' | null>(null);
+  const busyDays = useBusyDays(eventDay !== '');
   const [showCityPicker, setShowCityPicker] = useState<boolean>(false);
   const [showMoreFilters, setShowMoreFilters] = useState<boolean>(false);
   const [sosBannerDismissed, setSosBannerDismissed] = useState<boolean>(false);
@@ -114,11 +139,16 @@ export default function ManagerDiscoverScreen() {
     [artists]
   );
 
+  const freeArtists = useMemo(() => {
+    const taken = new Set(busyDays.filter((d) => d.day === eventDay).map((d) => d.artist_id));
+    return artists.filter((artist) => !taken.has(artist.artist_id));
+  }, [artists, busyDays, eventDay]);
+
   const filteredArtists = useMemo(() => {
     const budget = BUDGET_RANGES[budgetIdx] ?? BUDGET_RANGES[0];
     const q = query.trim().toLowerCase();
 
-    return artists.filter((artist) => {
+    return freeArtists.filter((artist) => {
       if (onlyAvailable && !artist.is_available) return false;
       if (onlySaved && !shortlistIds.includes(artist.artist_id)) return false;
 
@@ -155,12 +185,15 @@ export default function ManagerDiscoverScreen() {
       if (q) {
         const haystack = [
           artist.stage_name,
-          artist.category,
-          ...(artist.subcategories || []),
           artist.bio,
-          artist.profile?.city,
-          ...(artist.cities_covered || []),
-          ...(artist.event_types || []),
+          // Found by their English name and by the one on screen.
+          ...[
+            artist.category,
+            ...(artist.subcategories || []),
+            artist.profile?.city ?? '',
+            ...(artist.cities_covered || []),
+            ...(artist.event_types || []),
+          ].flatMap((name) => [name, tr(name)]),
         ]
           .join(' ')
           .toLowerCase();
@@ -168,9 +201,10 @@ export default function ManagerDiscoverScreen() {
       }
 
       return true;
-    });
+    }).sort(SORTS[sortBy]);
   }, [
-    artists,
+    freeArtists,
+    sortBy,
     query,
     selectedCity,
     selectedCategory,
@@ -185,6 +219,7 @@ export default function ManagerDiscoverScreen() {
   const resetFilters = () => {
     setQuery('');
     setSelectedCity('All');
+    setEventDay('');
     setSelectedCategory('All');
     setSelectedSubcategory('All');
     setSelectedEventType('All');
@@ -195,6 +230,7 @@ export default function ManagerDiscoverScreen() {
 
   const filtersActive =
     selectedCity !== 'All' ||
+    eventDay !== '' ||
     selectedCategory !== 'All' ||
     selectedEventType !== 'All' ||
     budgetIdx !== 0 ||
@@ -225,7 +261,7 @@ export default function ManagerDiscoverScreen() {
             <Pressable
               onPress={() => setShowCityPicker((v) => !v)}
               accessibilityRole="button"
-              accessibilityLabel={`City: ${selectedCity === 'All' ? ALL_CITIES : selectedCity}`}
+              accessibilityLabel={tr('City: {0}', tr(selectedCity === 'All' ? ALL_CITIES : selectedCity))}
               accessibilityState={{ expanded: showCityPicker }}
               className="flex-row items-center gap-2 rounded-full bg-white/70 dark:bg-white/[0.08] border border-white/60 dark:border-white/10 px-3.5 py-2 active:opacity-85 shrink"
               style={glassPill}
@@ -236,7 +272,7 @@ export default function ManagerDiscoverScreen() {
                 style={{ flexShrink: 1 }}
                 numberOfLines={1}
               >
-                {selectedCity === 'All' ? ALL_CITIES : selectedCity}
+                {tr(selectedCity === 'All' ? ALL_CITIES : selectedCity)}
               </Text>
               <ChevronDown size={14} color="#786C72" />
             </Pressable>
@@ -249,7 +285,7 @@ export default function ManagerDiscoverScreen() {
               <Pressable
                 onPress={() => router.push('/manager/sos')}
                 accessibilityRole="button"
-                accessibilityLabel="SOS alerts"
+                accessibilityLabel={tr('SOS alerts')}
                 style={[{ width: 38, height: 38 }, glassPill]}
                 className="rounded-full items-center justify-center"
               >
@@ -320,19 +356,18 @@ export default function ManagerDiscoverScreen() {
                 <View className="flex-row items-center gap-1.5 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFDDE4] dark:border-[#E11D48]/40 px-2.5 py-1">
                   <Sparkles size={11} color={palette.gold} />
                   <Text className="text-[10.5px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-                    Live acts across Punjab
+                    {tr('Live acts across Punjab')}
                   </Text>
                 </View>
               </View>
               <Text
                 className="font-display font-extrabold text-[#1C1418] dark:text-[#F7F1F3]"
                 style={{ fontSize: isDesktop ? 34 : 26, letterSpacing: -0.6 }}
-              >
-                Book the stage.
-              </Text>
+              >{tr('Book the stage.')}</Text>
               <Text className="text-sm text-[#786C72] dark:text-[#A89BA1] mt-1 max-w-xl">
-                Discover singers, DJs, dhol players & bands — watch real stage
-                reels, compare pricing, and book or SOS-rescue in minutes.
+                {tr(
+                  'Discover singers, DJs, dhol players & bands — watch real stage reels, compare pricing, and book or SOS-rescue in minutes.'
+                )}
               </Text>
             </View>
             <GlassPressable
@@ -343,7 +378,7 @@ export default function ManagerDiscoverScreen() {
               style={brandShadow}
             >
               <Clapperboard size={15} color="#FFFFFF" />
-              <Text className="text-xs font-bold text-white">Watch Reels</Text>
+              <Text className="text-xs font-bold text-white">{tr('Watch Reels')}</Text>
             </GlassPressable>
           </View>
 
@@ -357,7 +392,7 @@ export default function ManagerDiscoverScreen() {
               <TextInput
                 value={query}
                 onChangeText={setQuery}
-                placeholder="Search Singer, DJ, Dhol, Bhangra…"
+                placeholder={tr('Search Singer, DJ, Dhol, Bhangra…')}
                 placeholderTextColor="#A89BA1"
                 className="flex-1 py-0 text-sm text-[#1C1418] dark:text-[#F7F1F3]"
                 style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined}
@@ -390,14 +425,14 @@ export default function ManagerDiscoverScreen() {
             <View className="mb-5">
               <View className="flex-row items-center justify-between mb-2.5">
                 <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                  Stage Reels Feed
+                  {tr('Stage Reels Feed')}
                 </Text>
                 <Pressable
                   onPress={() => router.push('/manager/reels')}
                   className="flex-row items-center gap-0.5"
                 >
                   <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-                    Play All Reels
+                    {tr('Play All Reels')}
                   </Text>
                   <ChevronRight size={14} color={palette.brandStrong} />
                 </Pressable>
@@ -436,7 +471,7 @@ export default function ManagerDiscoverScreen() {
                         />
                         <View className="absolute top-2 left-2 rounded-full bg-black/55 px-2 py-0.5">
                           <Text className="text-[10px] font-bold text-white">
-                            {item.artist.category}
+                            {tr(item.artist.category)}
                           </Text>
                         </View>
                         <View className="absolute top-2 right-2 h-6 w-6 rounded-full bg-white/90 dark:bg-[#1D1519]/95 items-center justify-center">
@@ -477,13 +512,13 @@ export default function ManagerDiscoverScreen() {
               <View className="flex-1">
                 <Text className="text-xs font-bold text-[#C2390A] dark:text-[#FFAE8C]">
                   {openSos
-                    ? `Active SOS: ${openSos.venue_address}`
-                    : 'Need an urgent standby performer tonight?'}
+                    ? tr('Active SOS: {0}', openSos.venue_address)
+                    : tr('Need an urgent standby performer tonight?')}
                 </Text>
                 <Text className="text-xs text-[#7A2607] dark:text-[#FFD3BF] mt-0.5">
                   {openSos
-                    ? `${openSos.required_category} · ${openSos.city} · ${formatINR(openSos.offered_price)}`
-                    : 'Broadcast a 1-tap SOS alert to nearby artists'}
+                    ? `${tr(openSos.required_category)} · ${tr(openSos.city)} · ${formatINR(openSos.offered_price)}`
+                    : tr('Broadcast a 1-tap SOS alert to nearby artists')}
                 </Text>
               </View>
               <Pressable
@@ -501,13 +536,13 @@ export default function ManagerDiscoverScreen() {
           {syncError && (
             <View className="rounded-2xl bg-[#FFF3EC]/90 dark:bg-[#3A180C]/90 border border-[#FFD3BF] dark:border-[#F04E14]/40 px-4 py-3 mb-3.5 flex-row items-center justify-between gap-3">
               <Text className="text-xs font-semibold text-[#C2390A] dark:text-[#FFAE8C] flex-1">
-                {syncError}
+                {tr(syncError)}
               </Text>
               <GlassPressable
                 onPress={() => void refreshData()}
                 className="rounded-full bg-[#F04E14] px-3 py-1"
               >
-                <Text className="text-[11px] font-bold text-white">Retry</Text>
+                <Text className="text-[11px] font-bold text-white">{tr('Retry')}</Text>
               </GlassPressable>
             </View>
           )}
@@ -537,9 +572,7 @@ export default function ManagerDiscoverScreen() {
                   className={`text-xs font-bold ${
                     onlySaved ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                   }`}
-                >
-                  Saved ({shortlistIds.length})
-                </Text>
+                >{tr('Saved ({0})', shortlistIds.length)}</Text>
               </Pressable>
 
               {['All', ...ARTIST_CATEGORIES].map((cat) => {
@@ -563,7 +596,7 @@ export default function ManagerDiscoverScreen() {
                         active ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                       }`}
                     >
-                      {cat}
+                      {tr(cat)}
                     </Text>
                   </Pressable>
                 );
@@ -594,7 +627,7 @@ export default function ManagerDiscoverScreen() {
                           : 'text-[#594E54] dark:text-[#DACFD4]'
                       }`}
                     >
-                      {sub === 'All' ? `All ${selectedCategory}` : sub}
+                      {sub === 'All' ? tr('All {0}', tr(selectedCategory)) : tr(sub)}
                     </Text>
                   </Pressable>
                 );
@@ -605,7 +638,7 @@ export default function ManagerDiscoverScreen() {
           {showMoreFilters && (
             <View className="rounded-3xl bg-white/75 dark:bg-white/[0.08] border border-white/60 dark:border-white/10 p-4 mb-4" style={glassCardStyle}>
               <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-2">
-                Event Format
+                {tr('Event Format')}
               </Text>
               <View className="flex-row flex-wrap gap-1.5 mb-4">
                 {['All', ...EVENT_TYPES].map((ev) => (
@@ -623,14 +656,14 @@ export default function ManagerDiscoverScreen() {
                         selectedEventType === ev ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                       }`}
                     >
-                      {ev}
+                      {tr(ev)}
                     </Text>
                   </Pressable>
                 ))}
               </View>
 
               <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-2">
-                Budget Range (INR)
+                {tr('Budget Range (INR)')}
               </Text>
               <View className="flex-row flex-wrap gap-1.5 mb-4">
                 {BUDGET_RANGES.map((range, idx) => (
@@ -648,7 +681,7 @@ export default function ManagerDiscoverScreen() {
                         budgetIdx === idx ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                       }`}
                     >
-                      {range.label}
+                      {tr(range.label)}
                     </Text>
                   </Pressable>
                 ))}
@@ -667,24 +700,97 @@ export default function ManagerDiscoverScreen() {
                     className={`text-xs font-bold ${
                       onlyAvailable ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
                     }`}
-                  >
-                    Available Only
-                  </Text>
+                  >{tr('Available Only')}</Text>
                 </Pressable>
               </View>
+            </View>
+          )}
+
+          {/* Date and order */}
+          <View className="mb-3 flex-row flex-wrap gap-2">
+            {(
+              [
+                [
+                  'date',
+                  CalendarDays,
+                  eventDay ? tr('Free on {0}', formatEventDate(`${eventDay}T12:00:00`)) : tr('Any date'),
+                ],
+                ['sort', ArrowUpDown, sortBy],
+              ] as const
+            ).map(([kind, Icon, text]) => (
+              <Pressable
+                key={kind}
+                onPress={() => setOpenPicker((v) => (v === kind ? null : kind))}
+                accessibilityRole="button"
+                accessibilityLabel={`${kind === 'date' ? tr('Event date') : tr('Sort by')}: ${tr(text)}`}
+                accessibilityState={{ expanded: openPicker === kind }}
+                className={`flex-row items-center gap-1.5 rounded-full border bg-white/80 dark:bg-white/[0.08] px-3.5 py-2 active:opacity-80 ${
+                  openPicker === kind || (kind === 'date' && eventDay)
+                    ? 'border-[#E11D48]'
+                    : 'border-[#ECE3E6] dark:border-white/10'
+                }`}
+              >
+                <Icon size={13} color={palette.brandStrong} />
+                <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
+                  {tr(text)}
+                </Text>
+                <ChevronDown size={13} color="#A89BA1" />
+              </Pressable>
+            ))}
+          </View>
+          {openPicker === 'sort' && (
+            <View className="mb-3" style={{ maxWidth: 300 }}>
+              <OptionList
+                options={Object.keys(SORTS)}
+                selected={[sortBy]}
+                onPick={(next) => {
+                  setSortBy(next);
+                  setOpenPicker(null);
+                }}
+              />
+            </View>
+          )}
+          {openPicker === 'date' && (
+            <View
+              className="mb-3 rounded-2xl border border-[#ECE3E6] dark:border-white/10 bg-white dark:bg-[#2A2024] p-3"
+              style={{ maxWidth: 420 }}
+            >
+              <Text className="mb-3 text-xs text-[#786C72] dark:text-[#A89BA1]">
+                {tr('Choose your event date to see only the artists who are free.')}
+              </Text>
+              <MonthCalendar
+                selected={eventDay || undefined}
+                onPick={(day) => {
+                  setEventDay(day);
+                  setOpenPicker(null);
+                }}
+              />
+              {eventDay !== '' && (
+                <Pressable
+                  onPress={() => {
+                    setEventDay('');
+                    setOpenPicker(null);
+                  }}
+                  accessibilityRole="button"
+                  className="mt-2 items-center rounded-full border border-[#FFC9D3] dark:border-[#E11D48]/40 bg-[#FFF0F3] dark:bg-[#E11D48]/20 py-2.5 active:opacity-80"
+                >
+                  <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
+                    {tr('Any date')}
+                  </Text>
+                </Pressable>
+              )}
             </View>
           )}
 
           {/* Results summary */}
           <View className="flex-row items-center justify-between mb-3">
             <Text className="text-xs font-bold text-[#786C72] dark:text-[#A89BA1]">
-              {filteredArtists.length} Artist
-              {filteredArtists.length === 1 ? '' : 's'}
+              {filteredArtists.length === 1 ? tr('1 Artist') : tr('{0} Artists', filteredArtists.length)}
             </Text>
             {filtersActive && (
               <Pressable onPress={resetFilters}>
                 <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-                  Reset Filters
+                  {tr('Reset Filters')}
                 </Text>
               </Pressable>
             )}
@@ -693,25 +799,23 @@ export default function ManagerDiscoverScreen() {
           {filteredArtists.length === 0 ? (
             <View className="rounded-3xl border border-dashed border-[#DACFD4] dark:border-white/15 bg-white/70 dark:bg-white/[0.08] p-8 items-center mb-6" style={glassCardStyle}>
               <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                No artists match these filters
+                {tr('No artists match these filters')}
               </Text>
               <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] text-center mt-1">
-                Clear filters or trigger an Urgent SOS Broadcast.
+                {tr('Clear filters or trigger an Urgent SOS Broadcast.')}
               </Text>
               <View className="flex-row gap-2.5 mt-4">
                 <GlassPressable
                   onPress={resetFilters}
                   className="rounded-full bg-[#E11D48] px-5 py-2.5"
                 >
-                  <Text className="text-xs font-bold text-white">
-                    Reset Filters
-                  </Text>
+                  <Text className="text-xs font-bold text-white">{tr('Reset Filters')}</Text>
                 </GlassPressable>
                 <GlassPressable
                   onPress={() => router.push('/manager/sos')}
                   className="rounded-full bg-[#F04E14] px-5 py-2.5"
                 >
-                  <Text className="text-xs font-bold text-white">SOS Alert</Text>
+                  <Text className="text-xs font-bold text-white">{tr('SOS Alert')}</Text>
                 </GlassPressable>
               </View>
             </View>
@@ -729,7 +833,12 @@ export default function ManagerDiscoverScreen() {
                     <ArtistCard
                       artist={artist}
                       index={idx}
-                      onPress={() => router.push(`/artist/${artist.artist_id}`)}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/artist/[id]',
+                          params: { id: artist.artist_id, ...(eventDay ? { date: eventDay } : {}) },
+                        })
+                      }
                     />
                   </StageReveal>
                 </View>
@@ -740,16 +849,18 @@ export default function ManagerDiscoverScreen() {
           {/* Trending rail */}
           <View className="flex-row items-center justify-between mt-3 mb-3">
             <Text className="font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-              Trending in Punjab
+              {tr('Trending in Punjab')}
             </Text>
             <Pressable onPress={resetFilters}>
-              <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">View All →</Text>
+              <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
+                {tr('View All →')}
+              </Text>
             </Pressable>
           </View>
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View className="flex-row gap-3 pr-4">
-              {artists.map((artist) => {
+              {freeArtists.map((artist) => {
                 const imgUri = getArtistCoverUri(artist);
                 return (
                   <Pressable
@@ -784,8 +895,7 @@ export default function ManagerDiscoverScreen() {
                       <View className="flex-row items-center gap-1 mt-1">
                         <Star size={10} color={palette.gold} fill={palette.gold} />
                         <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1]">
-                          {artist.profile?.city || 'Punjab'} ·{' '}
-                          {artist.experience_years}y
+                          {tr('{0} · {1}y', tr(artist.profile?.city || 'Punjab'), artist.experience_years)}
                         </Text>
                       </View>
                     </View>

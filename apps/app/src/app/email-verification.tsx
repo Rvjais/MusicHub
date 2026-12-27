@@ -8,6 +8,7 @@ import { BrandedLoader } from '@/components/GlassSkeleton';
 import { FormScrollView } from '@/components/keyboard';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { emailLinkResult } from '@/lib/site';
+import { tr } from '@/lib/i18n';
 
 const onAndroidBrowser =
   Platform.OS === 'web' && typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent);
@@ -27,24 +28,24 @@ export default function EmailVerificationScreen() {
   // An address means they just signed up, so an earlier link no longer matters.
   const link = params.email ? null : emailLinkResult;
   const verified = link === 'ok' || Boolean(profile);
-  if (loading && link === 'ok') return <BrandedLoader label="Verifying your email…" />;
+  if (loading && link === 'ok') return <BrandedLoader label={tr('Verifying your email…')} />;
 
   const expired = !verified && link === 'expired';
   const Icon = verified ? CheckCircle2 : expired ? MailWarning : MailCheck;
   const title = verified
-    ? 'Your email is verified'
+    ? tr('Your email is verified')
     : expired
-      ? 'This link no longer works'
-      : 'Check your email';
+      ? tr('This link no longer works')
+      : tr('Check your email');
   const text = verified
-    ? 'Your MehfilAdda account is ready to use.'
+    ? tr('Your MehfilAdda account is ready to use.')
     : expired
-      ? 'It has expired or was already used. If you have verified before, just sign in. Otherwise, send a new link.'
-      : `We sent a link to ${params.email || 'your email address'}. Open it to verify your account, then sign in. Check your spam folder too.`;
+      ? tr('It has expired or was already used. If you have verified before, just sign in. Otherwise, send a new link.')
+      : tr('We sent a link to {0}. Open it to verify your account, then sign in. Check your spam folder too.', params.email || tr('your email address'));
 
   const handleResend = async () => {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
-      setResult({ ok: false, text: 'Enter the email you signed up with.' });
+      setResult({ ok: false, text: tr('Enter the email you signed up with.') });
       return;
     }
     setSending(true);
@@ -54,7 +55,7 @@ export default function EmailVerificationScreen() {
     setResult(
       error
         ? { ok: false, text: error }
-        : { ok: true, text: 'If this account still needs verifying, a new link is on its way.' }
+        : { ok: true, text: tr('If this account still needs verifying, a new link is on its way.') }
     );
   };
 
@@ -73,10 +74,10 @@ export default function EmailVerificationScreen() {
             <Icon size={26} color={verified ? '#10B981' : '#E11D48'} />
           </View>
           <Text className="mt-4 font-display text-2xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-            {title}
+            {tr(title)}
           </Text>
           <Text className="mt-1.5 mb-5 text-sm leading-5 text-[#786C72] dark:text-[#A89BA1]">
-            {text}
+            {tr(text)}
           </Text>
 
           {verified ? (
@@ -87,7 +88,7 @@ export default function EmailVerificationScreen() {
                 className="rounded-full bg-[#E11D48] py-3.5 items-center active:opacity-85"
               >
                 <Text className="text-xs font-bold text-white">
-                  {profile ? 'Continue to MehfilAdda' : 'Sign in'}
+                  {profile ? tr('Continue to MehfilAdda') : tr('Sign in')}
                 </Text>
               </GlassPressable>
               {onAndroidBrowser && (
@@ -97,7 +98,7 @@ export default function EmailVerificationScreen() {
                   className="mt-3 rounded-full border border-[#ECE3E6] dark:border-white/15 py-3.5 items-center active:opacity-80"
                 >
                   <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
-                    Open the Android app
+                    {tr('Open the Android app')}
                   </Text>
                 </Pressable>
               )}
@@ -112,7 +113,7 @@ export default function EmailVerificationScreen() {
                   autoCorrect={false}
                   autoComplete="email"
                   keyboardType="email-address"
-                  accessibilityLabel="Email address"
+                  accessibilityLabel={tr('Email address')}
                   placeholder="you@example.com"
                   placeholderTextColor="#A89BA1"
                   className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-4"
@@ -125,7 +126,7 @@ export default function EmailVerificationScreen() {
                 accessibilityRole="button"
                 className="rounded-full bg-[#E11D48] py-3.5 items-center active:opacity-85"
               >
-                <Text className="text-xs font-bold text-white">Go to sign in</Text>
+                <Text className="text-xs font-bold text-white">{tr('Go to sign in')}</Text>
               </GlassPressable>
               <Pressable
                 disabled={sending}
@@ -134,7 +135,7 @@ export default function EmailVerificationScreen() {
                 className="mt-3 rounded-full border border-[#ECE3E6] dark:border-white/15 py-3.5 items-center active:opacity-80"
               >
                 <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
-                  {sending ? 'Sending...' : 'Send the link again'}
+                  {sending ? tr('Sending...') : tr('Send the link again')}
                 </Text>
               </Pressable>
               {result && (
@@ -146,7 +147,7 @@ export default function EmailVerificationScreen() {
                       : 'text-[#C2390A] dark:text-[#FFAE8C]'
                   }`}
                 >
-                  {result.text}
+                  {tr(result.text)}
                 </Text>
               )}
             </>

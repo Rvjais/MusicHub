@@ -85,11 +85,32 @@ export interface Booking {
   is_sos_booking: boolean;
   sos_alert_id?: string | null;
   advance_paid?: boolean;
+  /** The price the artist asks for instead, until the manager answers. */
+  artist_offer?: number | null;
   created_at: string;
   updated_at?: string;
   manager?: Profile;
   artist?: Profile;
   artist_portfolio?: ArtistPortfolio;
+}
+
+/** A day an artist can't take a new show. */
+export interface BusyDay {
+  artist_id: string;
+  /** YYYY-MM-DD */
+  day: string;
+  /** Has a confirmed show, rather than being marked as busy. */
+  has_show: boolean;
+}
+
+export interface VerificationRequest {
+  id: string;
+  artist_id: string;
+  id_path: string;
+  video_path: string;
+  status: 'pending' | 'approved' | 'declined';
+  reason: string | null;
+  created_at: string;
 }
 
 export interface SosAlert {

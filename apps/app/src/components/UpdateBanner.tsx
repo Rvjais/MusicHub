@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassPressable } from '@/components/glass';
 import { useCalls } from '@/context/CallContext';
 import { shadow } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 const CHECK_EVERY_MS = 10 * 60_000;
 
@@ -57,20 +58,20 @@ export function UpdateBanner() {
           <RefreshCw size={18} color="#E11D48" />
         </View>
         <Text className="flex-1 text-sm font-bold text-[#1C1418] dark:text-[#F7F1F3]">
-          A new version is ready
+          {tr('A new version is ready')}
         </Text>
         <GlassPressable
           onPress={() => void Updates.reloadAsync().catch(() => {})}
           accessibilityRole="button"
           className="rounded-full bg-[#E11D48] px-4 py-2.5 active:opacity-85"
         >
-          <Text className="text-xs font-bold text-white">Restart</Text>
+          <Text className="text-xs font-bold text-white">{tr('Restart')}</Text>
         </GlassPressable>
         <Pressable
           onPress={() => setDismissed(next?.id ?? '')}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Later"
+          accessibilityLabel={tr('Later')}
           className="h-8 w-8 rounded-full items-center justify-center"
         >
           <X size={15} color="#A89BA1" />

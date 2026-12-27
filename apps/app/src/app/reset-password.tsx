@@ -8,6 +8,7 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { BrandedLoader } from '@/components/GlassSkeleton';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { FormScrollView } from '@/components/keyboard';
+import { tr } from '@/lib/i18n';
 
 /** Opened from the emailed link. Sits outside (auth) because the link signs the
  * person in, and (auth) sends signed-in users straight to their home screen. */
@@ -30,11 +31,11 @@ export default function ResetPasswordScreen() {
   const handleSave = async () => {
     setErrorMsg(null);
     if (password.length < 6) {
-      setErrorMsg('Use at least 6 characters.');
+      setErrorMsg(tr('Use at least 6 characters.'));
       return;
     }
     if (password !== again) {
-      setErrorMsg('The two passwords don’t match.');
+      setErrorMsg(tr('The two passwords don’t match.'));
       return;
     }
     setSaving(true);
@@ -55,12 +56,12 @@ export default function ResetPasswordScreen() {
         <View className="max-w-md w-full self-center rounded-3xl border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 p-6">
           <BrandLogo size={48} radius={12} />
           <Text className="mt-4 font-display text-2xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-            {profile ? 'Set a new password' : 'This link has expired'}
+            {profile ? tr('Set a new password') : tr('This link has expired')}
           </Text>
           <Text className="mt-1.5 mb-5 text-sm leading-5 text-[#786C72] dark:text-[#A89BA1]">
             {profile
-              ? 'You’ll use it the next time you sign in.'
-              : 'Reset links work once and only for a short time. Ask for a new one.'}
+              ? tr('You’ll use it the next time you sign in.')
+              : tr('Reset links work once and only for a short time. Ask for a new one.')}
           </Text>
 
           {profile && (
@@ -70,8 +71,8 @@ export default function ResetPasswordScreen() {
                 onChangeText={setPassword}
                 secureTextEntry
                 autoComplete="new-password"
-                accessibilityLabel="New password"
-                placeholder="New password"
+                accessibilityLabel={tr('New password')}
+                placeholder={tr('New password')}
                 placeholderTextColor="#A89BA1"
                 className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-4"
               />
@@ -81,8 +82,8 @@ export default function ResetPasswordScreen() {
                 secureTextEntry
                 autoComplete="new-password"
                 onSubmitEditing={() => void handleSave()}
-                accessibilityLabel="Repeat new password"
-                placeholder="Repeat new password"
+                accessibilityLabel={tr('Repeat new password')}
+                placeholder={tr('Repeat new password')}
                 placeholderTextColor="#A89BA1"
                 className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-4"
               />
@@ -90,7 +91,7 @@ export default function ResetPasswordScreen() {
           )}
           {errorMsg && (
             <Text className="mb-4 text-xs font-semibold text-[#C2390A] dark:text-[#FFAE8C]">
-              {errorMsg}
+              {tr(errorMsg)}
             </Text>
           )}
           <GlassPressable
@@ -103,10 +104,10 @@ export default function ResetPasswordScreen() {
           >
             <Text className="text-xs font-bold text-white">
               {!profile
-                ? 'Send a new link'
+                ? tr('Send a new link')
                 : saving
-                  ? 'Saving...'
-                  : 'Save password'}
+                  ? tr('Saving...')
+                  : tr('Save password')}
             </Text>
           </GlassPressable>
         </View>

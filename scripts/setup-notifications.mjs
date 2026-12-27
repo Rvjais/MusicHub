@@ -15,7 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PROJECT = 'tonkmqasvavwoxcaqwzu';
-const FUNCTIONS = ['notify', 'call-ice', 'send-sos-push'];
+const FUNCTIONS = ['notify', 'call-ice', 'send-sos-push', 'show-reminders'];
 const PACKAGE = 'in.showwale.app';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

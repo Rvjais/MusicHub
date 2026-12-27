@@ -11,6 +11,14 @@ export const reply = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 
+/** A database client that bypasses row-level security. */
+export const adminClient = (): SupabaseClient =>
+  createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+    { auth: { persistSession: false, autoRefreshToken: false } }
+  );
+
 /** Serves POST requests from signed-in users. `admin` bypasses row-level security. */
 export function serveSignedIn(
   handler: (ctx: {
@@ -22,11 +30,8 @@ export function serveSignedIn(
   Deno.serve(async (req: Request) => {
     if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
     try {
-      const url = Deno.env.get('SUPABASE_URL') ?? '';
       const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer /i, '');
-      const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
+      const admin = adminClient();
       const { data } = token ? await admin.auth.getUser(token) : { data: { user: null } };
       if (!data.user) return reply({ error: 'Sign in first' }, 401);
       const body = await req.json().catch(() => ({}));

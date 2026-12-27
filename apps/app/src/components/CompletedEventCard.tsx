@@ -7,6 +7,7 @@ import {
 } from '@showwale/shared';
 import { GlassPressable } from '@/components/glass';
 import { dropShadow } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 interface CompletedEventCardProps {
   event: CompletedEventItem;
@@ -31,21 +32,19 @@ export function CompletedEventCard({
         <View className="flex-row items-center gap-1.5 flex-wrap flex-1">
           <View className="rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFC9D3] dark:border-[#E11D48]/40 px-2.5 py-0.5">
             <Text className="text-[11px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-              {event.event_type}
+              {tr(event.event_type)}
             </Text>
           </View>
           <View className="rounded-full bg-[#ECFDF5] dark:bg-[#10B981]/15 border border-[#A7F3D0] dark:border-[#10B981]/40 px-2.5 py-0.5 flex-row items-center gap-1">
             <CheckCircle2 size={10} color="#047857" />
             <Text className="text-[10px] font-bold text-[#047857] dark:text-[#6EE7B7]">
-              Verified Event
+              {tr('Verified Event')}
             </Text>
           </View>
           {event.is_sos_booking && (
             <View className="rounded-full bg-[#F04E14] px-2 py-0.5 flex-row items-center gap-1">
               <Radio size={9} color="#FFFFFF" />
-              <Text className="text-[10px] font-bold text-white">
-                SOS Rescue
-              </Text>
+              <Text className="text-[10px] font-bold text-white">{tr('SOS Rescue')}</Text>
             </View>
           )}
         </View>
@@ -55,7 +54,7 @@ export function CompletedEventCard({
         <View className="flex-row items-center gap-1.5">
           <MapPin size={12} color="#786C72" />
           <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3] flex-1">
-            {event.city}
+            {tr(event.city)}
           </Text>
         </View>
         <View className="flex-row items-center gap-1.5">
@@ -70,7 +69,7 @@ export function CompletedEventCard({
         <View className="mt-3 rounded-xl bg-white/60 dark:bg-white/[0.07] border border-white/50 dark:border-white/10 p-3">
           <View className="flex-row items-center justify-between gap-2">
             <Text className="text-[11px] font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-              Organizer Review
+              {tr('Organizer Review')}
             </Text>
             {typeof event.manager_rating === 'number' ? (
               <View className="flex-row items-center gap-1 rounded-full bg-[#FFF8E1] dark:bg-[#FCB404]/15 border border-[#FFE08A] dark:border-[#FCB404]/40 px-2 py-0.5">
@@ -93,7 +92,7 @@ export function CompletedEventCard({
         <View className="mt-2 rounded-xl bg-[#FFF0F3]/60 dark:bg-[#E11D48]/15 border border-[#FFC9D3] dark:border-[#E11D48]/40 p-3">
           <View className="flex-row items-center justify-between gap-2">
             <Text className="text-[11px] font-extrabold text-[#E11D48] dark:text-[#FF8FA5]">
-              Artist Service Rating & Feedback
+              {tr('Artist Service Rating & Feedback')}
             </Text>
             {typeof event.artist_rating === 'number' ? (
               <View className="flex-row items-center gap-1 rounded-full bg-white dark:bg-[#1D1519] border border-[#FFC9D3] dark:border-[#E11D48]/40 px-2 py-0.5">
@@ -132,8 +131,8 @@ export function CompletedEventCard({
             }`}
           >
             {event.artist_rating
-              ? 'Update Service Rating & Feedback'
-              : 'Rate Service & Add Feedback'}
+              ? tr('Update Service Rating & Feedback')
+              : tr('Rate Service & Add Feedback')}
           </Text>
         </GlassPressable>
       ) : null}

@@ -22,6 +22,7 @@ import {
   type ArtistReelItem,
 } from '@/components/ReelPlayer';
 import { useShowWale } from '@/context/ShowWaleContext';
+import { tr } from '@/lib/i18n';
 
 const VIEWABILITY_CONFIG = { itemVisiblePercentThreshold: 60 };
 
@@ -137,7 +138,7 @@ function ReelsFeedContent({
                         : 'bg-black/45 border-white/25'
                     }`}
                   >
-                    <Text className="text-xs font-bold text-white">{cat}</Text>
+                    <Text className="text-xs font-bold text-white">{tr(cat)}</Text>
                   </Pressable>
                 );
               })}
@@ -151,16 +152,16 @@ function ReelsFeedContent({
               <Film size={26} color="#FFFFFF" />
             </View>
             <Text className="font-display text-base font-bold text-white text-center">
-              No reels uploaded for {category} yet
+              {tr('No reels uploaded for {0} yet', tr(category))}
             </Text>
             <Text className="text-xs text-stone-300 text-center mt-1 mb-4">
-              Switch category or explore all live Punjab artists directly.
+              {tr('Switch category or explore all live Punjab artists directly.')}
             </Text>
             <GlassPressable
               onPress={() => handleSelectCategory('All')}
               className="rounded-full bg-[#E11D48] px-5 py-2.5"
             >
-              <Text className="text-xs font-bold text-white">Show All Reels</Text>
+              <Text className="text-xs font-bold text-white">{tr('Show All Reels')}</Text>
             </GlassPressable>
           </View>
         ) : (

@@ -21,6 +21,7 @@ ShowWale/
 │       ├── _shared/                      # Push sending (Firebase + Web Push), sign-in check
 │       ├── call-ice/index.ts             # Edge Function: relay access for a live call
 │       ├── notify/index.ts               # Edge Function: message, booking and call notifications
+│       ├── show-reminders/index.ts       # Edge Function: reminders a day and a few hours before a show
 │       └── send-sos-push/index.ts        # Edge Function: Expo Push + Android FCM SOS dispatch
 ├── tests/
 │   └── domain.test.mjs          # Schema, domain constants & SOS atomicity verification tests
@@ -48,6 +49,8 @@ ShowWale/
   - Own notification sounds (`apps/app/assets/sounds`, copied to `apps/app/public` for the web). Android fixes a channel's sound when it is created, so changing one needs a new channel id in `src/lib/push/channelIds.ts` and `supabase/functions/_shared/push.ts`, plus a new APK. Browsers always use their own sound while the site is closed.
   - Portfolio & media editor (`expo-image-picker` uploads to Supabase Storage `portfolios` bucket, video links, pricing tiers, Punjab cities).
   - Booking calendar management & real-time 1-on-1 chat.
+  - Calendar of busy days (nobody can send a request for those), and counter-offers on price.
+- **Languages:** English, Punjabi and Hindi, chosen on the sign-in pages or in Profile. Wrap on-screen text in `tr('English text')` and add it to `src/lib/translations.ts`; `npm test` fails if one is missing. Push notifications and the website are in English.
 
 ## Quick Start
 
@@ -58,11 +61,21 @@ Copy `.env.example` to `.env.local` in `apps/web` and `.env` in `apps/app`, then
 Run the migrations in order via Supabase SQL Editor or Supabase CLI:
 1. `supabase/migrations/0001_initial_schema.sql`
 2. `supabase/migrations/0002_storage_and_triggers.sql`
-3. `supabase/migrations/0003_…` to `0009_…` (never re-run an older file after 0006)
-4. Deploy the Edge Functions: `supabase functions deploy send-sos-push notify call-ice`
+3. `supabase/migrations/0003_…` to `0011_…` (never re-run an older file after 0006)
+4. Deploy the Edge Functions: `supabase functions deploy send-sos-push notify call-ice show-reminders`. Do this before running `0011`, which calls `show-reminders` every 15 minutes
 5. Set up calls and notifications (below)
 
 `supabase/seed.sql` creates sample accounts for local testing. Never run it on the live project.
+
+#### Verified badge
+
+Artists send an ID photo and a video from Portfolio. Admins check them in the app under
+Profile > Check artists, and the files are deleted after the answer. Make someone an admin in the SQL editor:
+
+```sql
+insert into public.app_admins (user_id)
+select id from auth.users where email = 'person@example.com';
+```
 
 #### Voice calls and notifications
 

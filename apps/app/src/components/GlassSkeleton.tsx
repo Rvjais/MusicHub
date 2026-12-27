@@ -3,6 +3,7 @@ import { Animated, Easing, View, type ViewStyle } from 'react-native';
 import { BrandLogo } from '@/components/BrandLogo';
 import { AppAudioBars } from '@/components/MusicMotion';
 import { dropShadow, palette, radius, useAppTheme } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 /** A single shimmering placeholder block (glass-tinted). */
 export function GlassSkeleton({
@@ -54,7 +55,7 @@ export function GlassSkeleton({
 }
 
 /** Cohesive branded loading screen used while the session boots. */
-export function BrandedLoader({ label = 'Loading your Punjab stage…' }: { label?: string }) {
+export function BrandedLoader({ label = tr('Loading your Punjab stage…') }: { label?: string }) {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <View

@@ -3,6 +3,7 @@ import React from 'react';
 import { Text, type ViewStyle } from 'react-native';
 import { GlassPressable } from '@/components/glass';
 import { setThemeMode, useAppTheme } from '@/theme/glass';
+import { tr } from '@/lib/i18n';
 
 interface ThemeToggleProps {
   /** Show a text label next to the icon (sidebar / settings rows). */
@@ -21,7 +22,7 @@ export function ThemeToggle({ label = false, style }: ThemeToggleProps) {
       material="clear"
       onPress={() => setThemeMode(next)}
       accessibilityRole="button"
-      accessibilityLabel={`Switch to ${next} mode`}
+      accessibilityLabel={theme.isDark ? tr('Switch to light mode') : tr('Switch to dark mode')}
       className="active:opacity-80"
       style={[
         {
@@ -50,7 +51,7 @@ export function ThemeToggle({ label = false, style }: ThemeToggleProps) {
             fontFamily: 'PlusJakartaSans_700Bold',
           }}
         >
-          {theme.isDark ? 'Light mode' : 'Night Mehfil'}
+          {theme.isDark ? tr('Light mode') : tr('Night Mehfil')}
         </Text>
       ) : null}
     </GlassPressable>

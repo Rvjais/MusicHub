@@ -1,6 +1,7 @@
 import { Check, ChevronDown, ChevronUp } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { tr } from '@/lib/i18n';
 
 /** A dropdown. The list opens below the field and pushes the form down. */
 export function SelectField({
@@ -35,13 +36,17 @@ export function SelectField({
     }
   };
 
+  const chosen = selected.map((option) => tr(option)).join(', ') || tr(placeholder);
+
   return (
     <View className="mb-3.5">
-      <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">{label}</Text>
+      <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
+        {tr(label)}
+      </Text>
       <Pressable
         onPress={() => setOpen((v) => !v)}
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${selected.join(', ') || placeholder}`}
+        accessibilityLabel={`${tr(label)}: ${chosen}`}
         accessibilityState={{ expanded: open }}
         className={`flex-row items-center gap-2 rounded-2xl border bg-white dark:bg-white/[0.07] px-4 py-3.5 ${
           open ? 'border-[#E11D48]' : 'border-[#E6DADF] dark:border-white/15'
@@ -52,13 +57,17 @@ export function SelectField({
             selected.length > 0 ? 'text-[#1C1418] dark:text-[#F7F1F3]' : 'text-[#A89BA1]'
           }`}
         >
-          {selected.join(', ') || placeholder}
+          {chosen}
         </Text>
         <Chevron size={16} color="#A89BA1" />
       </Pressable>
 
       {open && (
-        <View className="mt-1.5">
+        <ScrollView
+          nestedScrollEnabled
+          className="mt-1.5"
+          style={options.length > 16 ? { maxHeight: 280 } : null}
+        >
           <OptionList
             options={options}
             selected={selected}
@@ -66,10 +75,10 @@ export function SelectField({
             multiple={multiple}
             onDone={() => setOpen(false)}
           />
-        </View>
+        </ScrollView>
       )}
       {hint && !open && (
-        <Text className="mt-1 text-[11px] text-[#786C72] dark:text-[#A89BA1]">{hint}</Text>
+        <Text className="mt-1 text-[11px] text-[#786C72] dark:text-[#A89BA1]">{tr(hint)}</Text>
       )}
     </View>
   );
@@ -101,7 +110,7 @@ export function OptionList({
             key={option}
             onPress={() => onPick(option)}
             accessibilityRole={multiple ? 'checkbox' : 'radio'}
-            accessibilityLabel={option}
+            accessibilityLabel={tr(option)}
             accessibilityState={{ checked: active }}
             className="flex-row items-center gap-3 px-4 py-2.5 active:opacity-70"
           >
@@ -119,7 +128,7 @@ export function OptionList({
                 active ? 'font-bold' : ''
               }`}
             >
-              {option}
+              {tr(option)}
             </Text>
           </Pressable>
         );
@@ -130,7 +139,7 @@ export function OptionList({
           accessibilityRole="button"
           className="mx-4 mt-1.5 mb-1.5 items-center rounded-full border border-[#FFC9D3] dark:border-[#E11D48]/40 bg-[#FFF0F3] dark:bg-[#E11D48]/20 py-2 active:opacity-80"
         >
-          <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">Done</Text>
+          <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">{tr('Done')}</Text>
         </Pressable>
       )}
     </View>

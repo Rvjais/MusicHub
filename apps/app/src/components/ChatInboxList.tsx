@@ -2,11 +2,12 @@ import { useRouter } from 'expo-router';
 import { MessageSquareText, Phone } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
-import { formatRelativeTime, getInitials } from '@showwale/shared';
+import { getInitials } from '@showwale/shared';
 import { AppHeader } from '@/components/AppHeader';
 import { useCalls } from '@/context/CallContext';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { CONTENT_MAX_WIDTH, shadow, useResponsive, useTabBarSpace } from '@/theme/glass';
+import { timeAgo, tr } from '@/lib/i18n';
 
 export function ChatInboxList({ title }: { title: string }) {
   const tabBarSpace = useTabBarSpace();
@@ -20,8 +21,8 @@ export function ChatInboxList({ title }: { title: string }) {
   return (
     <View className="flex-1">
       <AppHeader
-        title={title}
-        subtitle="Direct event logistics & backstage messaging"
+        title={tr(title)}
+        subtitle={tr('Direct event logistics & backstage messaging')}
       />
       <ScrollView className="flex-1 px-4 pt-4">
         <View
@@ -34,12 +35,12 @@ export function ChatInboxList({ title }: { title: string }) {
                 <MessageSquareText size={26} color="#E11D48" />
               </View>
               <Text className="mt-4 font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                No conversations yet
+                {tr('No conversations yet')}
               </Text>
               <Text className="mt-1 text-center text-sm text-[#786C72] dark:text-[#A89BA1]">
                 {profile?.role === 'manager'
-                  ? 'Open any Punjab artist profile or Reel and tap Message to discuss setlists and rates.'
-                  : 'Incoming manager inquiries and SOS show threads appear here automatically.'}
+                  ? tr('Open any Punjab artist profile or Reel and tap Message to discuss setlists and rates.')
+                  : tr('Incoming manager inquiries and SOS show threads appear here automatically.')}
               </Text>
             </View>
           ) : (
@@ -88,14 +89,14 @@ export function ChatInboxList({ title }: { title: string }) {
                         {displayName}
                       </Text>
                       <Text className="text-[11px] font-medium text-[#A89BA1] dark:text-[#786C72]">
-                        {formatRelativeTime(thread.lastMessage.created_at)}
+                        {timeAgo(thread.lastMessage.created_at)}
                       </Text>
                     </View>
 
                     <Text className="text-xs font-semibold text-[#E11D48] dark:text-[#FF8FA5] mt-0.5">
                       {thread.peerCategory
-                        ? `${thread.peerCategory} · ${thread.peer.city}`
-                        : `Event Manager · ${thread.peer.city}`}
+                        ? `${tr(thread.peerCategory)} · ${tr(thread.peer.city)}`
+                        : tr('Event Manager · {0}', tr(thread.peer.city))}
                     </Text>
 
                     <View className="flex-row items-center justify-between gap-2 mt-1">
@@ -119,7 +120,7 @@ export function ChatInboxList({ title }: { title: string }) {
                     </View>
                     {callError?.id === thread.peer.id && (
                       <Text className="mt-1.5 text-[11px] font-semibold text-[#C2390A] dark:text-[#FFAE8C]">
-                        {callError.text}
+                        {tr(callError.text)}
                       </Text>
                     )}
                   </View>
@@ -137,7 +138,7 @@ export function ChatInboxList({ title }: { title: string }) {
                       });
                     }}
                     accessibilityRole="button"
-                    accessibilityLabel={`Call ${displayName}`}
+                    accessibilityLabel={tr('Call {0}', displayName)}
                     className="h-10 w-10 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 items-center justify-center active:opacity-75"
                   >
                     <Phone size={16} color="#E11D48" />
