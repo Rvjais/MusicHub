@@ -10,7 +10,7 @@ import { useShowWale } from '@/context/ShowWaleContext';
 import { CONTENT_MAX_WIDTH, useResponsive, useTabBarSpace } from '@/theme/glass';
 
 const TABS: { key: 'all' | BookingStatus; label: string }[] = [
-  { key: 'all', label: 'All Gigs' },
+  { key: 'all', label: 'All Shows' },
   { key: 'pending', label: 'Requests' },
   { key: 'confirmed', label: 'Confirmed' },
   { key: 'completed', label: 'Completed' },
@@ -92,7 +92,7 @@ export default function ArtistBookingsScreen() {
     <View className="flex-1">
       <AppHeader
         title="Bookings & Calendar"
-        subtitle="Completed gigs automatically join your portfolio with service ratings"
+        subtitle="Completed shows automatically join your portfolio with service ratings"
       />
 
       <ScrollView className="flex-1 px-4 pt-4">
@@ -135,7 +135,7 @@ export default function ArtistBookingsScreen() {
             <View className="rounded-3xl border border-dashed border-[#DACFD4] dark:border-white/15 bg-white/70 dark:bg-white/[0.08] p-8 items-center">
               <CalendarDays size={28} color="#A89BA1" />
               <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mt-3">
-                No gigs in this view
+                No shows in this view
               </Text>
               <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] text-center mt-1">
                 New client requests and SOS claims appear here automatically.

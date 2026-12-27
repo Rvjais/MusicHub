@@ -1425,7 +1425,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     async (sosId: string): Promise<ClaimSosResult> => {
       const curr = profileRef.current;
       if (!curr || curr.role !== 'artist') {
-        return { success: false, error: 'Only Artist accounts can claim SOS gigs.' };
+        return { success: false, error: 'Only Artist accounts can claim SOS shows.' };
       }
 
       if (!supabase) {

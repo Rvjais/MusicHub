@@ -39,7 +39,7 @@ export function ChatInboxList({ title }: { title: string }) {
               <Text className="mt-1 text-center text-sm text-[#786C72] dark:text-[#A89BA1]">
                 {profile?.role === 'manager'
                   ? 'Open any Punjab artist profile or Reel and tap Message to discuss setlists and rates.'
-                  : 'Incoming manager inquiries and SOS gig threads appear here automatically.'}
+                  : 'Incoming manager inquiries and SOS show threads appear here automatically.'}
               </Text>
             </View>
           ) : (

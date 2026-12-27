@@ -710,7 +710,7 @@ function PortfolioEditorForm({
               Completed Events Portfolio ({completedEvents.length})
             </Text>
             <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5 mb-3.5">
-              Every completed gig is added here automatically. Rate your service
+              Every completed show is added here automatically. Rate your service
               and share feedback so Event Managers can evaluate your work.
             </Text>
 
@@ -720,7 +720,7 @@ function PortfolioEditorForm({
                   No completed events in portfolio yet
                 </Text>
                 <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1] text-center mt-1">
-                  Once you or an Event Manager mark a gig Completed, it appears
+                  Once you or an Event Manager mark a show Completed, it appears
                   here automatically for rating & showcase.
                 </Text>
               </View>

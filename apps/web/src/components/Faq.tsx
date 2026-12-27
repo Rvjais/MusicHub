@@ -13,7 +13,7 @@ export const FAQS = [
   },
   {
     q: "What if my artist cancels?",
-    a: "Send an SOS from the app with your venue, the kind of act you need and your offer. Artists on standby in that city are alerted, and the first to accept gets the gig. We can't promise a replacement every time.",
+    a: "Send an SOS from the app with your venue, the kind of act you need and your offer. Artists on standby in that city are alerted, and the first to accept gets the show. We can't promise a replacement every time.",
   },
   {
     q: "Which cities do you cover?",

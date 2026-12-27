@@ -13,7 +13,7 @@ const STEPS = [
     body: "Artists in that city who are free tonight get an urgent notification.",
   },
   {
-    title: "The first to accept has the gig",
+    title: "The first to accept gets the show",
     body: "The slot locks to them and a chat opens so you can sort the details.",
   },
 ];

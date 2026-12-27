@@ -763,7 +763,7 @@ function ArtistDetailContent({
                       <View className="rounded-2xl bg-white/60 dark:bg-white/[0.07] border border-white/50 dark:border-white/10 p-4">
                         <Text className="text-xs text-[#786C72] dark:text-[#A89BA1]">
                           Completed events and organizer ratings will appear here
-                          after gigs wrap up.
+                          after shows wrap up.
                         </Text>
                       </View>
                     )}

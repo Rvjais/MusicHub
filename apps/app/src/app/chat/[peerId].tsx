@@ -366,7 +366,7 @@ export default function DirectChatScreen() {
                   className="text-xs font-extrabold text-[#1C1418] dark:text-[#F7F1F3]"
                   numberOfLines={1}
                 >
-                  {sharedBooking.is_sos_booking ? 'SOS Gig' : 'Booking'} ·{' '}
+                  {sharedBooking.is_sos_booking ? 'SOS Show' : 'Booking'} ·{' '}
                   {sharedBooking.venue_address}
                 </Text>
                 <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1]">

@@ -35,7 +35,7 @@ export function UrgentSosOverlay() {
       return;
     }
 
-    setErrorMsg(result.error || 'Another artist just claimed this gig.');
+    setErrorMsg(result.error || 'Another artist just claimed this show.');
   };
 
   return (
@@ -114,7 +114,7 @@ export function UrgentSosOverlay() {
             >
               <Zap size={17} color="#FFFFFF" />
               <Text className="text-sm font-bold text-white">
-                {claiming ? 'Claiming Gig...' : 'Accept Urgent Gig Now'}
+                {claiming ? 'Claiming Show...' : 'Accept Urgent Show Now'}
               </Text>
             </GlassPressable>
 

@@ -6,7 +6,7 @@ import { getRingingFixes, openNotificationSettings, type PushState, type Ringing
 import { shadow } from '@/theme/glass';
 
 const STATUS: Record<PushState, [string, string]> = {
-  on: ['On', 'You will hear about calls, messages, bookings and SOS gigs on this device.'],
+  on: ['On', 'You will hear about calls, messages, bookings and SOS shows on this device.'],
   'open-only': [
     'On while the app is open',
     'Keep MehfilAdda open to hear about calls and messages on this device.',

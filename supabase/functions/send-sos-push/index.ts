@@ -63,7 +63,7 @@ serveSignedIn(async ({ admin, userId, body }) => {
   const forArtists: PushMessage = {
     ...base,
     title: `🚨 URGENT SOS (${alert.city}): ₹${price}`,
-    body: `${alert.required_category} needed now at ${alert.venue_address}. First to accept gets the gig!`,
+    body: `${alert.required_category} needed now at ${alert.venue_address}. First to accept gets the show!`,
     url: '/performer',
     data: { sos_id: id },
   };

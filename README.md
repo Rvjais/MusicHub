@@ -41,10 +41,10 @@ ShowWale/
   - Discover Punjab artists by city, category, event type, INR budget range, and SOS availability.
   - Artist Profile view with gallery, performance video reels, pricing tiers, reviews, direct chat, and booking request modal.
   - Bookings tracker (`pending`, `confirmed`, `completed`, `cancelled`) with **Emergency SOS Backup** trigger directly on active events.
-  - Emergency SOS Command Center (`/manager/sos`) broadcasting urgent gigs via Supabase Realtime + `send-sos-push` Edge Function, which alerts every other account (only artists can accept).
+  - Emergency SOS Command Center (`/manager/sos`) broadcasting urgent shows via Supabase Realtime + `send-sos-push` Edge Function, which alerts every other account (only artists can accept).
 - **Artist Interface:**
-  - Instant availability toggles (`Available for Bookings` and `Available for Urgent SOS Gigs`).
-  - Live **Urgent SOS Radar** + full-screen urgent alert overlay with Android `MAX`-priority notification channel (`sos-2`, own alarm sound) and 1-tap **"Accept Urgent Gig"** calling the atomic PostgreSQL `claim_sos_alert()` transaction (`FOR UPDATE` row lock).
+  - Instant availability toggles (`Available for Bookings` and `Available for Urgent SOS Shows`).
+  - Live **Urgent SOS Radar** + full-screen urgent alert overlay with Android `MAX`-priority notification channel (`sos-2`, own alarm sound) and 1-tap **"Accept Urgent Show"** calling the atomic PostgreSQL `claim_sos_alert()` transaction (`FOR UPDATE` row lock).
   - Own notification sounds (`apps/app/assets/sounds`, copied to `apps/app/public` for the web). Android fixes a channel's sound when it is created, so changing one needs a new channel id in `src/lib/push/channelIds.ts` and `supabase/functions/_shared/push.ts`, plus a new APK. Browsers always use their own sound while the site is closed.
   - Portfolio & media editor (`expo-image-picker` uploads to Supabase Storage `portfolios` bucket, video links, pricing tiers, Punjab cities).
   - Booking calendar management & real-time 1-on-1 chat.
@@ -58,7 +58,7 @@ Copy `.env.example` to `.env.local` in `apps/web` and `.env` in `apps/app`, then
 Run the migrations in order via Supabase SQL Editor or Supabase CLI:
 1. `supabase/migrations/0001_initial_schema.sql`
 2. `supabase/migrations/0002_storage_and_triggers.sql`
-3. `supabase/migrations/0003_…` to `0008_…` (never re-run an older file after 0006)
+3. `supabase/migrations/0003_…` to `0009_…` (never re-run an older file after 0006)
 4. Deploy the Edge Functions: `supabase functions deploy send-sos-push notify call-ice`
 5. Set up calls and notifications (below)
 

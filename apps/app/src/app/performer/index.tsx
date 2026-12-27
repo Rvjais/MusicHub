@@ -31,7 +31,7 @@ const glassCard = dropShadow({
   shadowOffset: { width: 0, height: 8 },
 });
 
-export default function ArtistGigRadarScreen() {
+export default function ArtistShowRadarScreen() {
   const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const {
@@ -73,7 +73,7 @@ export default function ArtistGigRadarScreen() {
       });
   }, [sosAlerts, myPortfolio?.category]);
 
-  const upcomingGigs = useMemo(() => {
+  const upcomingShows = useMemo(() => {
     return bookings.filter(
       (b) =>
         b.artist_id === profile?.id &&
@@ -90,7 +90,7 @@ export default function ArtistGigRadarScreen() {
     if (result.success && result.manager_id) {
       setClaimFeedback({
         ok: true,
-        msg: 'Urgent gig claimed & confirmed! Opening chat with the Event Manager...',
+        msg: 'Urgent show claimed & confirmed! Opening chat with the Event Manager...',
       });
       router.push(`/chat/${result.manager_id}`);
       return;
@@ -153,7 +153,7 @@ export default function ArtistGigRadarScreen() {
                   <Calendar size={17} color={palette.success} />
                 </View>
                 <Text className="font-display text-xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                  {upcomingGigs.length} Gigs
+                  {upcomingShows.length} Shows
                 </Text>
                 <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
                   Confirmed & pending
@@ -341,8 +341,8 @@ export default function ArtistGigRadarScreen() {
                       <Zap size={16} color="#FFFFFF" fill="#FFFFFF" />
                       <Text className="text-xs font-bold text-white">
                         {isClaiming
-                          ? 'Claiming Gig...'
-                          : 'Accept Urgent Gig (1-Tap)'}
+                          ? 'Claiming Show...'
+                          : 'Accept Urgent Show (1-Tap)'}
                       </Text>
                     </GlassPressable>
                   </View>
@@ -354,7 +354,7 @@ export default function ArtistGigRadarScreen() {
           <StageReveal delayMs={140}>
             <View className="flex-row items-center justify-between mt-2 mb-3">
               <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                Upcoming Schedule ({upcomingGigs.length})
+                Upcoming Schedule ({upcomingShows.length})
               </Text>
               <Pressable onPress={() => router.push('/performer/bookings')}>
                 <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
@@ -363,7 +363,7 @@ export default function ArtistGigRadarScreen() {
               </Pressable>
             </View>
 
-            {upcomingGigs.length === 0 ? (
+            {upcomingShows.length === 0 ? (
               <View className="rounded-3xl border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 p-6 items-center" style={glassCard}>
                 <Text className="text-xs font-medium text-[#786C72] dark:text-[#A89BA1] text-center">
                   No upcoming bookings yet. Upload fresh stage Reels in your
@@ -371,36 +371,36 @@ export default function ArtistGigRadarScreen() {
                 </Text>
               </View>
             ) : (
-              upcomingGigs.slice(0, 3).map((gig) => (
+              upcomingShows.slice(0, 3).map((show) => (
                 <Pressable
-                  key={gig.id}
+                  key={show.id}
                   onPress={() => router.push('/performer/bookings')}
                   className="rounded-2xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-4 mb-2.5 flex-row items-center justify-between active:opacity-85"
                   style={glassCard}
                 >
                   <View className="flex-1 pr-3">
                     <Text className="font-display text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                      {gig.event_type} · {gig.city}
+                      {show.event_type} · {show.city}
                     </Text>
                     <View className="flex-row items-center gap-1.5 mt-1">
                       <Calendar size={12} color="#E11D48" />
                       <Text className="text-xs text-[#786C72] dark:text-[#A89BA1]">
-                        {formatEventDate(gig.event_date)}
+                        {formatEventDate(show.event_date)}
                       </Text>
                     </View>
                   </View>
                   <View className="items-end">
                     <Text className="text-sm font-extrabold text-[#E11D48] dark:text-[#FF8FA5]">
-                      {formatINR(gig.agreed_price)}
+                      {formatINR(show.agreed_price)}
                     </Text>
                     <Text
                       className={`text-[10px] font-bold uppercase mt-0.5 ${
-                        gig.status === 'confirmed'
+                        show.status === 'confirmed'
                           ? 'text-[#047857] dark:text-[#6EE7B7]'
                           : 'text-[#A66200] dark:text-[#FFD45E]'
                       }`}
                     >
-                      {gig.status}
+                      {show.status}
                     </Text>
                   </View>
                 </Pressable>

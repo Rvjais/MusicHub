@@ -4,7 +4,7 @@ import { GlassCta } from "./GlassCta";
 const POINTS = [
   ["Your stage, your page", "Reels, photos, packages and the cities you travel to."],
   ["You set the price", "List your own fee and packages, and agree the final figure in chat."],
-  ["Gigs at short notice", "Switch on SOS and hear when a host near you needs an act tonight."],
+  ["Shows at short notice", "Switch on SOS and hear when a host near you needs an act tonight."],
 ];
 
 export function Performers({ signupUrl }: { signupUrl: string }) {

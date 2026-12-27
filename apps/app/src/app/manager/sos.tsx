@@ -106,7 +106,7 @@ function SosBroadcastForm({
         type: 'ok',
         text:
           res.pushSummary ||
-          'Emergency SOS Alert is LIVE! First qualified artist to accept claims the gig.',
+          'Emergency SOS Alert is LIVE! First qualified artist to accept claims the show.',
       });
     }
   };

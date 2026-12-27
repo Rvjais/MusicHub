@@ -204,7 +204,7 @@ export const POLICIES: Record<string, Policy> = {
       {
         heading: "If you are the host",
         body: [
-          "Open the booking in the app and choose Cancel, then message the artist straight away. Late cancellations can cost an artist another gig, so honour what you agreed about the advance.",
+          "Open the booking in the app and choose Cancel, then message the artist straight away. Late cancellations can cost an artist another show, so honour what you agreed about the advance.",
         ],
       },
       {
@@ -256,7 +256,7 @@ export const POLICIES: Record<string, Policy> = {
         ],
       },
       {
-        heading: "SOS gigs",
+        heading: "SOS shows",
         body: [
           "Turn SOS on only when you can really travel and perform at short notice. Accepting an SOS is a firm commitment, because the host stops looking once you accept.",
         ],
