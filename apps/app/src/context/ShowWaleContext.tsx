@@ -59,6 +59,8 @@ export interface SignUpInput {
   role: UserRole;
   stageName?: string;
   category?: string;
+  subcategories?: string[];
+  eventTypes?: string[];
 }
 
 export interface CreateBookingInput {
@@ -717,6 +719,8 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
             city: input.city,
             stage_name: input.stageName?.trim() || input.fullName.trim(),
             category: input.category || 'Singer',
+            subcategories: input.subcategories ?? [],
+            event_types: input.eventTypes ?? [],
           },
         },
       });

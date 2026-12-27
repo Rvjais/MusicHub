@@ -11,7 +11,7 @@ import {
 import { AppState, Platform } from 'react-native';
 import type { SosAlert } from '@showwale/shared';
 import { formatINR } from '@showwale/shared';
-import { CHANNEL } from '@/lib/push/channels';
+import { CHANNEL } from '@/lib/push/channelIds';
 import { playSound } from '@/lib/sounds';
 
 setNotificationHandler({

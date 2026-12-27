@@ -48,6 +48,8 @@ export interface ArtistPortfolio {
   artist_id: string;
   stage_name: string;
   category: string;
+  /** Missing until migration 0008 has run. */
+  subcategories?: string[];
   bio: string;
   experience_years: number;
   base_charge: number;

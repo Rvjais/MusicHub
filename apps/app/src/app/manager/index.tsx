@@ -34,6 +34,7 @@ import {
   ARTIST_CATEGORIES,
   BUDGET_RANGES,
   EVENT_TYPES,
+  subcategoriesOf,
   PUNJAB_CITIES,
   formatINR,
   getInitials,
@@ -89,6 +90,7 @@ export default function ManagerDiscoverScreen() {
       ? params.category
       : 'All'
   );
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string>('All');
   const [selectedEventType, setSelectedEventType] = useState<string>('All');
   const [budgetIdx, setBudgetIdx] = useState<number>(0);
   const [onlyAvailable, setOnlyAvailable] = useState<boolean>(true);
@@ -120,6 +122,13 @@ export default function ManagerDiscoverScreen() {
       }
 
       if (
+        selectedSubcategory !== 'All' &&
+        !(artist.subcategories || []).includes(selectedSubcategory)
+      ) {
+        return false;
+      }
+
+      if (
         selectedCity !== 'All' &&
         artist.profile?.city !== selectedCity &&
         !(artist.cities_covered || []).includes(selectedCity)
@@ -142,6 +151,7 @@ export default function ManagerDiscoverScreen() {
         const haystack = [
           artist.stage_name,
           artist.category,
+          ...(artist.subcategories || []),
           artist.bio,
           artist.profile?.city,
           ...(artist.cities_covered || []),
@@ -159,6 +169,7 @@ export default function ManagerDiscoverScreen() {
     query,
     selectedCity,
     selectedCategory,
+    selectedSubcategory,
     selectedEventType,
     budgetIdx,
     onlyAvailable,
@@ -170,6 +181,7 @@ export default function ManagerDiscoverScreen() {
     setQuery('');
     setSelectedCity('All');
     setSelectedCategory('All');
+    setSelectedSubcategory('All');
     setSelectedEventType('All');
     setBudgetIdx(0);
     setOnlyAvailable(true);
@@ -542,7 +554,10 @@ export default function ManagerDiscoverScreen() {
                 return (
                   <Pressable
                     key={cat}
-                    onPress={() => setSelectedCategory(cat)}
+                    onPress={() => {
+                      setSelectedCategory(cat);
+                      setSelectedSubcategory('All');
+                    }}
                     className={`rounded-full px-4 py-2 border ${
                       active
                         ? 'bg-[#E11D48] border-[#E11D48]'
@@ -562,6 +577,37 @@ export default function ManagerDiscoverScreen() {
               })}
             </View>
           </ScrollView>
+
+          {subcategoriesOf(selectedCategory).length > 0 && (
+            <View className="flex-row flex-wrap gap-1.5 mb-4">
+              {['All', ...subcategoriesOf(selectedCategory)].map((sub) => {
+                const active = selectedSubcategory === sub;
+                return (
+                  <Pressable
+                    key={sub}
+                    onPress={() => setSelectedSubcategory(sub)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    className={`rounded-full px-3 py-1.5 border ${
+                      active
+                        ? 'bg-[#FFF0F3] dark:bg-[#E11D48]/20 border-[#E11D48]'
+                        : 'bg-white/60 dark:bg-white/[0.07] border-[#ECE3E6] dark:border-white/10'
+                    }`}
+                  >
+                    <Text
+                      className={`text-xs font-bold ${
+                        active
+                          ? 'text-[#E11D48] dark:text-[#FF8FA5]'
+                          : 'text-[#594E54] dark:text-[#DACFD4]'
+                      }`}
+                    >
+                      {sub === 'All' ? `All ${selectedCategory}` : sub}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
 
           {showMoreFilters && (
             <View className="rounded-3xl bg-white/75 dark:bg-white/[0.08] border border-white/60 dark:border-white/10 p-4 mb-4" style={glassCardStyle}>

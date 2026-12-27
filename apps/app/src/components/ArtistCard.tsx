@@ -117,6 +117,15 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
           {artist.bio || 'Available for live bookings.'}
         </Text>
 
+        {(artist.subcategories?.length ?? 0) > 0 && (
+          <Text
+            className="text-xs font-semibold text-[#594E54] dark:text-[#DACFD4] mt-2"
+            numberOfLines={1}
+          >
+            {artist.subcategories?.join(' · ')}
+          </Text>
+        )}
+
         <View className="flex-row flex-wrap gap-1.5 mt-3">
           {(artist.event_types || []).slice(0, 3).map((ev) => (
             <View

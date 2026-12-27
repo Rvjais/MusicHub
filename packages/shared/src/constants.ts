@@ -13,14 +13,92 @@ export const PUNJAB_CITIES = [
   'Moga',
 ] as const;
 
-export const ARTIST_CATEGORIES = [
-  'Singer',
-  'DJ',
-  'Live Band',
-  'Dhol Player',
-  'Bhangra Group',
-  'Stand-up Comedian',
-] as const;
+/** What artists can say they do. Saved by name, so renaming one orphans old choices. */
+export const ARTIST_SUBCATEGORIES = {
+  Singer: [
+    'Punjabi Folk',
+    'Punjabi Pop',
+    'Bollywood',
+    'Sufi',
+    'Ghazal',
+    'Qawwali',
+    'Classical',
+    'Devotional (Kirtan / Jagran)',
+    'Rap / Hip-Hop',
+    'English / Western',
+    'Unplugged / Acoustic',
+  ],
+  DJ: [
+    'Punjabi',
+    'Bollywood',
+    'EDM / House',
+    'Hip-Hop',
+    'Techno',
+    'Open Format',
+    'DJ with Dhol',
+    'DJ with Percussion',
+  ],
+  'Live Band': [
+    'Punjabi',
+    'Bollywood',
+    'Sufi',
+    'Rock',
+    'Fusion',
+    'Jazz / Blues',
+    'Acoustic',
+    'Brass / Baraat Band',
+  ],
+  'Dhol Player': ['Solo Dholi', 'Dhol Group', 'Baraat Dhol', 'Nagada', 'Dhol with DJ'],
+  'Bhangra Group': [
+    'Bhangra',
+    'Giddha',
+    'Jhumar',
+    'Malwai Giddha',
+    'Luddi',
+    'Gatka',
+    'Bollywood Dance',
+  ],
+  'Stand-up Comedian': [
+    'Punjabi',
+    'Hindi',
+    'English',
+    'Clean / Family',
+    'Corporate',
+    'Mimicry',
+    'Improv',
+  ],
+  Instrumentalist: [
+    'Guitar',
+    'Keyboard / Piano',
+    'Tabla',
+    'Flute',
+    'Saxophone',
+    'Violin',
+    'Sitar',
+    'Tumbi / Algoza',
+    'Percussion',
+  ],
+  Anchor: [
+    'Wedding Anchor',
+    'Sangeet Host',
+    'Corporate Emcee',
+    'Birthday / Kids Host',
+    'Game Host',
+    'Punjabi',
+    'Hindi',
+    'English',
+  ],
+} as const;
+
+export type ArtistCategory = keyof typeof ARTIST_SUBCATEGORIES;
+
+export const ARTIST_CATEGORIES = Object.keys(ARTIST_SUBCATEGORIES) as ArtistCategory[];
+
+export function subcategoriesOf(category: string): readonly string[] {
+  return Object.hasOwn(ARTIST_SUBCATEGORIES, category)
+    ? ARTIST_SUBCATEGORIES[category as ArtistCategory]
+    : [];
+}
 
 export const EVENT_TYPES = [
   'Wedding',
@@ -29,6 +107,12 @@ export const EVENT_TYPES = [
   'Corporate',
   'Private Party',
   'Club Night',
+  'Engagement',
+  'Mehndi',
+  'Jaggo',
+  'Birthday',
+  'College Fest',
+  'Religious Event',
 ] as const;
 
 export const BUDGET_RANGES = [

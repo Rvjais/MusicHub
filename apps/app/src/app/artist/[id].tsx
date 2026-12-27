@@ -366,6 +366,11 @@ function ArtistDetailContent({
                         {artist.profile?.city || 'Ludhiana'}, Punjab
                       </Text>
                     </View>
+                    {(artist.subcategories?.length ?? 0) > 0 && (
+                      <Text className="text-xs font-semibold text-[#594E54] dark:text-[#DACFD4] mt-1 leading-5">
+                        {artist.subcategories?.join(' · ')}
+                      </Text>
+                    )}
                   </View>
 
                   <View className="items-end">

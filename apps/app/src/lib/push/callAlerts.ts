@@ -5,7 +5,8 @@ import notify, {
   AndroidVisibility,
 } from 'react-native-notify-kit';
 import { Platform } from 'react-native';
-import { CHANNEL, createCallChannel, createMissedCallChannel } from './channels';
+import { CHANNEL } from './channelIds';
+import { createCallChannel, createMissedCallChannel } from './channels';
 
 const ONGOING_CHANNEL = 'ongoing-call';
 const ONGOING_ID = 'ongoing-call';

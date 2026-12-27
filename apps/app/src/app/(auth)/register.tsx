@@ -17,9 +17,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BrandLogo } from '@/components/BrandLogo';
+import { SelectField } from '@/components/SelectField';
 import {
   ARTIST_CATEGORIES,
+  EVENT_TYPES,
   PUNJAB_CITIES,
+  subcategoriesOf,
   type UserRole,
 } from '@showwale/shared';
 import { useShowWale } from '@/context/ShowWaleContext';
@@ -44,7 +47,9 @@ export default function RegisterScreen() {
   const [role, setRole] = useState<UserRole>(initialRole);
   const [fullName, setFullName] = useState('');
   const [stageName, setStageName] = useState('');
-  const [category, setCategory] = useState<string>(ARTIST_CATEGORIES[0]);
+  const [category, setCategory] = useState('');
+  const [subcategories, setSubcategories] = useState<string[]>([]);
+  const [eventTypes, setEventTypes] = useState<string[]>([]);
   const [phone, setPhone] = useState('+91 ');
   const [city, setCity] = useState<string>('Ludhiana');
   const [email, setEmail] = useState('');
@@ -61,6 +66,17 @@ export default function RegisterScreen() {
       return;
     }
 
+    if (role === 'artist' && (!category || !subcategories.length || !eventTypes.length)) {
+      setErrorMsg(
+        !category
+          ? 'Choose what you do.'
+          : !subcategories.length
+            ? `Choose at least one ${category} type.`
+            : 'Choose at least one event you perform at.'
+      );
+      return;
+    }
+
     setSubmitting(true);
     const res = await signUpWithEmail({
       email,
@@ -71,6 +87,8 @@ export default function RegisterScreen() {
       role,
       stageName: role === 'artist' ? stageName || fullName : undefined,
       category: role === 'artist' ? category : undefined,
+      subcategories: role === 'artist' ? subcategories : undefined,
+      eventTypes: role === 'artist' ? eventTypes : undefined,
     });
     setSubmitting(false);
 
@@ -174,30 +192,36 @@ export default function RegisterScreen() {
                   className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
                 />
 
-                <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
-                  Category
-                </Text>
-                <View className="flex-row flex-wrap gap-1.5 mb-3">
-                  {ARTIST_CATEGORIES.map((cat) => (
-                    <Pressable
-                      key={cat}
-                      onPress={() => setCategory(cat)}
-                      className={`rounded-full px-3 py-1.5 border ${
-                        category === cat
-                          ? 'bg-[#E11D48] border-[#E11D48]'
-                          : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
-                      }`}
-                    >
-                      <Text
-                        className={`text-xs font-bold ${
-                          category === cat ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
-                        }`}
-                      >
-                        {cat}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
+                <SelectField
+                  label="What do you do?"
+                  placeholder="Choose a category"
+                  options={ARTIST_CATEGORIES}
+                  selected={category ? [category] : []}
+                  onChange={([next]) => {
+                    if (next !== category) setSubcategories([]);
+                    setCategory(next);
+                  }}
+                />
+                {category !== '' && (
+                  <SelectField
+                    key={category}
+                    label={`${category} type`}
+                    placeholder="Choose one or more"
+                    options={subcategoriesOf(category)}
+                    selected={subcategories}
+                    onChange={setSubcategories}
+                    multiple
+                  />
+                )}
+                <SelectField
+                  label="Events you perform at"
+                  placeholder="Choose one or more"
+                  options={EVENT_TYPES}
+                  selected={eventTypes}
+                  onChange={setEventTypes}
+                  multiple
+                  hint="You can change all of this later in your portfolio."
+                />
               </>
             )}
 

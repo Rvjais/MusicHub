@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import {
   ARTIST_CATEGORIES,
+  subcategoriesOf,
   PUNJAB_CITIES,
   canTransitionBookingStatus,
   extractStoragePathFromPublicUrl,
@@ -152,6 +153,13 @@ test('Shared constants cover the launch cities and main categories', () => {
   for (const category of ['Singer', 'DJ', 'Live Band', 'Dhol Player', 'Stand-up Comedian']) {
     assert.ok(ARTIST_CATEGORIES.includes(category));
   }
+  for (const category of ARTIST_CATEGORIES) {
+    const subs = subcategoriesOf(category);
+    assert.ok(subs.length > 0 && subs.length <= 20, category);
+    assert.equal(new Set(subs).size, subs.length, category);
+  }
+  assert.deepEqual(subcategoriesOf('All'), []);
+  assert.deepEqual(subcategoriesOf('toString'), []);
 });
 
 test('No demo login, sandbox mode or sample artists ship in the app or website', () => {

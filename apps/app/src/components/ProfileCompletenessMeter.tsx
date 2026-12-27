@@ -41,6 +41,11 @@ export function ProfileCompletenessMeter({
     const list: Step[] = [
       { key: 'avatar', label: 'Add a profile photo', done: Boolean(profile?.avatar_url) },
       {
+        key: 'subcategories',
+        label: 'Say exactly what you perform',
+        done: (portfolio?.subcategories?.length ?? 0) >= 1,
+      },
+      {
         key: 'bio',
         label: 'Write a short bio',
         done: (portfolio?.bio?.trim().length ?? 0) >= 40,

@@ -24,6 +24,7 @@ import {
   PUNJAB_CITIES,
   formatINR,
   getInitials,
+  subcategoriesOf,
   type ArtistListing,
   type ArtistPortfolio,
   type CompletedEventItem,
@@ -35,6 +36,7 @@ import { GlassPressable } from '@/components/glass';
 import { AppHeader } from '@/components/AppHeader';
 import { CompletedEventCard } from '@/components/CompletedEventCard';
 import { StageReveal } from '@/components/MusicMotion';
+import { SelectField } from '@/components/SelectField';
 import { InlineReelModal } from '@/components/ReelPlayer';
 import { ServiceFeedbackModal } from '@/components/ServiceFeedbackModal';
 import { useShowWale } from '@/context/ShowWaleContext';
@@ -78,6 +80,9 @@ function PortfolioEditorForm({
   const [stageName, setStageName] = useState(myPortfolio?.stage_name ?? '');
   const [category, setCategory] = useState<string>(
     myPortfolio?.category ?? 'Singer'
+  );
+  const [subcategories, setSubcategories] = useState<string[]>(
+    myPortfolio?.subcategories ?? []
   );
   const [bio, setBio] = useState(myPortfolio?.bio ?? '');
   const [experienceYears, setExperienceYears] = useState(
@@ -288,6 +293,7 @@ function PortfolioEditorForm({
     const res = await saveMyPortfolio({
       stage_name: stageName.trim() || 'MehfilAdda Artist',
       category,
+      subcategories,
       bio: bio.trim(),
       experience_years: Math.max(0, Number(experienceYears) || 1),
       base_charge: Math.max(0, Number(baseCharge) || 15000),
@@ -374,30 +380,26 @@ function PortfolioEditorForm({
               className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
             />
 
-            <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
-              Category
-            </Text>
-            <View className="flex-row flex-wrap gap-1.5 mb-3">
-              {ARTIST_CATEGORIES.map((cat) => (
-                <Pressable
-                  key={cat}
-                  onPress={() => setCategory(cat)}
-                  className={`rounded-full px-3 py-1.5 border ${
-                    category === cat
-                      ? 'bg-[#E11D48] border-[#E11D48]'
-                      : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
-                  }`}
-                >
-                  <Text
-                    className={`text-xs font-bold ${
-                      category === cat ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
-                    }`}
-                  >
-                    {cat}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+            <SelectField
+              label="Category"
+              placeholder="Choose a category"
+              options={ARTIST_CATEGORIES}
+              selected={[category]}
+              onChange={([next]) => {
+                if (next !== category) setSubcategories([]);
+                setCategory(next);
+              }}
+            />
+            <SelectField
+              key={category}
+              label={`${category} type`}
+              placeholder="Choose one or more"
+              options={subcategoriesOf(category)}
+              selected={subcategories}
+              onChange={setSubcategories}
+              multiple
+              hint="Event Managers can search and filter by these."
+            />
 
             <View className="flex-row gap-3 mb-3">
               <View className="flex-1">

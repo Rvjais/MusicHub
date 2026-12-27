@@ -96,7 +96,7 @@ async function getGoogleToken(account: ServiceAccount): Promise<string> {
   return googleToken.value;
 }
 
-// The ids in apps/app/src/lib/push/channels.ts, which also decide the sound.
+// The ids in apps/app/src/lib/push/channelIds.ts, which also decide the sound.
 // The file names are for Android 7, which has no channels.
 const CHANNELS: Partial<Record<PushMessage['type'], { id: string; sound: string }>> = {
   message: { id: 'messages-2', sound: 'mehfil_notify' },
