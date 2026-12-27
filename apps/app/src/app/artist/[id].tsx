@@ -52,6 +52,7 @@ import {
   useShowWale,
   type CreateBookingInput,
 } from '@/context/ShowWaleContext';
+import { SelectField } from '@/components/SelectField';
 import { FormScrollView } from '@/components/keyboard';
 
 type ProfileTab = 'about' | 'videos' | 'experience' | 'reviews';
@@ -842,36 +843,13 @@ function ArtistDetailContent({
             </View>
 
             <FormScrollView showsVerticalScrollIndicator={false}>
-              <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
-                Event City (Punjab)
-              </Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                className="mb-3"
-              >
-                <View className="flex-row gap-1.5">
-                  {PUNJAB_CITIES.slice(0, 7).map((c) => (
-                    <Pressable
-                      key={c}
-                      onPress={() => setSelectedCity(c)}
-                      className={`rounded-full px-3.5 py-1.5 border ${
-                        selectedCity === c
-                          ? 'bg-[#E11D48] border-[#E11D48]'
-                          : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
-                      }`}
-                    >
-                      <Text
-                        className={`text-xs font-bold ${
-                          selectedCity === c ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
-                        }`}
-                      >
-                        {c}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </ScrollView>
+              <SelectField
+                label="Event city"
+                placeholder="Choose a city"
+                options={PUNJAB_CITIES}
+                selected={[selectedCity]}
+                onChange={([next]) => setSelectedCity(next)}
+              />
 
               <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
                 Venue / Resort Address

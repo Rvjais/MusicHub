@@ -45,7 +45,10 @@ import { PulsingDot, StageReveal } from '@/components/MusicMotion';
 import { extractArtistReels } from '@/components/ReelPlayer';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { dropShadow, CONTENT_MAX_WIDTH, palette, useResponsive, useAppTheme, useTabBarSpace } from '@/theme/glass';
+import { OptionList } from '@/components/SelectField';
 import { FormScrollView } from '@/components/keyboard';
+
+const ALL_CITIES = 'All Punjab';
 
 export default function ManagerDiscoverScreen() {
   const insets = useSafeAreaInsets();
@@ -70,7 +73,9 @@ export default function ManagerDiscoverScreen() {
     syncError,
     refreshData,
   } = useShowWale();
-  const { isDesktop, columns, width } = useResponsive();
+  const { isDesktop, columns, width, height } = useResponsive();
+  // What is left between the header (about 70) and the tab bar.
+  const cityListHeight = Math.max(height - insets.top - 70 - tabBarSpace, 120);
   const compact = width < 520;
   // Small phones: drop the logo (and below 380px the bell, which duplicates
   // the SOS tab) so the city pill keeps room for the city name.
@@ -219,6 +224,9 @@ export default function ManagerDiscoverScreen() {
             {showHeaderLogo && <BrandLogo size={36} radius={11} />}
             <Pressable
               onPress={() => setShowCityPicker((v) => !v)}
+              accessibilityRole="button"
+              accessibilityLabel={`City: ${selectedCity === 'All' ? ALL_CITIES : selectedCity}`}
+              accessibilityState={{ expanded: showCityPicker }}
               className="flex-row items-center gap-2 rounded-full bg-white/70 dark:bg-white/[0.08] border border-white/60 dark:border-white/10 px-3.5 py-2 active:opacity-85 shrink"
               style={glassPill}
             >
@@ -228,9 +236,7 @@ export default function ManagerDiscoverScreen() {
                 style={{ flexShrink: 1 }}
                 numberOfLines={1}
               >
-                {selectedCity === 'All'
-                  ? profile?.city || 'All Punjab'
-                  : selectedCity}
+                {selectedCity === 'All' ? ALL_CITIES : selectedCity}
               </Text>
               <ChevronDown size={14} color="#786C72" />
             </Pressable>
@@ -281,43 +287,30 @@ export default function ManagerDiscoverScreen() {
         </View>
       </BlurView>
 
+      {/* Outside the page's scroll, so it shows however far down people are. */}
+      {showCityPicker && (
+        <View
+          className="w-full self-center px-4 pt-1"
+          style={{ maxWidth: CONTENT_MAX_WIDTH }}
+        >
+          <ScrollView style={{ flexGrow: 0, maxWidth: 300, maxHeight: cityListHeight }}>
+            <OptionList
+              options={[ALL_CITIES, ...PUNJAB_CITIES]}
+              selected={[selectedCity === 'All' ? ALL_CITIES : selectedCity]}
+              onPick={(next) => {
+                setSelectedCity(next === ALL_CITIES ? 'All' : next);
+                setShowCityPicker(false);
+              }}
+            />
+          </ScrollView>
+        </View>
+      )}
+
       <FormScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16 }}>
         <View
           className="w-full self-center pt-4"
           style={{ paddingBottom: tabBarSpace + 24, maxWidth: CONTENT_MAX_WIDTH }}
         >
-          {showCityPicker && (
-            <View className="rounded-3xl bg-white/75 dark:bg-white/[0.08] border border-white/60 dark:border-white/10 p-4 mb-3.5" style={glassCardStyle}>
-              <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-2">
-                Select Punjab Hub
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {['All', ...PUNJAB_CITIES.slice(0, 7)].map((c) => (
-                  <Pressable
-                    key={c}
-                    onPress={() => {
-                      setSelectedCity(c);
-                      setShowCityPicker(false);
-                    }}
-                    className={`rounded-full px-3 py-1.5 border ${
-                      selectedCity === c
-                        ? 'bg-[#E11D48] border-[#E11D48]'
-                        : 'bg-white/60 dark:bg-white/[0.07] border-[#ECE3E6] dark:border-white/10'
-                    }`}
-                  >
-                    <Text
-                      className={`text-xs font-bold ${
-                        selectedCity === c ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
-                      }`}
-                    >
-                      {c === 'All' ? 'All Punjab' : c}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-          )}
-
           {/* Hero heading — the Reels button drops below the copy on phones */}
           <View
             className={`mb-4 ${compact ? '' : 'flex-row items-end justify-between'}`}

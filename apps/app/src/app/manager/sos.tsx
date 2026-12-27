@@ -26,6 +26,7 @@ import { GlassPressable } from '@/components/glass';
 import { AppAudioBars, PulsingDot } from '@/components/MusicMotion';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { dropShadow, CONTENT_MAX_WIDTH, useTabBarSpace } from '@/theme/glass';
+import { SelectField } from '@/components/SelectField';
 import { FormScrollView } from '@/components/keyboard';
 
 const glassCard = dropShadow({
@@ -184,30 +185,13 @@ function SosBroadcastForm({
           ))}
         </View>
 
-        <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
-          Punjab City
-        </Text>
-        <View className="flex-row flex-wrap gap-1.5 mb-3">
-          {PUNJAB_CITIES.slice(0, 7).map((c) => (
-            <Pressable
-              key={c}
-              onPress={() => setCity(c)}
-              className={`rounded-full px-3.5 py-2 border ${
-                city === c
-                  ? 'bg-[#E11D48] border-[#E11D48]'
-                  : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
-              }`}
-            >
-              <Text
-                className={`text-xs font-bold ${
-                  city === c ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
-                }`}
-              >
-                {c}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+        <SelectField
+          label="City"
+          placeholder="Choose a city"
+          options={PUNJAB_CITIES}
+          selected={[city]}
+          onChange={([next]) => setCity(next)}
+        />
 
         <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
           Venue Address

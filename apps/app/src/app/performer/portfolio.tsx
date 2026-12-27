@@ -629,35 +629,14 @@ function PortfolioEditorForm({
               })}
             </View>
 
-            <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-2">
-              Punjab Cities Covered
-            </Text>
-            <View className="flex-row flex-wrap gap-2">
-              {PUNJAB_CITIES.map((city) => {
-                const active = citiesCovered.includes(city);
-                return (
-                  <Pressable
-                    key={city}
-                    onPress={() =>
-                      toggleInList(citiesCovered, setCitiesCovered, city)
-                    }
-                    className={`rounded-full px-3.5 py-1.5 border ${
-                      active
-                        ? 'bg-[#E11D48] border-[#E11D48]'
-                        : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
-                    }`}
-                  >
-                    <Text
-                      className={`text-xs font-bold ${
-                        active ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
-                      }`}
-                    >
-                      {city}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <SelectField
+              label="Cities you cover"
+              placeholder="Choose one or more"
+              options={PUNJAB_CITIES}
+              selected={citiesCovered}
+              onChange={setCitiesCovered}
+              multiple
+            />
           </View>
         </StageReveal>
 

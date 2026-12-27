@@ -23,8 +23,6 @@ export function SelectField({
 }) {
   const [open, setOpen] = useState(false);
   const Chevron = open ? ChevronUp : ChevronDown;
-  // Keeps an older choice that is no longer in the list visible and removable.
-  const all = [...options, ...selected.filter((s) => !options.includes(s))];
 
   const pick = (option: string) => {
     if (!multiple) {
@@ -60,50 +58,80 @@ export function SelectField({
       </Pressable>
 
       {open && (
-        <View className="mt-1.5 rounded-2xl border border-[#ECE3E6] dark:border-white/10 bg-white dark:bg-[#2A2024] py-1.5">
-          {all.map((option) => {
-            const active = selected.includes(option);
-            return (
-              <Pressable
-                key={option}
-                onPress={() => pick(option)}
-                accessibilityRole={multiple ? 'checkbox' : 'radio'}
-                accessibilityLabel={option}
-                accessibilityState={{ checked: active }}
-                className="flex-row items-center gap-3 px-4 py-2.5 active:opacity-70"
-              >
-                <View
-                  className={`h-5 w-5 items-center justify-center border ${
-                    multiple ? 'rounded-md' : 'rounded-full'
-                  } ${
-                    active ? 'bg-[#E11D48] border-[#E11D48]' : 'border-[#CDBFC5] dark:border-white/30'
-                  }`}
-                >
-                  {active && <Check size={12} color="#FFFFFF" strokeWidth={3} />}
-                </View>
-                <Text
-                  className={`flex-1 text-sm text-[#1C1418] dark:text-[#F7F1F3] ${
-                    active ? 'font-bold' : ''
-                  }`}
-                >
-                  {option}
-                </Text>
-              </Pressable>
-            );
-          })}
-          {multiple && (
-            <Pressable
-              onPress={() => setOpen(false)}
-              accessibilityRole="button"
-              className="mx-4 mt-1.5 mb-1.5 items-center rounded-full border border-[#FFC9D3] dark:border-[#E11D48]/40 bg-[#FFF0F3] dark:bg-[#E11D48]/20 py-2 active:opacity-80"
-            >
-              <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">Done</Text>
-            </Pressable>
-          )}
+        <View className="mt-1.5">
+          <OptionList
+            options={options}
+            selected={selected}
+            onPick={pick}
+            multiple={multiple}
+            onDone={() => setOpen(false)}
+          />
         </View>
       )}
       {hint && !open && (
         <Text className="mt-1 text-[11px] text-[#786C72] dark:text-[#A89BA1]">{hint}</Text>
+      )}
+    </View>
+  );
+}
+
+/** The open part of a dropdown. */
+export function OptionList({
+  options,
+  selected,
+  onPick,
+  multiple = false,
+  onDone,
+}: {
+  options: readonly string[];
+  selected: string[];
+  onPick: (option: string) => void;
+  multiple?: boolean;
+  onDone?: () => void;
+}) {
+  // Keeps an older choice that is no longer in the list visible and removable.
+  const all = [...options, ...selected.filter((s) => !options.includes(s))];
+
+  return (
+    <View className="rounded-2xl border border-[#ECE3E6] dark:border-white/10 bg-white dark:bg-[#2A2024] py-1.5">
+      {all.map((option) => {
+        const active = selected.includes(option);
+        return (
+          <Pressable
+            key={option}
+            onPress={() => onPick(option)}
+            accessibilityRole={multiple ? 'checkbox' : 'radio'}
+            accessibilityLabel={option}
+            accessibilityState={{ checked: active }}
+            className="flex-row items-center gap-3 px-4 py-2.5 active:opacity-70"
+          >
+            <View
+              className={`h-5 w-5 items-center justify-center border ${
+                multiple ? 'rounded-md' : 'rounded-full'
+              } ${
+                active ? 'bg-[#E11D48] border-[#E11D48]' : 'border-[#CDBFC5] dark:border-white/30'
+              }`}
+            >
+              {active && <Check size={12} color="#FFFFFF" strokeWidth={3} />}
+            </View>
+            <Text
+              className={`flex-1 text-sm text-[#1C1418] dark:text-[#F7F1F3] ${
+                active ? 'font-bold' : ''
+              }`}
+            >
+              {option}
+            </Text>
+          </Pressable>
+        );
+      })}
+      {multiple && (
+        <Pressable
+          onPress={onDone}
+          accessibilityRole="button"
+          className="mx-4 mt-1.5 mb-1.5 items-center rounded-full border border-[#FFC9D3] dark:border-[#E11D48]/40 bg-[#FFF0F3] dark:bg-[#E11D48]/20 py-2 active:opacity-80"
+        >
+          <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">Done</Text>
+        </Pressable>
       )}
     </View>
   );

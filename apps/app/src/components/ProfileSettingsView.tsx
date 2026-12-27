@@ -23,6 +23,7 @@ import { PUNJAB_CITIES, getInitials, type Profile } from '@showwale/shared';
 import { AppHeader } from '@/components/AppHeader';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { CONTENT_MAX_WIDTH, shadow, useTabBarSpace } from '@/theme/glass';
+import { SelectField } from '@/components/SelectField';
 import { FormScrollView } from '@/components/keyboard';
 
 function ProfileForm({
@@ -215,33 +216,13 @@ function ProfileForm({
             className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
           />
 
-          <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-2">
-            Primary Punjab City
-          </Text>
-          <View className="flex-row flex-wrap gap-2 mb-4">
-            {PUNJAB_CITIES.slice(0, 7).map((item) => {
-              const selected = city === item;
-              return (
-                <Pressable
-                  key={item}
-                  onPress={() => setCity(item)}
-                  className={`rounded-full px-3.5 py-1.5 border ${
-                    selected
-                      ? 'bg-[#E11D48] border-[#E11D48]'
-                      : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
-                  }`}
-                >
-                  <Text
-                    className={`text-xs font-bold ${
-                      selected ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
-                    }`}
-                  >
-                    {item}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <SelectField
+            label="Home city"
+            placeholder="Choose a city"
+            options={PUNJAB_CITIES}
+            selected={[city]}
+            onChange={([next]) => setCity(next)}
+          />
 
           {feedback && (
             <View
