@@ -649,7 +649,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     if (!userId) return;
     const act = async () => {
       const action = await takePendingAction();
-      if (action?.kind === 'open' && /^\/(chat|manager|performer)(\/|$)/.test(action.url)) {
+      if (action?.kind === 'open' && /^\/((chat|manager|performer|media|review-artists)(\/|$)|$)/.test(action.url)) {
         router.push(action.url as Parameters<typeof router.push>[0]);
       }
       if (action?.kind === 'answer') {

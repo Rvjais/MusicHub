@@ -4,7 +4,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ArrowUpDown,
   BadgeCheck,
-  Bell,
   CalendarDays,
   ChevronDown,
   ChevronRight,
@@ -12,6 +11,7 @@ import {
   Heart,
   MapPin,
   Play,
+  Radio,
   Search,
   SlidersHorizontal,
   Sparkles,
@@ -19,7 +19,6 @@ import {
   X,
 } from 'lucide-react-native';
 import { GlassPressable } from '@/components/glass';
-import { InkIcon } from '@/components/InkIcon';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import React, { useMemo, useState } from 'react';
 import {
@@ -98,10 +97,8 @@ export default function ManagerDiscoverScreen() {
   // What is left between the header (about 70) and the tab bar.
   const cityListHeight = Math.max(height - insets.top - 70 - tabBarSpace, 120);
   const compact = width < 520;
-  // Small phones: drop the logo (and below 380px the bell, which duplicates
-  // the SOS tab) so the city pill keeps room for the city name.
+  // Small phones: drop the logo so the city pill keeps room for the city name.
   const showHeaderLogo = !isDesktop && width >= 400;
-  const showBell = width >= 380;
 
   const [query, setQuery] = useState(
     typeof params.q === 'string' ? params.q : ''
@@ -281,17 +278,15 @@ export default function ManagerDiscoverScreen() {
           <View className="flex-row items-center gap-2 shrink-0">
             <ThemeToggle />
 
-            {showBell && (
-              <Pressable
-                onPress={() => router.push('/manager/sos')}
-                accessibilityRole="button"
-                accessibilityLabel={tr('SOS alerts')}
-                style={[{ width: 38, height: 38 }, glassPill]}
-                className="rounded-full items-center justify-center"
-              >
-                <InkIcon icon={Bell} size={16} />
-              </Pressable>
-            )}
+            <Pressable
+              onPress={() => router.push('/manager/sos')}
+              accessibilityRole="button"
+              accessibilityLabel={tr('SOS alerts')}
+              style={[{ width: 38, height: 38 }, glassPill]}
+              className="rounded-full items-center justify-center"
+            >
+              <Radio size={17} color={palette.sos} />
+            </Pressable>
 
             <Pressable
               onPress={() => router.push('/manager/profile')}

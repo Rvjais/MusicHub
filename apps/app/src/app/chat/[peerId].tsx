@@ -75,12 +75,13 @@ export default function DirectChatScreen() {
     [bookings, peerId, profile?.id]
   );
 
+  const peer = conversations.find((c) => c.peer.id === peerId)?.peer ?? null;
   const peerName =
     peerArtist?.stage_name ||
     (sharedBooking?.manager_id === peerId
       ? sharedBooking.manager?.full_name
       : sharedBooking?.artist?.full_name) ||
-    conversations.find((c) => c.peer.id === peerId)?.peer.full_name ||
+    peer?.full_name ||
     tr('MehfilAdda Partner');
 
   const peerSubtitle = peerArtist
@@ -92,7 +93,11 @@ export default function DirectChatScreen() {
     (sharedBooking?.manager_id === peerId
       ? sharedBooking.manager?.avatar_url
       : sharedBooking?.artist?.avatar_url) ||
+    peer?.avatar_url ||
     null;
+
+  const openProfile = () =>
+    router.push(peerArtist ? `/artist/${peerId}` : `/manager-profile/${peerId}`);
 
   const threadMessages = useMemo(() => {
     if (!profile || !peerId) return [];
@@ -227,10 +232,11 @@ export default function DirectChatScreen() {
             </GlassPressable>
 
             <Pressable
-              onPress={() => {
-                if (peerArtist) router.push(`/artist/${peerArtist.artist_id}`);
-              }}
-              className="relative"
+              onPress={openProfile}
+              accessibilityRole="button"
+              accessibilityLabel={tr('Open profile of {0}', peerName)}
+              hitSlop={6}
+              className="relative active:opacity-80"
             >
               {peerAvatar ? (
                 <Image
@@ -249,7 +255,7 @@ export default function DirectChatScreen() {
               <View className="h-2.5 w-2.5 rounded-full bg-[#10B981] border-2 border-white absolute bottom-0 right-0" />
             </Pressable>
 
-            <View className="flex-1">
+            <Pressable onPress={openProfile} className="flex-1 active:opacity-80">
               <View className="flex-row items-center gap-1.5">
                 <Text
                   className="font-display text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]"
@@ -257,12 +263,14 @@ export default function DirectChatScreen() {
                 >
                   {peerName}
                 </Text>
-                <BadgeCheck size={14} color="#E11D48" fill="#FFF0F3" />
+                {peerArtist?.is_verified && (
+                  <BadgeCheck size={14} color="#E11D48" fill="#FFF0F3" />
+                )}
               </View>
               <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1]" numberOfLines={1}>
                 {peerSubtitle}
               </Text>
-            </View>
+            </Pressable>
           </View>
 
           <GlassPressable

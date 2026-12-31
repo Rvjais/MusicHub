@@ -51,7 +51,14 @@ export function ArtistCard({ artist, onPress }: ArtistCardProps) {
 
         <View className="absolute top-3.5 left-3.5 right-3.5 flex-row items-center justify-between gap-2">
           <View className="flex-row items-center gap-1.5">
-            {artist.is_sos_available && (
+            {!artist.is_available && (
+              <View className="bg-black/65 px-2.5 py-1 rounded-full">
+                <Text className="text-[11px] font-bold text-white">
+                  {tr('Not available right now')}
+                </Text>
+              </View>
+            )}
+            {artist.is_available && artist.is_sos_available && (
               <View className="bg-[#F04E14] px-2.5 py-1 rounded-full">
                 <Text className="text-[11px] font-bold text-white">{tr('SOS Ready')}</Text>
               </View>

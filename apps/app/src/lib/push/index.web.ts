@@ -15,6 +15,14 @@ const isIphoneBrowser = () =>
 
 let endpoint: string | null = null;
 
+/** What the server knows this browser by, once it is registered. */
+export const getDeviceToken = (): string | null => endpoint;
+
+export const getRegisterError = (): string | null => null;
+
+/** Phones only: a browser's address is read again on every visit. */
+export const onNewDeviceToken = (_changed: () => void) => () => {};
+
 /** Lets people add MehfilAdda to their Home Screen, which iPhones require. */
 export function linkWebManifest(): void {
   if (document.querySelector('link[rel="manifest"]')) return;
@@ -84,6 +92,10 @@ export async function turnOnPush(
   return getPushState();
 }
 
+export async function forgetDevice(): Promise<void> {
+  endpoint = null;
+}
+
 /** Signing out: this browser must stop getting the account's notifications. */
 export async function turnOffPush(supabase: SupabaseClient, _userId: string): Promise<void> {
   if (!endpoint) return;
@@ -107,6 +119,7 @@ export function openNotificationSettings(): void {}
 export interface RingingFix {
   id: string;
   label: string;
+  closedApp?: boolean;
   open: () => void;
 }
 

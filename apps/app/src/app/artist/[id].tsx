@@ -21,7 +21,6 @@ import { InkIcon } from '@/components/InkIcon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Image,
-  Linking,
   Modal,
   Platform,
   Pressable,
@@ -48,7 +47,7 @@ import { getArtistCoverUri } from '@/components/ArtistCard';
 import { CalendarKey, DateField } from '@/components/MonthCalendar';
 import { CompletedEventCard } from '@/components/CompletedEventCard';
 import { PulsingDot, StageReveal } from '@/components/MusicMotion';
-import { InlineReelModal, isDirectVideoUrl } from '@/components/ReelPlayer';
+import { isDirectVideoUrl } from '@/components/ReelPlayer';
 import {
   useShowWale,
   type CreateBookingInput,
@@ -95,11 +94,10 @@ function ArtistDetailContent({
   const theme = useAppTheme();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<ProfileTab>('about');
-  const [bookingModalOpen, setBookingModalOpen] = useState(initialBookingOpen);
+  const isOwnPage = profile?.id === artist.artist_id;
+  const takesBookings = artist.is_available && profile?.role !== 'artist';
+  const [bookingModalOpen, setBookingModalOpen] = useState(initialBookingOpen && takesBookings);
   useCoversApp(bookingModalOpen);
-  const [activeReelPreview, setActiveReelPreview] = useState<MediaItem | null>(
-    null
-  );
   const [selectedCity, setSelectedCity] = useState<string>(
     artist.profile?.city || 'Ludhiana'
   );
@@ -148,6 +146,7 @@ function ArtistDetailContent({
   };
 
   const openBookingWithPrice = (price: number) => {
+    if (!artist.is_available) return;
     const allowed = ensureSignedIn();
     if (!allowed) return;
     setOfferPrice(String(price));
@@ -174,13 +173,10 @@ function ArtistDetailContent({
   };
 
   const handleOpenMedia = (media: MediaItem) => {
-    if (media.type === 'video') {
-      if (isDirectVideoUrl(media.url)) {
-        setActiveReelPreview(media);
-      } else {
-        void Linking.openURL(media.url);
-      }
-    }
+    router.push({
+      pathname: '/media/[artistId]',
+      params: { artistId: artist.artist_id, url: media.url },
+    });
   };
 
   const handleSubmitBooking = async () => {
@@ -355,7 +351,7 @@ function ArtistDetailContent({
               </View>
 
               {/* Bottom Left Red SOS Pill (Template 1 Style) */}
-              {artist.is_sos_available && (
+              {artist.is_available && artist.is_sos_available && (
                 <View className="absolute bottom-4 left-4 flex-row items-center gap-1.5 rounded-full bg-[#F04E14] px-3 py-1.5 shadow-sm">
                   <PulsingDot size={7} color="#FFFFFF" />
                   <Text className="text-[11px] font-bold text-white">{tr('SOS Ready')}</Text>
@@ -561,6 +557,8 @@ function ArtistDetailContent({
                           <Pressable
                             key={`${media.url}-${idx}`}
                             onPress={() => handleOpenMedia(media)}
+                            accessibilityRole="button"
+                            accessibilityLabel={media.type === 'image' ? tr('Open photo') : tr('Play Reel')}
                             className={`relative rounded-2xl overflow-hidden bg-[#1C1418] dark:bg-[#43393E] border border-[#ECE3E6] dark:border-white/10 ${
                               media.type === 'video' ? 'w-32 h-52' : 'w-44 h-52'
                             }`}
@@ -640,8 +638,11 @@ function ArtistDetailContent({
                   <View>
                     {(artist.media_urls || []).map((media, idx) =>
                       media.type === 'image' ? (
-                        <View
+                        <Pressable
                           key={`${media.url}-${idx}`}
+                          onPress={() => handleOpenMedia(media)}
+                          accessibilityRole="button"
+                          accessibilityLabel={tr('Open photo')}
                           className="mb-3.5 rounded-2xl overflow-hidden border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] p-2"
                         >
                           <Image
@@ -654,7 +655,7 @@ function ArtistDetailContent({
                               {tr(media.title)}
                             </Text>
                           ) : null}
-                        </View>
+                        </Pressable>
                       ) : (
                         <Pressable
                           key={`${media.url}-${idx}`}
@@ -818,42 +819,41 @@ function ArtistDetailContent({
       </ScrollView>
 
       {/* Bottom Dual Pill Bar matching Template 1 (Charcoal + Royal Blue) */}
-      <View
-        className="border-t border-white/60 dark:border-white/10 bg-white/70 dark:bg-white/[0.08] px-4 pt-3"
-        style={{ paddingBottom: Math.max(insets.bottom + 6, 12) }}
-      >
+      {!isOwnPage && (
         <View
-          className="w-full self-center flex-row items-center gap-3"
-          style={{ maxWidth: CONTENT_MAX_WIDTH }}
+          className="border-t border-white/60 dark:border-white/10 bg-white/70 dark:bg-white/[0.08] px-4 pt-3"
+          style={{ paddingBottom: Math.max(insets.bottom + 6, 12) }}
         >
-          <GlassPressable
-            onPress={() => handleMessageArtist()}
-            className="flex-1 flex-row items-center justify-center gap-2 rounded-full bg-[#1A1417] py-3.5 active:opacity-85"
+          {!artist.is_available && (
+            <Text className="mb-2.5 text-center text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
+              {tr('{0} is not taking bookings right now.', artist.stage_name)}
+            </Text>
+          )}
+          <View
+            className="w-full self-center flex-row items-center gap-3"
+            style={{ maxWidth: CONTENT_MAX_WIDTH }}
           >
-            <MessageSquare size={16} color="#FFFFFF" />
-            <Text className="text-xs font-bold text-white">{tr('Message')}</Text>
-          </GlassPressable>
+            <GlassPressable
+              onPress={() => handleMessageArtist()}
+              className="flex-1 flex-row items-center justify-center gap-2 rounded-full bg-[#1A1417] py-3.5 active:opacity-85"
+            >
+              <MessageSquare size={16} color="#FFFFFF" />
+              <Text className="text-xs font-bold text-white">{tr('Message')}</Text>
+            </GlassPressable>
 
-          <GlassPressable
-            onPress={() => openBookingWithPrice(artist.base_charge)}
-            className="flex-1 flex-row items-center justify-center gap-2 rounded-full bg-[#E11D48] py-3.5 active:opacity-90"
-            style={shadow.brand}
-          >
-            <Zap size={15} color="#FFFFFF" fill="#FFFFFF" />
-            <Text className="text-xs font-bold text-white">{tr('Instant Book')}</Text>
-          </GlassPressable>
+            {takesBookings && (
+              <GlassPressable
+                onPress={() => openBookingWithPrice(artist.base_charge)}
+                className="flex-1 flex-row items-center justify-center gap-2 rounded-full bg-[#E11D48] py-3.5 active:opacity-90"
+                style={shadow.brand}
+              >
+                <Zap size={15} color="#FFFFFF" fill="#FFFFFF" />
+                <Text className="text-xs font-bold text-white">{tr('Instant Book')}</Text>
+              </GlassPressable>
+            )}
+          </View>
         </View>
-      </View>
-
-      {/* In-App Stage Reel Preview Modal */}
-      <InlineReelModal
-        visible={Boolean(activeReelPreview)}
-        videoUrl={activeReelPreview?.url ?? null}
-        title={
-          tr(activeReelPreview?.title || tr('{0} · Stage Reel', artist.stage_name))
-        }
-        onClose={() => setActiveReelPreview(null)}
-      />
+      )}
 
       {/* Booking Modal */}
       <Modal

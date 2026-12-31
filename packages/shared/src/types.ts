@@ -57,7 +57,10 @@ export interface ArtistPortfolio {
   event_types: string[];
   cities_covered: string[];
   media_urls: MediaItem[];
+  /** Takes new bookings. Doesn't affect their reels. */
   is_available: boolean;
+  /** Missing until migration 0012 has run. */
+  show_reels?: boolean;
   is_sos_available: boolean;
   is_verified: boolean;
   rating_avg: number;
@@ -140,6 +143,25 @@ export interface Message {
   booking_id: string | null;
   content: string;
   is_read: boolean;
+  created_at: string;
+}
+
+/** Likes, comments and saves of one reel or photo. */
+export interface MediaStats {
+  likes: number;
+  comments: number;
+  /** By the person using the app. */
+  liked: boolean;
+  saved: boolean;
+}
+
+export interface MediaComment {
+  id: string;
+  user_id: string;
+  role: UserRole;
+  name: string;
+  avatar_url: string | null;
+  content: string;
   created_at: string;
 }
 

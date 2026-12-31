@@ -13,12 +13,45 @@ import type { PushState } from './types';
 export type { PushState } from './types';
 
 let deviceToken: string | null = null;
+let registerError: string | null = null;
+
+/** What the server knows this phone by, once it is registered. */
+export const getDeviceToken = (): string | null => deviceToken;
+
+/** Why registering this phone failed, in the phone's own words. */
+export const getRegisterError = (): string | null => registerError;
 
 export async function getPushState(): Promise<PushState> {
   const { status, canAskAgain } = await Notifications.getPermissionsAsync();
   if (status === 'granted') return deviceToken ? 'on' : 'open-only';
   return canAskAgain ? 'ask' : 'blocked';
 }
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+/** Google is sometimes not reachable just after the app starts, so try again. */
+async function registerPhone(supabase: SupabaseClient): Promise<void> {
+  for (const pause of [0, 2000, 6000]) {
+    if (pause) await wait(pause);
+    try {
+      const { data } = await Notifications.getDevicePushTokenAsync();
+      const { error } = await supabase.rpc('register_push_device', {
+        p_kind: 'fcm',
+        p_token: String(data),
+      });
+      if (!error) {
+        deviceToken = String(data);
+        registerError = null;
+        return;
+      }
+      registerError = error.message;
+    } catch (err) {
+      registerError = err instanceof Error ? err.message : String(err);
+    }
+  }
+}
+
+let registering: Promise<void> | null = null;
 
 /** Registers this phone. Only shows Android's question when `ask` is set. */
 export async function turnOnPush(
@@ -37,18 +70,10 @@ export async function turnOnPush(
 
   if (Platform.OS === 'android') {
     await Notifications.registerTaskAsync(CALL_PUSH_TASK).catch(() => null);
-    try {
-      const { data } = await Notifications.getDevicePushTokenAsync();
-      if (typeof data === 'string') {
-        const { error } = await supabase.rpc('register_push_device', {
-          p_kind: 'fcm',
-          p_token: data,
-        });
-        if (!error) deviceToken = data;
-      }
-    } catch {
-      // This build has no Firebase file yet.
-    }
+    registering ??= registerPhone(supabase).finally(() => {
+      registering = null;
+    });
+    await registering;
   }
 
   // Keeps SOS alerts working on a server that hasn't been updated yet.
@@ -64,6 +89,12 @@ export async function turnOnPush(
   return getPushState();
 }
 
+/** Google says this phone's address is dead: the next registration gets a new one. */
+export async function forgetDevice(): Promise<void> {
+  deviceToken = null;
+  await Notifications.unregisterForNotificationsAsync().catch(() => {});
+}
+
 /** Signing out: this phone must stop getting the account's notifications. */
 export async function turnOffPush(supabase: SupabaseClient, userId: string): Promise<void> {
   if (deviceToken) {
@@ -74,6 +105,14 @@ export async function turnOffPush(supabase: SupabaseClient, userId: string): Pro
     .from('profiles')
     .update({ expo_push_token: null, fcm_token: null })
     .eq('id', userId);
+}
+
+/** Google sometimes gives a phone a new address; the old one then stops working. */
+export function onNewDeviceToken(changed: () => void): () => void {
+  const listener = Notifications.addPushTokenListener(({ data }) => {
+    if (deviceToken && String(data) !== deviceToken) changed();
+  });
+  return () => listener.remove();
 }
 
 /** Notification taps, including the one that opened the app. */
@@ -119,6 +158,8 @@ export function openNotificationSettings(): void {
 export interface RingingFix {
   id: string;
   label: string;
+  /** Needed for every notification, not only calls. */
+  closedApp?: boolean;
   open: () => void;
 }
 
@@ -140,15 +181,17 @@ export async function getRingingFixes(): Promise<RingingFix[]> {
   if (await notify.isBatteryOptimizationEnabled()) {
     fixes.push({
       id: 'battery',
-      label: "Don't let battery saver block calls",
-      open: () => void notify.openBatteryOptimizationSettings(),
+      label: "Don't let battery saver block notifications",
+      closedApp: true,
+      open: () => void notify.openBatteryOptimizationSettings().catch(openNotificationSettings),
     });
   }
   if ((await notify.getPowerManagerInfo()).activity) {
     fixes.push({
       id: 'autostart',
       label: 'Allow MehfilAdda to start in the background',
-      open: () => void notify.openPowerManagerSettings(),
+      closedApp: true,
+      open: () => void notify.openPowerManagerSettings().catch(openNotificationSettings),
     });
   }
   return fixes;

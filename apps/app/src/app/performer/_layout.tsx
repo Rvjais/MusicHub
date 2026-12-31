@@ -2,6 +2,7 @@ import { Redirect, Tabs } from 'expo-router';
 import {
   Briefcase,
   CalendarDays,
+  Clapperboard,
   MessageSquare,
   Home,
   UserCircle,
@@ -52,6 +53,15 @@ export default function ArtistTabsLayout() {
           tabBarBadge: openSosCount > 0 ? openSosCount : undefined,
           tabBarIcon: ({ color, size }) => (
             <Home size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="reels"
+        options={{
+          title: 'Reels',
+          tabBarIcon: ({ color, size }) => (
+            <Clapperboard size={size} color={color} />
           ),
         }}
       />

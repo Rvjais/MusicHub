@@ -2,21 +2,24 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { VideoView, useVideoPlayer, type VideoPlayer } from 'expo-video';
 import {
   BadgeCheck,
+  Bookmark,
   CalendarCheck,
   ChevronDown,
   ChevronUp,
   ExternalLink,
   Heart,
   MapPin,
+  MessageCircle,
   MessageSquare,
   Pause,
   Play,
+  Share2,
   UserRound,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Image,
   Linking,
@@ -31,10 +34,12 @@ import {
   getInitials,
   type ArtistListing,
   type MediaItem,
+  type MediaStats,
 } from '@showwale/shared';
 import { useCoversApp } from '@/lib/calls/covering';
 import { GlassPressable } from '@/components/glass';
 import { tr } from '@/lib/i18n';
+import { mediaKey } from '@/lib/media';
 
 export interface ArtistReelItem {
   id: string;
@@ -56,30 +61,36 @@ export function isDirectVideoUrl(url: string): boolean {
   );
 }
 
+/** An artist's reels, or everything in the gallery with `photos`. */
+export function artistMediaItems(artist: ArtistListing, photos: boolean): ArtistReelItem[] {
+  const items = new Map<string, ArtistReelItem>();
+  for (const media of artist.media_urls || []) {
+    if (media.type !== 'video' && !photos) continue;
+    const id = mediaKey({ artistId: artist.artist_id, url: media.url });
+    if (items.has(id)) continue;
+    items.set(id, {
+      id,
+      artist,
+      media,
+      isDirectVideo: media.type === 'video' && isDirectVideoUrl(media.url),
+    });
+  }
+  return [...items.values()];
+}
+
+/** The reels feed: every artist who hasn't turned their reels off. */
 export function extractArtistReels(
   artists: ArtistListing[],
   categoryFilter = 'All'
 ): ArtistReelItem[] {
-  const items: ArtistReelItem[] = [];
-  for (const artist of artists) {
-    if (!artist.is_available) continue;
-    if (
-      categoryFilter !== 'All' &&
-      artist.category.toLowerCase() !== categoryFilter.toLowerCase()
-    ) {
-      continue;
-    }
-    const videos = (artist.media_urls || []).filter((m) => m.type === 'video');
-    videos.forEach((media, idx) => {
-      items.push({
-        id: `${artist.artist_id}-reel-${idx}-${media.url}`,
-        artist,
-        media,
-        isDirectVideo: isDirectVideoUrl(media.url),
-      });
-    });
-  }
-  return items;
+  return artists
+    .filter(
+      (artist) =>
+        artist.show_reels !== false &&
+        (categoryFilter === 'All' ||
+          artist.category.toLowerCase() === categoryFilter.toLowerCase())
+    )
+    .flatMap((artist) => artistMediaItems(artist, false));
 }
 
 // On web, expo-video calls HTMLVideoElement.play() without handling the
@@ -117,16 +128,67 @@ function syncVideoPlayback(
   }
 }
 
+const DOUBLE_TAP_MS = 280;
+
+function RailButton({
+  icon: Icon,
+  label,
+  name,
+  on,
+  onColor = '#E11D48',
+  onPress,
+}: {
+  icon: typeof Heart;
+  /** Shown under the button. */
+  label: string;
+  /** Read out by screen readers. */
+  name: string;
+  on?: boolean;
+  onColor?: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={name}
+      accessibilityState={{ selected: Boolean(on) }}
+      className="items-center active:opacity-75"
+      style={{ width: 52 }}
+    >
+      <View
+        className="h-11 w-11 rounded-full border items-center justify-center"
+        style={{
+          backgroundColor: on ? onColor : 'rgba(0,0,0,0.42)',
+          borderColor: on ? onColor : 'rgba(255,255,255,0.25)',
+        }}
+      >
+        <Icon size={19} color="#FFFFFF" fill={on ? '#FFFFFF' : 'transparent'} />
+      </View>
+      <Text className="text-[11px] font-bold text-white mt-1" numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+const shortCount = (count: number) =>
+  count < 1000 ? String(count) : `${(count / 1000).toFixed(1).replace(/\.0$/, '')}K`;
+
+/** One full-screen reel or photo with everything people can do with it. */
 export function ReelVideoCard({
   reel,
   height,
   isActive,
   muted,
-  isSaved = false,
+  stats,
   hasPrev,
   hasNext,
   onToggleMute,
-  onToggleSave,
+  onLike,
+  onComment,
+  onSave,
+  onShare,
   onOpenProfile,
   onBookNow,
   onChat,
@@ -137,19 +199,27 @@ export function ReelVideoCard({
   height: number;
   isActive: boolean;
   muted: boolean;
-  isSaved?: boolean;
+  stats: MediaStats;
   hasPrev: boolean;
   hasNext: boolean;
   onToggleMute: () => void;
-  onToggleSave?: () => void;
+  onLike: () => void;
+  onComment: () => void;
+  onSave: () => void;
+  onShare: () => void;
   onOpenProfile: () => void;
-  onBookNow: () => void;
-  onChat: () => void;
+  /** Left out for people who can't book. */
+  onBookNow?: () => void;
+  /** Left out on someone's own reel. */
+  onChat?: () => void;
   onPrev: () => void;
   onNext: () => void;
 }) {
   const [manuallyPaused, setManuallyPaused] = useState(false);
   const [firstFrameReady, setFirstFrameReady] = useState(false);
+  const lastTap = useRef(0);
+  const isPhoto = reel.media.type === 'image';
+  const small = height < 560;
 
   const player = useVideoPlayer(
     isActive && reel.isDirectVideo ? reel.media.url : null,
@@ -164,19 +234,34 @@ export function ReelVideoCard({
     syncVideoPlayback(player, muted, isActive && !manuallyPaused);
   }, [player, isActive, muted, manuallyPaused]);
 
-  const posterUri =
-    reel.media.thumbnail_url ||
-    reel.artist.media_urls?.find((m) => m.type === 'image')?.url ||
-    reel.artist.profile?.avatar_url;
+  const posterUri = isPhoto
+    ? reel.media.url
+    : reel.media.thumbnail_url ||
+      reel.artist.media_urls?.find((m) => m.type === 'image')?.url ||
+      reel.artist.profile?.avatar_url;
 
   const avatarUri = reel.artist.profile?.avatar_url;
 
   const handleTogglePlay = () => {
+    if (isPhoto) return;
     if (!reel.isDirectVideo) {
       void Linking.openURL(reel.media.url);
       return;
     }
     setManuallyPaused((prev) => !prev);
+  };
+
+  /** One tap pauses or plays, two quick ones like it. */
+  const handleTap = () => {
+    const now = Date.now();
+    const second = now - lastTap.current < DOUBLE_TAP_MS;
+    lastTap.current = second ? 0 : now;
+    if (second && (isPhoto || reel.isDirectVideo)) {
+      if (!isPhoto) setManuallyPaused((prev) => !prev);
+      if (!stats.liked) onLike();
+      return;
+    }
+    handleTogglePlay();
   };
 
   return (
@@ -196,12 +281,12 @@ export function ReelVideoCard({
         />
       ) : null}
 
-      {/* Poster layer while buffering or inactive */}
+      {/* The photo itself, or a poster while a video is loading or inactive */}
       {(!firstFrameReady || !isActive || !reel.isDirectVideo) && posterUri ? (
         <Image
           source={{ uri: posterUri }}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-          resizeMode="cover"
+          resizeMode={isPhoto ? 'contain' : 'cover'}
         />
       ) : null}
 
@@ -219,12 +304,12 @@ export function ReelVideoCard({
         pointerEvents="none"
       />
 
-      {/* Tap to Pause / Play center surface */}
       <Pressable
-        onPress={handleTogglePlay}
+        onPress={handleTap}
+        accessibilityLabel={isPhoto ? tr('Photo') : tr('Pause or play')}
         className="absolute inset-0 items-center justify-center"
       >
-        {(manuallyPaused || !reel.isDirectVideo) && (
+        {!isPhoto && (manuallyPaused || !reel.isDirectVideo) && (
           <View className="h-16 w-16 rounded-full bg-white/90 items-center justify-center shadow-lg">
             {reel.isDirectVideo ? (
               <Play size={26} color="#1C1418" fill="#1C1418" />
@@ -235,11 +320,13 @@ export function ReelVideoCard({
         )}
       </Pressable>
 
-      {/* Top Right Quick Controls */}
-      <View className="absolute top-16 right-4 items-end gap-2.5">
-        {reel.isDirectVideo && (
+      {/* Sound and play */}
+      {reel.isDirectVideo && (
+        <View className="absolute top-16 right-4 items-end gap-2.5">
           <Pressable
             onPress={onToggleMute}
+            accessibilityRole="button"
+            accessibilityLabel={muted ? tr('Turn sound on') : tr('Turn sound off')}
             className={`h-10 rounded-full bg-black/55 border border-white/25 items-center justify-center flex-row gap-1.5 ${
               muted ? 'px-3' : 'w-10'
             }`}
@@ -253,32 +340,99 @@ export function ReelVideoCard({
               <Volume2 size={18} color="#FFFFFF" />
             )}
           </Pressable>
+
+          {!small && (
+            <Pressable
+              onPress={handleTogglePlay}
+              accessibilityRole="button"
+              accessibilityLabel={manuallyPaused ? tr('Play') : tr('Pause')}
+              className="h-10 w-10 rounded-full bg-black/50 border border-white/20 items-center justify-center"
+            >
+              {manuallyPaused ? (
+                <Play size={16} color="#FFFFFF" fill="#FFFFFF" />
+              ) : (
+                <Pause size={16} color="#FFFFFF" />
+              )}
+            </Pressable>
+          )}
+        </View>
+      )}
+
+      {/* Like, comment, save, share, chat */}
+      <View className="absolute right-2.5 bottom-5 items-center gap-3">
+        <RailButton
+          icon={Heart}
+          label={stats.likes > 0 ? shortCount(stats.likes) : tr('Like')}
+          name={stats.liked ? tr('Remove like') : tr('Like')}
+          on={stats.liked}
+          onPress={onLike}
+        />
+        <RailButton
+          icon={MessageCircle}
+          label={stats.comments > 0 ? shortCount(stats.comments) : tr('Comment')}
+          name={tr('Comments')}
+          onPress={onComment}
+        />
+        <RailButton
+          icon={Bookmark}
+          label={stats.saved ? tr('Saved') : tr('Save')}
+          name={stats.saved ? tr('Remove from saved') : tr('Save')}
+          on={stats.saved}
+          onColor="#F04E14"
+          onPress={onSave}
+        />
+        <RailButton icon={Share2} label={tr('Share')} name={tr('Share')} onPress={onShare} />
+        {onChat && (
+          <RailButton
+            icon={MessageSquare}
+            label={tr('Chat')}
+            name={tr('Chat with {0}', reel.artist.stage_name)}
+            onPress={onChat}
+          />
         )}
 
-        <Pressable
-          onPress={handleTogglePlay}
-          className="h-10 w-10 rounded-full bg-black/50 border border-white/20 items-center justify-center"
-        >
-          {manuallyPaused ? (
-            <Play size={16} color="#FFFFFF" fill="#FFFFFF" />
-          ) : (
-            <Pause size={16} color="#FFFFFF" />
-          )}
-        </Pressable>
+        {/* A mouse can't swipe; phones and short screens don't need these. */}
+        {Platform.OS === 'web' && !small && (hasPrev || hasNext) && (
+          <View className="gap-1.5">
+            {(
+              [
+                [ChevronUp, hasPrev, onPrev, tr('Previous')],
+                [ChevronDown, hasNext, onNext, tr('Next')],
+              ] as const
+            ).map(([Icon, enabled, onPress, name]) => (
+              <Pressable
+                key={name}
+                disabled={!enabled}
+                onPress={onPress}
+                accessibilityRole="button"
+                accessibilityLabel={name}
+                className={`h-9 w-9 rounded-full border border-white/25 items-center justify-center ${
+                  enabled ? 'bg-black/55' : 'bg-black/20 opacity-40'
+                }`}
+              >
+                <Icon size={17} color="#FFFFFF" />
+              </Pressable>
+            ))}
+          </View>
+        )}
       </View>
 
-      {/* Right Action Rail (Profile, Save, Chat, Step Navigation) */}
-      <View className="absolute right-3.5 bottom-28 items-center gap-3.5">
-        <Pressable onPress={onOpenProfile} className="items-center">
+      {/* Bottom Artist Profile & Booking Action Bar */}
+      <View className="absolute left-4 bottom-5" style={{ right: 72 }}>
+        <Pressable
+          onPress={onOpenProfile}
+          accessibilityRole="button"
+          accessibilityLabel={tr('Open profile of {0}', reel.artist.stage_name)}
+          className="flex-row items-center gap-2.5 mb-2 active:opacity-80"
+        >
           <View
-            className="h-11 w-11 rounded-full border-2 border-white overflow-hidden bg-stone-800 items-center justify-center"
-            style={{ width: 44, height: 44, borderRadius: 22, overflow: 'hidden', flexShrink: 0 }}
+            className="border-2 border-white bg-stone-800 items-center justify-center"
+            style={{ width: 40, height: 40, borderRadius: 20, overflow: 'hidden', flexShrink: 0 }}
           >
             {avatarUri ? (
               <Image
                 source={{ uri: avatarUri }}
-                className="w-full h-full"
-                style={{ width: 44, height: 44 }}
+                style={{ width: 40, height: 40 }}
                 resizeMode="cover"
               />
             ) : (
@@ -287,69 +441,8 @@ export function ReelVideoCard({
               </Text>
             )}
           </View>
-          <View className="bg-[#E11D48] rounded-full px-1.5 py-0.5 -mt-2 border border-white">
-            <Text className="text-[9px] font-extrabold text-white">{tr('VIEW')}</Text>
-          </View>
-        </Pressable>
-
-        {onToggleSave && (
-          <Pressable onPress={onToggleSave} className="items-center">
-            <View
-              className={`h-11 w-11 rounded-full border items-center justify-center ${
-                isSaved
-                  ? 'bg-[#F04E14] border-[#F04E14]'
-                  : 'bg-white/20 border-white/25'
-              }`}
-            >
-              <Heart
-                size={18}
-                color="#FFFFFF"
-                fill={isSaved ? '#FFFFFF' : 'transparent'}
-              />
-            </View>
-            <Text className="text-[10px] font-semibold text-white mt-1">
-              {isSaved ? tr('Saved') : tr('Save')}
-            </Text>
-          </Pressable>
-        )}
-
-        <Pressable onPress={onChat} className="items-center">
-          <View className="h-11 w-11 rounded-full bg-white/20 border border-white/25 items-center justify-center">
-            <MessageSquare size={18} color="#FFFFFF" />
-          </View>
-          <Text className="text-[10px] font-semibold text-white mt-1">{tr('Chat')}</Text>
-        </Pressable>
-
-        <View className="gap-1.5 mt-1">
-          <Pressable
-            disabled={!hasPrev}
-            onPress={onPrev}
-            className={`h-9 w-9 rounded-full border border-white/25 items-center justify-center ${
-              hasPrev ? 'bg-black/55' : 'bg-black/20 opacity-40'
-            }`}
-          >
-            <ChevronUp size={17} color="#FFFFFF" />
-          </Pressable>
-          <Pressable
-            disabled={!hasNext}
-            onPress={onNext}
-            className={`h-9 w-9 rounded-full border border-white/25 items-center justify-center ${
-              hasNext ? 'bg-black/55' : 'bg-black/20 opacity-40'
-            }`}
-          >
-            <ChevronDown size={17} color="#FFFFFF" />
-          </Pressable>
-        </View>
-      </View>
-
-      {/* Bottom Artist Profile & Booking Action Bar */}
-      <View className="absolute left-4 right-16 bottom-5">
-        <Pressable
-          onPress={onOpenProfile}
-          className="flex-row items-center gap-2 mb-1.5"
-        >
           <Text
-            className="font-display text-lg font-extrabold text-white"
+            className="shrink font-display text-lg font-extrabold text-white"
             numberOfLines={1}
           >
             {reel.artist.stage_name}
@@ -376,6 +469,13 @@ export function ReelVideoCard({
               {tr('{0} base', formatINR(reel.artist.base_charge))}
             </Text>
           </View>
+          {!reel.artist.is_available && (
+            <View className="rounded-full bg-black/60 border border-white/25 px-2.5 py-0.5">
+              <Text className="text-[11px] font-bold text-white">
+                {tr('Not available right now')}
+              </Text>
+            </View>
+          )}
         </View>
 
         {reel.media.title ? (
@@ -384,7 +484,7 @@ export function ReelVideoCard({
           </Text>
         ) : null}
 
-        <View className="flex-row items-center gap-2.5">
+        <View className="flex-row flex-wrap items-center gap-2.5">
           <Pressable
             onPress={onOpenProfile}
             className="flex-row items-center gap-1.5 rounded-full bg-white px-4 py-2.5 active:opacity-85"
@@ -393,13 +493,15 @@ export function ReelVideoCard({
             <Text className="text-xs font-bold text-[#1C1418]">{tr('View Profile')}</Text>
           </Pressable>
 
-          <GlassPressable
-            onPress={onBookNow}
-            className="flex-row items-center gap-1.5 rounded-full bg-[#E11D48] px-4 py-2.5 active:opacity-90"
-          >
-            <CalendarCheck size={14} color="#FFFFFF" />
-            <Text className="text-xs font-bold text-white">{tr('Book Artist')}</Text>
-          </GlassPressable>
+          {onBookNow && reel.artist.is_available && (
+            <GlassPressable
+              onPress={onBookNow}
+              className="flex-row items-center gap-1.5 rounded-full bg-[#E11D48] px-4 py-2.5 active:opacity-90"
+            >
+              <CalendarCheck size={14} color="#FFFFFF" />
+              <Text className="text-xs font-bold text-white">{tr('Book Artist')}</Text>
+            </GlassPressable>
+          )}
         </View>
       </View>
     </View>

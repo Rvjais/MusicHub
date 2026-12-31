@@ -83,6 +83,8 @@ export default function RootLayout() {
                 <Stack.Screen name="manager" />
                 <Stack.Screen name="performer" />
                 <Stack.Screen name="artist/[id]" />
+                <Stack.Screen name="media/[artistId]" />
+                <Stack.Screen name="manager-profile/[id]" />
                 <Stack.Screen name="chat/[peerId]" />
                 <Stack.Screen name="review-artists" />
               </Stack>

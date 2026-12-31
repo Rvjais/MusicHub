@@ -138,7 +138,27 @@ export function fcmBody(token: string, msg: PushMessage) {
   };
 }
 
-async function sendFcm(account: ServiceAccount, device: PushDevice, msg: PushMessage) {
+/** Why a notification couldn't be sent, for the logs and the test in the app. */
+export type PushProblem = 'no_key' | 'bad_key' | 'other_project' | 'gone' | 'refused';
+
+function readAccount(): { account: ServiceAccount | null; problem?: PushProblem } {
+  const raw = Deno.env.get('FIREBASE_SERVICE_ACCOUNT');
+  if (!raw) return { account: null, problem: 'no_key' };
+  try {
+    const account = JSON.parse(raw) as ServiceAccount;
+    if (account.project_id && account.client_email && account.private_key) return { account };
+  } catch {
+    // Not the file's contents.
+  }
+  return { account: null, problem: 'bad_key' };
+}
+
+async function sendFcm(
+  account: ServiceAccount,
+  device: PushDevice,
+  msg: PushMessage,
+  onlyCheck = false
+): Promise<{ ok: boolean; gone: boolean; problem?: PushProblem; detail?: string }> {
   const res = await fetch(
     `https://fcm.googleapis.com/v1/projects/${account.project_id}/messages:send`,
     {
@@ -147,11 +167,21 @@ async function sendFcm(account: ServiceAccount, device: PushDevice, msg: PushMes
         Authorization: `Bearer ${await getGoogleToken(account)}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(fcmBody(device.token, msg)),
+      body: JSON.stringify({ ...fcmBody(device.token, msg), validate_only: onlyCheck }),
     }
   );
   const text = await res.text();
-  return { ok: res.ok, gone: res.status === 404 || text.includes('UNREGISTERED') };
+  if (res.ok) return { ok: true, gone: false };
+  const code = text.match(/"errorCode":\s*"(\w+)"/)?.[1] ?? text.match(/"status":\s*"(\w+)"/)?.[1];
+  // UNREGISTERED: the app was removed. Any other 404 is a setup mistake, and
+  // must not make the server forget the phone.
+  const gone = code === 'UNREGISTERED';
+  return {
+    ok: false,
+    gone,
+    problem: gone ? 'gone' : code === 'SENDER_ID_MISMATCH' ? 'other_project' : 'refused',
+    detail: `${res.status} ${code ?? ''}`.trim(),
+  };
 }
 
 // --- Browsers: Web Push (RFC 8291 encryption, RFC 8292 VAPID) -----------------
@@ -284,8 +314,7 @@ export async function sendToDevices(
   devices: PushDevice[],
   msg: PushMessage
 ): Promise<{ sent: number; reached: string[]; gone: string[] }> {
-  const rawAccount = Deno.env.get('FIREBASE_SERVICE_ACCOUNT');
-  const account = rawAccount ? (JSON.parse(rawAccount) as ServiceAccount) : null;
+  const { account, problem } = readAccount();
   const publicKey = Deno.env.get('VAPID_PUBLIC_KEY');
   const privateKey = Deno.env.get('VAPID_PRIVATE_KEY');
   const subject = Deno.env.get('VAPID_SUBJECT') ?? Deno.env.get('SUPABASE_URL') ?? '';
@@ -294,19 +323,21 @@ export async function sendToDevices(
   const gone: string[] = [];
   // Once up front, so a large batch doesn't sign in to Google many times over.
   // If it fails, browsers must still get theirs; phones report it one by one.
-  if (account && devices.some((d) => d.kind === 'fcm')) {
-    await getGoogleToken(account).catch(() => {});
+  if (devices.some((d) => d.kind === 'fcm')) {
+    if (account) await getGoogleToken(account).catch(() => {});
+    else console.error('phones skipped: FIREBASE_SERVICE_ACCOUNT', problem);
   }
 
   const send = async (device: PushDevice) => {
     try {
-      let result = { ok: false, gone: false };
+      let result: { ok: boolean; gone: boolean; detail?: string } = { ok: false, gone: false };
       if (device.kind === 'fcm' && account) result = await sendFcm(account, device, msg);
       if (device.kind === 'web' && publicKey && privateKey) {
         result = await sendWeb({ publicKey, privateKey, subject }, device, msg);
       }
       if (result.ok) reached.push(device.id);
       if (result.gone) gone.push(device.id);
+      if (result.detail && !result.gone) console.error('push refused', device.kind, result.detail);
     } catch (err) {
       console.error('push failed', device.kind, err instanceof Error ? err.message : err);
     }
@@ -315,6 +346,27 @@ export async function sendToDevices(
     await Promise.all(devices.slice(i, i + 100).map(send));
   }
   return { sent: reached.length, reached, gone };
+}
+
+/** Asks Google whether it would deliver to this phone, without sending anything. */
+export async function checkDevice(
+  device: PushDevice,
+  msg: PushMessage
+): Promise<{ problem?: PushProblem; detail?: string }> {
+  if (device.kind === 'web') {
+    return Deno.env.get('VAPID_PUBLIC_KEY') && Deno.env.get('VAPID_PRIVATE_KEY')
+      ? {}
+      : { problem: 'no_key' };
+  }
+  const { account, problem } = readAccount();
+  if (!account) return { problem };
+  try {
+    await getGoogleToken(account);
+  } catch (err) {
+    return { problem: 'bad_key', detail: err instanceof Error ? err.message : undefined };
+  }
+  const result = await sendFcm(account, device, msg, true);
+  return { problem: result.problem, detail: result.detail };
 }
 
 /** Sends to all of one person's devices and forgets the ones that no longer exist. */

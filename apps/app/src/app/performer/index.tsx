@@ -66,6 +66,13 @@ export default function ArtistShowRadarScreen() {
 
   const { isDesktop } = useResponsive();
   const isAvailable = myPortfolio?.is_available ?? true;
+  const showsReels = myPortfolio?.show_reels !== false;
+  const [switchError, setSwitchError] = useState<string | null>(null);
+  const flip = async (field: 'is_available' | 'show_reels', value: boolean) => {
+    setSwitchError(null);
+    const { error } = await toggleAvailability(field, value);
+    if (error) setSwitchError(tr("That didn't work. Please try again."));
+  };
   const statWidth = isDesktop ? '23.5%' : '48.5%';
 
   const reelCount = useMemo(
@@ -368,17 +375,36 @@ export default function ArtistShowRadarScreen() {
                     {tr('Available for Bookings')}
                   </Text>
                   <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-                    {tr('Appear in Event Manager search & Reels feed')}
+                    {tr('Turn off when you are not taking shows. Your reels stay visible.')}
                   </Text>
                 </View>
                 <GlassSwitch
                   value={isAvailable}
-                  onValueChange={(val) =>
-                    void toggleAvailability('is_available', val)
-                  }
+                  onValueChange={(val) => void flip('is_available', val)}
                   label={tr('Available for bookings')}
                 />
               </View>
+
+              <View className="mt-2.5 rounded-2xl bg-white/60 dark:bg-white/[0.07] border border-white/50 dark:border-white/10 px-4 py-3 flex-row items-center justify-between">
+                <View className="flex-1 pr-3">
+                  <Text className="text-sm font-bold text-[#1C1418] dark:text-[#F7F1F3]">
+                    {tr('Show my reels')}
+                  </Text>
+                  <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
+                    {tr('Your reels appear in the Reels feed for everyone.')}
+                  </Text>
+                </View>
+                <GlassSwitch
+                  value={showsReels}
+                  onValueChange={(val) => void flip('show_reels', val)}
+                  label={tr('Show my reels')}
+                />
+              </View>
+              {switchError && (
+                <Text className="mt-2.5 text-xs font-bold text-[#C2390A] dark:text-[#FFAE8C]">
+                  {switchError}
+                </Text>
+              )}
             </View>
           </StageReveal>
 

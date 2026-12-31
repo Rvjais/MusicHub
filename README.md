@@ -41,6 +41,7 @@ ShowWale/
 - **Event Manager Interface:**
   - Discover Punjab artists by city, category, event type, INR budget range, and SOS availability.
   - Artist Profile view with gallery, performance video reels, pricing tiers, reviews, direct chat, and booking request modal.
+  - Reels and photos can be liked, commented on, saved and shared by managers and artists (`media_likes`, `media_comments`, `media_saves`).
   - Bookings tracker (`pending`, `confirmed`, `completed`, `cancelled`) with **Emergency SOS Backup** trigger directly on active events.
   - Emergency SOS Command Center (`/manager/sos`) broadcasting urgent shows via Supabase Realtime + `send-sos-push` Edge Function, which alerts every other account (only artists can accept).
 - **Artist Interface:**

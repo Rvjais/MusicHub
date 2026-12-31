@@ -113,7 +113,7 @@ export const POLICIES: Record<string, Policy> = {
           [
             "Account details: name, email, password (stored in encrypted form), role, city, and a phone number if you choose to add one.",
             "Artist profiles: stage name, category, bio, fees and packages, cities, photos, videos, availability and the days marked as busy.",
-            "Activity: booking requests and their venue, date, fee and notes; SOS alerts; shortlists; reviews; and chat messages.",
+            "Activity: booking requests and their venue, date, fee and notes; SOS alerts; shortlists; reviews; likes, comments and saves on reels and photos; and chat messages.",
             "Verification: if an artist asks for the verified badge, a photo of their ID and a short video of them.",
             "Device token: if you allow notifications, an identifier that lets us send alerts to your phone.",
           ],
@@ -143,6 +143,7 @@ export const POLICIES: Record<string, Policy> = {
             "Signed-in users can see which days an artist is busy or has a show, but not where or for whom.",
             "ID photos and verification videos can be opened only by the artist and by our team members who check them. They are never shown on a profile.",
             "Chat messages are visible to the two people in the chat.",
+            "Comments on reels and photos show your name and picture to signed-in people. Everyone sees how many likes there are, not who liked. Only you see what you saved.",
             "An open SOS alert, including its venue and offer, is visible to artists.",
           ],
           "Our team may look at account content when needed to fix a fault, act on a report or meet a legal duty.",

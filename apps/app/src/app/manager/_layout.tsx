@@ -65,16 +65,6 @@ export default function ManagerTabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="sos"
-        options={{
-          title: 'SOS',
-          tabBarBadge: openSosCount > 0 ? openSosCount : undefined,
-          tabBarIcon: ({ color, size }) => (
-            <Radio size={size} color={color === theme.accentText ? palette.sos : color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="bookings"
         options={{
           title: 'Bookings',
@@ -90,6 +80,16 @@ export default function ManagerTabsLayout() {
           tabBarBadge: unreadMessagesCount > 0 ? unreadMessagesCount : undefined,
           tabBarIcon: ({ color, size }) => (
             <MessageSquare size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="sos"
+        options={{
+          title: 'SOS',
+          tabBarBadge: openSosCount > 0 ? openSosCount : undefined,
+          tabBarIcon: ({ color, size }) => (
+            <Radio size={size} color={color === theme.accentText ? palette.sos : color} />
           ),
         }}
       />

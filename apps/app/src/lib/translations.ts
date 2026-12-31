@@ -47,10 +47,6 @@ export const TRANSLATIONS: Record<string, readonly [punjabi: string, hindi: stri
   ],
   Answer: ['ਚੁੱਕੋ', 'उठाएँ'],
   'Any date': ['ਕੋਈ ਵੀ ਤਾਰੀਖ਼', 'कोई भी तारीख़'],
-  'Appear in Event Manager search & Reels feed': [
-    'ਇਵੈਂਟ ਮੈਨੇਜਰਾਂ ਦੀ ਖੋਜ ਅਤੇ ਰੀਲਾਂ ਵਿੱਚ ਦਿਖੋ',
-    'इवेंट मैनेजरों की खोज और रील्स में दिखें',
-  ],
   Approve: ['ਮਨਜ਼ੂਰ ਕਰੋ', 'मंज़ूर करें'],
   Artist: ['ਕਲਾਕਾਰ', 'कलाकार'],
   'Artist Bio & Technical Rider Summary': [
@@ -336,10 +332,6 @@ export const TRANSLATIONS: Record<string, readonly [punjabi: string, hindi: stri
   'How was the crowd response, punctuality, and stage energy?': [
     'ਲੋਕਾਂ ਨੂੰ ਕਿਵੇਂ ਲੱਗਾ? ਕੀ ਕਲਾਕਾਰ ਸਮੇਂ ਸਿਰ ਆਇਆ?',
     'लोगों को कैसा लगा? क्या कलाकार समय पर आया?',
-  ],
-  "If calls don't ring when the app is closed": [
-    "ਜੇ ਐਪ ਬੰਦ ਹੋਣ 'ਤੇ ਕਾਲ ਦੀ ਘੰਟੀ ਨਹੀਂ ਵੱਜਦੀ",
-    'अगर ऐप बंद होने पर कॉल की घंटी नहीं बजती',
   ],
   'If this account still needs verifying, a new link is on its way.': [
     'ਜੇ ਇਸ ਖਾਤੇ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ ਹੈ, ਤਾਂ ਨਵਾਂ ਲਿੰਕ ਆ ਰਿਹਾ ਹੈ।',
@@ -945,10 +937,6 @@ export const TRANSLATIONS: Record<string, readonly [punjabi: string, hindi: stri
     'यह ब्राउज़र सूचनाएँ नहीं दिखा सकता। MehfilAdda खुला होने पर पॉप-अप फिर भी दिखेंगे।',
   ],
   'Show calls on the lock screen': ["ਲੌਕ ਸਕ੍ਰੀਨ 'ਤੇ ਕਾਲ ਦਿਖਾਓ", 'लॉक स्क्रीन पर कॉल दिखाएँ'],
-  "Don't let battery saver block calls": [
-    'ਬੈਟਰੀ ਸੇਵਰ ਨੂੰ ਕਾਲਾਂ ਰੋਕਣ ਨਾ ਦਿਓ',
-    'बैटरी सेवर को कॉल रोकने न दें',
-  ],
   'Allow MehfilAdda to start in the background': [
     'MehfilAdda ਨੂੰ ਪਿੱਛੇ ਚੱਲਣ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ',
     'MehfilAdda को पीछे चलने की अनुमति दें',
@@ -1170,5 +1158,116 @@ export const TRANSLATIONS: Record<string, readonly [punjabi: string, hindi: stri
   'Cancel your upcoming confirmed bookings before deleting your account': [
     'ਖਾਤਾ ਮਿਟਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਆਪਣੀਆਂ ਪੱਕੀਆਂ ਬੁਕਿੰਗਾਂ ਰੱਦ ਕਰੋ',
     'खाता मिटाने से पहले अपनी पक्की बुकिंग रद्द करें',
+  ],
+  'Open photo': ['ਫੋਟੋ ਖੋਲ੍ਹੋ', 'फोटो खोलें'],
+  '{0} is not taking bookings right now.': [
+    '{0} ਇਸ ਵੇਲੇ ਬੁਕਿੰਗ ਨਹੀਂ ਲੈ ਰਹੇ।',
+    '{0} अभी बुकिंग नहीं ले रहे हैं।',
+  ],
+  'Open profile of {0}': ['{0} ਦੀ ਪ੍ਰੋਫਾਈਲ ਖੋਲ੍ਹੋ', '{0} की प्रोफ़ाइल खोलें'],
+  "This profile couldn't be opened": ['ਇਹ ਪ੍ਰੋਫਾਈਲ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ', 'यह प्रोफ़ाइल नहीं खुल सकी'],
+  'On MehfilAdda since {0}': ['{0} ਤੋਂ MehfilAdda ਉੱਤੇ', '{0} से MehfilAdda पर'],
+  'Shows completed': ['ਪੂਰੇ ਹੋਏ ਸ਼ੋਅ', 'पूरे हुए शो'],
+  'Upcoming shows': ['ਆਉਣ ਵਾਲੇ ਸ਼ੋਅ', 'आने वाले शो'],
+  'Your shows together': ['ਤੁਹਾਡੇ ਇਕੱਠੇ ਸ਼ੋਅ', 'आपके साथ में शो'],
+  'This is no longer here': ['ਇਹ ਹੁਣ ਇੱਥੇ ਨਹੀਂ ਹੈ', 'यह अब यहाँ नहीं है'],
+  "That didn't work. Please try again.": [
+    'ਇਹ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+    'यह नहीं हो सका। कृपया फिर कोशिश करें।',
+  ],
+  'Turn off when you are not taking shows. Your reels stay visible.': [
+    'ਜਦੋਂ ਤੁਸੀਂ ਸ਼ੋਅ ਨਹੀਂ ਲੈ ਰਹੇ ਤਾਂ ਬੰਦ ਕਰੋ। ਤੁਹਾਡੀਆਂ ਰੀਲਾਂ ਦਿਸਦੀਆਂ ਰਹਿਣਗੀਆਂ।',
+    'जब आप शो नहीं ले रहे हों तो बंद करें। आपकी रील दिखती रहेंगी।',
+  ],
+  'Show my reels': ['ਮੇਰੀਆਂ ਰੀਲਾਂ ਦਿਖਾਓ', 'मेरी रील दिखाएँ'],
+  'Your reels appear in the Reels feed for everyone.': [
+    'ਤੁਹਾਡੀਆਂ ਰੀਲਾਂ ਸਭ ਨੂੰ ਰੀਲਾਂ ਵਿੱਚ ਦਿਸਦੀਆਂ ਹਨ।',
+    'आपकी रील सबको रील्स में दिखती हैं।',
+  ],
+  'Not available right now': ['ਇਸ ਵੇਲੇ ਉਪਲਬਧ ਨਹੀਂ', 'अभी उपलब्ध नहीं'],
+  'Close comments': ['ਟਿੱਪਣੀਆਂ ਬੰਦ ਕਰੋ', 'टिप्पणियाँ बंद करें'],
+  'Comments ({0})': ['ਟਿੱਪਣੀਆਂ ({0})', 'टिप्पणियाँ ({0})'],
+  Comments: ['ਟਿੱਪਣੀਆਂ', 'टिप्पणियाँ'],
+  'No comments yet. Write the first one.': [
+    'ਹਾਲੇ ਕੋਈ ਟਿੱਪਣੀ ਨਹੀਂ। ਪਹਿਲੀ ਤੁਸੀਂ ਲਿਖੋ।',
+    'अभी कोई टिप्पणी नहीं। पहली आप लिखें।',
+  ],
+  'Delete comment': ['ਟਿੱਪਣੀ ਮਿਟਾਓ', 'टिप्पणी हटाएँ'],
+  'Write a comment...': ['ਟਿੱਪਣੀ ਲਿਖੋ...', 'टिप्पणी लिखें...'],
+  'Send comment': ['ਟਿੱਪਣੀ ਭੇਜੋ', 'टिप्पणी भेजें'],
+  'One more step': ['ਇੱਕ ਹੋਰ ਕਦਮ', 'एक और कदम'],
+  'Your phone may stop notifications when MehfilAdda is closed. Open these settings and allow MehfilAdda.': [
+    'MehfilAdda ਬੰਦ ਹੋਣ ਉੱਤੇ ਤੁਹਾਡਾ ਫ਼ੋਨ ਸੂਚਨਾਵਾਂ ਰੋਕ ਸਕਦਾ ਹੈ। ਇਹ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ ਅਤੇ MehfilAdda ਨੂੰ ਇਜਾਜ਼ਤ ਦਿਓ।',
+    'MehfilAdda बंद होने पर आपका फ़ोन सूचनाएँ रोक सकता है। ये सेटिंग खोलें और MehfilAdda को अनुमति दें।',
+  ],
+  'Checking...': ['ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ...', 'जाँच हो रही है...'],
+  'Send a test notification': ['ਟੈਸਟ ਸੂਚਨਾ ਭੇਜੋ', 'टेस्ट सूचना भेजें'],
+  'If nothing arrives when the app is closed': [
+    'ਜੇ ਐਪ ਬੰਦ ਹੋਣ ਉੱਤੇ ਕੁਝ ਨਹੀਂ ਆਉਂਦਾ',
+    'अगर ऐप बंद होने पर कुछ नहीं आता',
+  ],
+  Photo: ['ਫੋਟੋ', 'फोटो'],
+  'Pause or play': ['ਰੋਕੋ ਜਾਂ ਚਲਾਓ', 'रोकें या चलाएँ'],
+  'Turn sound on': ['ਆਵਾਜ਼ ਚਾਲੂ ਕਰੋ', 'आवाज़ चालू करें'],
+  'Turn sound off': ['ਆਵਾਜ਼ ਬੰਦ ਕਰੋ', 'आवाज़ बंद करें'],
+  Play: ['ਚਲਾਓ', 'चलाएँ'],
+  Pause: ['ਰੋਕੋ', 'रोकें'],
+  Like: ['ਪਸੰਦ', 'पसंद'],
+  'Remove like': ['ਪਸੰਦ ਹਟਾਓ', 'पसंद हटाएँ'],
+  Comment: ['ਟਿੱਪਣੀ', 'टिप्पणी'],
+  'Remove from saved': ['ਸੰਭਾਲੇ ਵਿੱਚੋਂ ਹਟਾਓ', 'सेव से हटाएँ'],
+  Share: ['ਸਾਂਝਾ ਕਰੋ', 'शेयर करें'],
+  'Chat with {0}': ['{0} ਨਾਲ ਚੈਟ ਕਰੋ', '{0} से चैट करें'],
+  Previous: ['ਪਿਛਲੀ', 'पिछली'],
+  Next: ['ਅਗਲੀ', 'अगली'],
+  'Nothing saved yet': ['ਹਾਲੇ ਕੁਝ ਨਹੀਂ ਸੰਭਾਲਿਆ', 'अभी कुछ सेव नहीं किया'],
+  'Tap Save on a reel or photo to find it here.': [
+    'ਰੀਲ ਜਾਂ ਫੋਟੋ ਉੱਤੇ ਸੰਭਾਲੋ ਦਬਾਓ, ਉਹ ਇੱਥੇ ਮਿਲੇਗੀ।',
+    'रील या फोटो पर सेव दबाएँ, वह यहाँ मिलेगी।',
+  ],
+  "Don't let battery saver block notifications": [
+    'ਬੈਟਰੀ ਸੇਵਰ ਨੂੰ ਸੂਚਨਾਵਾਂ ਨਾ ਰੋਕਣ ਦਿਓ',
+    'बैटरी सेवर को सूचनाएँ न रोकने दें',
+  ],
+  "Comments couldn't be loaded.": ['ਟਿੱਪਣੀਆਂ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀਆਂ।', 'टिप्पणियाँ नहीं खुल सकीं।'],
+  "Your comment wasn't sent. Please try again.": [
+    'ਤੁਹਾਡੀ ਟਿੱਪਣੀ ਨਹੀਂ ਭੇਜੀ ਗਈ। ਕਿਰਪਾ ਕਰਕੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+    'आपकी टिप्पणी नहीं भेजी गई। कृपया फिर कोशिश करें।',
+  ],
+  'You are commenting too fast. Please wait a few minutes.': [
+    'ਤੁਸੀਂ ਬਹੁਤ ਤੇਜ਼ੀ ਨਾਲ ਟਿੱਪਣੀਆਂ ਕਰ ਰਹੇ ਹੋ। ਕਿਰਪਾ ਕਰਕੇ ਕੁਝ ਮਿੰਟ ਰੁਕੋ।',
+    'आप बहुत तेज़ी से टिप्पणी कर रहे हैं। कृपया कुछ मिनट रुकें।',
+  ],
+  'Close MehfilAdda now. A test notification comes in about 10 seconds.': [
+    'ਹੁਣ MehfilAdda ਬੰਦ ਕਰੋ। ਲਗਭਗ 10 ਸਕਿੰਟਾਂ ਵਿੱਚ ਟੈਸਟ ਸੂਚਨਾ ਆਵੇਗੀ।',
+    'अब MehfilAdda बंद करें। लगभग 10 सेकंड में टेस्ट सूचना आएगी।',
+  ],
+  "The server couldn't be reached. Check your internet and try again.": [
+    'ਸਰਵਰ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋਇਆ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਵੇਖੋ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+    'सर्वर से संपर्क नहीं हुआ। अपना इंटरनेट देखें और फिर कोशिश करें।',
+  ],
+  "This device isn't registered yet. Please try again in a minute.": [
+    'ਇਹ ਡਿਵਾਈਸ ਹਾਲੇ ਰਜਿਸਟਰ ਨਹੀਂ ਹੋਈ। ਇੱਕ ਮਿੰਟ ਬਾਅਦ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+    'यह डिवाइस अभी रजिस्टर नहीं हुआ है। एक मिनट बाद फिर कोशिश करें।',
+  ],
+  'This device had an old registration. It is fixed now, please test again.': [
+    'ਇਸ ਡਿਵਾਈਸ ਦੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਪੁਰਾਣੀ ਸੀ। ਹੁਣ ਠੀਕ ਹੈ, ਕਿਰਪਾ ਕਰਕੇ ਫਿਰ ਟੈਸਟ ਕਰੋ।',
+    'इस डिवाइस का रजिस्ट्रेशन पुराना था। अब ठीक है, कृपया फिर टेस्ट करें।',
+  ],
+  "The server can't send notifications yet: its Firebase key is missing.": [
+    'ਸਰਵਰ ਹਾਲੇ ਸੂਚਨਾਵਾਂ ਨਹੀਂ ਭੇਜ ਸਕਦਾ: ਉਸ ਦੀ Firebase ਕੁੰਜੀ ਨਹੀਂ ਹੈ।',
+    'सर्वर अभी सूचनाएँ नहीं भेज सकता: उसकी Firebase कुंजी नहीं है।',
+  ],
+  "The server can't send notifications: its Firebase key is not valid.": [
+    'ਸਰਵਰ ਸੂਚਨਾਵਾਂ ਨਹੀਂ ਭੇਜ ਸਕਦਾ: ਉਸ ਦੀ Firebase ਕੁੰਜੀ ਸਹੀ ਨਹੀਂ ਹੈ।',
+    'सर्वर सूचनाएँ नहीं भेज सकता: उसकी Firebase कुंजी सही नहीं है।',
+  ],
+  'This app and the server belong to different Firebase projects.': [
+    'ਇਹ ਐਪ ਅਤੇ ਸਰਵਰ ਵੱਖ-ਵੱਖ Firebase ਪ੍ਰੋਜੈਕਟਾਂ ਦੇ ਹਨ।',
+    'यह ऐप और सर्वर अलग-अलग Firebase प्रोजेक्ट के हैं।',
+  ],
+  'Google refused to deliver to this device.': [
+    'Google ਨੇ ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਭੇਜਣ ਤੋਂ ਮਨ੍ਹਾ ਕਰ ਦਿੱਤਾ।',
+    'Google ने इस डिवाइस पर भेजने से मना कर दिया।',
   ],
 };

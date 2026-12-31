@@ -4,7 +4,19 @@
 // notification is sent once.
 
 import { reply, serveSignedIn } from '../_shared/http.ts';
-import { sendToPerson, type PushMessage } from '../_shared/push.ts';
+import {
+  checkDevice,
+  sendToDevices,
+  sendToPerson,
+  type PushDevice,
+  type PushMessage,
+} from '../_shared/push.ts';
+
+// Keeps the function alive after it has answered.
+declare const EdgeRuntime: { waitUntil(work: Promise<unknown>): void } | undefined;
+
+/** Long enough to close the app before the test notification arrives. */
+const TEST_DELAY_MS = 10_000;
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -20,6 +32,41 @@ serveSignedIn(async ({ admin, userId, body }) => {
 
   // Browsers need the public key before they can ask for notifications.
   if (event === 'config') return reply({ vapidPublicKey: Deno.env.get('VAPID_PUBLIC_KEY') ?? null });
+
+  // "Send a test notification": says what is wrong, or sends one to this device.
+  if (event === 'test') {
+    const { data: device } = await admin
+      .from('push_devices')
+      .select('id, kind, token, p256dh, auth_secret')
+      .eq('user_id', userId)
+      .eq('token', String(body.token ?? ''))
+      .maybeSingle();
+    if (!device) return reply({ problem: 'not_registered' });
+    const test: PushMessage = {
+      type: 'message',
+      title: 'Notifications are working',
+      body: 'You will hear about messages, bookings and calls even when MehfilAdda is closed.',
+      url: '/',
+      tag: 'test',
+      data: { always: '1' },
+      ttlSeconds: 300,
+    };
+    const { problem, detail } = await checkDevice(device as PushDevice, test);
+    if (problem === 'gone') await admin.from('push_devices').delete().eq('id', device.id);
+    if (problem) return reply({ problem, detail });
+    const { error: tooSoon } = await admin
+      .from('notifications_sent')
+      .insert({ key: `test:${userId}:${Math.floor(Date.now() / 20_000)}` });
+    if (!tooSoon) {
+      const work = new Promise((done) => setTimeout(done, TEST_DELAY_MS)).then(() =>
+        sendToDevices([device as PushDevice], test)
+      );
+      if (typeof EdgeRuntime === 'undefined') void work;
+      else EdgeRuntime.waitUntil(work);
+    }
+    return reply({ seconds: TEST_DELAY_MS / 1000 });
+  }
+
   if (!UUID.test(id)) return reply({ error: 'Bad request' }, 400);
 
   const nameOf = async (person: string): Promise<string> => {
@@ -96,6 +143,24 @@ serveSignedIn(async ({ admin, userId, body }) => {
           },
         };
       }
+    }
+  }
+
+  if (event === 'comment') {
+    const { data: c } = await admin.from('media_comments').select('*').eq('id', id).maybeSingle();
+    if (c && c.user_id === userId && c.artist_id !== userId && isRecent(c.created_at, 5)) {
+      out = {
+        to: c.artist_id,
+        key: `comment:${id}`,
+        message: {
+          type: 'message',
+          title: `${await nameOf(userId)} commented`,
+          body: c.content.length > 140 ? `${c.content.slice(0, 137)}...` : c.content,
+          url: `/media/${c.artist_id}?url=${encodeURIComponent(c.media_url)}&comments=1`,
+          tag: `comment-${id}`,
+          data: { always: '1' },
+        },
+      };
     }
   }
 

@@ -38,7 +38,7 @@ import {
   setServerNotifies,
   subscribeToSosNotificationTaps,
 } from '@/lib/notifications';
-import { getPushState, turnOffPush, turnOnPush, type PushState } from '@/lib/push';
+import { getPushState, onNewDeviceToken, turnOffPush, turnOnPush, type PushState } from '@/lib/push';
 import { tr } from '@/lib/i18n';
 import { markOwnBookingChange, notifyOther } from '@/lib/push/notify';
 import { appWebUrl } from '@/lib/site';
@@ -125,7 +125,7 @@ interface ShowWaleContextValue {
   updateMyProfile: (patch: Partial<Profile>) => Promise<{ error?: string }>;
   saveMyPortfolio: (patch: Partial<ArtistPortfolio>) => Promise<{ error?: string }>;
   toggleAvailability: (
-    field: 'is_available',
+    field: 'is_available' | 'show_reels',
     value: boolean
   ) => Promise<{ error?: string }>;
   uploadProfileAvatar: (
@@ -686,12 +686,20 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     // The permission may have been changed in the phone's settings.
     const listener = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
-      void getPushState().then((next) => {
-        if (mounted) applyPushState(next);
-      });
+      void getPushState()
+        // Allowed but not registered: try again instead of staying that way.
+        .then((next) => (next === 'open-only' ? turnOnPush(supabase, profile.id, false) : next))
+        .then((next) => {
+          if (mounted) applyPushState(next);
+        })
+        .catch(() => {});
+    });
+    const stopTokens = onNewDeviceToken(() => {
+      void turnOnPush(supabase, profile.id, false).catch(() => {});
     });
     return () => {
       mounted = false;
+      stopTokens();
       listener.remove();
     };
   }, [profile?.id, supabase, applyPushState]);
@@ -937,7 +945,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
   );
 
   const toggleAvailability = useCallback(
-    async (field: 'is_available', value: boolean) => {
+    async (field: 'is_available' | 'show_reels', value: boolean) => {
       return saveMyPortfolio({ [field]: value });
     },
     [saveMyPortfolio]
