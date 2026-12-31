@@ -219,7 +219,14 @@ serveSignedIn(async ({ admin, userId, body }) => {
             type: 'call',
             title: `${caller} is calling`,
             body: 'MehfilAdda voice call',
-            ttlSeconds: 40,
+            // A closed browser reports here that it is ringing. This key is public.
+            data: {
+              ...base.data,
+              ack_url: `${Deno.env.get('SUPABASE_URL')}/rest/v1/rpc/call_ringing`,
+              ack_key: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+            },
+            // As long as the caller keeps trying a phone that is offline.
+            ttlSeconds: 60,
           },
         };
       } else if (event === 'call_close' && c.status !== 'ringing' && c.status !== 'ended') {

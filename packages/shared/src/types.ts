@@ -212,6 +212,8 @@ export interface Call {
   status: CallStatus;
   answer_device: string | null;
   created_at: string;
+  /** When the other person's phone began to ring. Missing until migration 0013 has run. */
+  ringing_at?: string | null;
   answered_at: string | null;
   ended_at: string | null;
 }

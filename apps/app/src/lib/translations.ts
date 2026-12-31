@@ -538,10 +538,6 @@ export const TRANSLATIONS: Record<string, readonly [punjabi: string, hindi: stri
   Reel: ['ਰੀਲ', 'रील'],
   'Reel title': ['ਰੀਲ ਦਾ ਨਾਮ', 'रील का नाम'],
   Reels: ['ਰੀਲਾਂ', 'रील्स'],
-  'Reels uploaded here autoplay in Event Manager Reels (max 50 MB video / 10 MB photo).': [
-    'ਇੱਥੇ ਪਾਈਆਂ ਰੀਲਾਂ ਮੈਨੇਜਰਾਂ ਨੂੰ ਆਪਣੇ ਆਪ ਚੱਲਦੀਆਂ ਦਿਖਦੀਆਂ ਹਨ (ਵੀਡੀਓ 50 MB, ਫ਼ੋਟੋ 10 MB ਤੱਕ)।',
-    'यहाँ डाली रील मैनेजरों को अपने आप चलती दिखती हैं (वीडियो 50 MB, फ़ोटो 10 MB तक)।',
-  ],
   'Repeat new password': ['ਨਵਾਂ ਪਾਸਵਰਡ ਦੁਬਾਰਾ ਲਿਖੋ', 'नया पासवर्ड दोबारा लिखें'],
   'Request sent': ['ਬੇਨਤੀ ਭੇਜ ਦਿੱਤੀ', 'अनुरोध भेज दिया'],
   'Required Category': ['ਕਿਹੜਾ ਕਲਾਕਾਰ ਚਾਹੀਦਾ ਹੈ', 'कौन सा कलाकार चाहिए'],
@@ -1117,6 +1113,10 @@ export const TRANSLATIONS: Record<string, readonly [punjabi: string, hindi: stri
     "ਤੁਸੀਂ ਹੋਰ ਫ਼ੋਨ 'ਤੇ ਕਾਲ 'ਤੇ ਹੋ।",
     'आप दूसरे फ़ोन पर कॉल पर हैं।',
   ],
+  "You can't call this artist right now.": [
+    'ਤੁਸੀਂ ਇਸ ਵੇਲੇ ਇਸ ਕਲਾਕਾਰ ਨੂੰ ਕਾਲ ਨਹੀਂ ਕਰ ਸਕਦੇ।',
+    'आप अभी इस कलाकार को कॉल नहीं कर सकते।',
+  ],
   'You can call after you have both sent a message or share a booking.': [
     'ਕਾਲ ਤਾਂ ਹੋ ਸਕਦੀ ਹੈ ਜਦੋਂ ਦੋਵਾਂ ਨੇ ਸੁਨੇਹਾ ਭੇਜਿਆ ਹੋਵੇ ਜਾਂ ਤੁਹਾਡੀ ਆਪਸ ਵਿੱਚ ਬੁਕਿੰਗ ਹੋਵੇ।',
     'कॉल तभी हो सकती है जब दोनों ने संदेश भेजा हो या आपके बीच बुकिंग हो।',
@@ -1269,5 +1269,59 @@ export const TRANSLATIONS: Record<string, readonly [punjabi: string, hindi: stri
   'Google refused to deliver to this device.': [
     'Google ਨੇ ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਭੇਜਣ ਤੋਂ ਮਨ੍ਹਾ ਕਰ ਦਿੱਤਾ।',
     'Google ने इस डिवाइस पर भेजने से मना कर दिया।',
+  ],
+  Artists: ['ਕਲਾਕਾਰ', 'कलाकार'],
+  'Search by name, city or category': ['ਨਾਮ, ਸ਼ਹਿਰ ਜਾਂ ਸ਼੍ਰੇਣੀ ਨਾਲ ਖੋਜੋ', 'नाम, शहर या श्रेणी से खोजें'],
+  'No artists found': ['ਕੋਈ ਕਲਾਕਾਰ ਨਹੀਂ ਮਿਲਿਆ', 'कोई कलाकार नहीं मिला'],
+  'Find other artists': ['ਹੋਰ ਕਲਾਕਾਰ ਲੱਭੋ', 'दूसरे कलाकार खोजें'],
+  'See their profile, chat with them or call them.': [
+    'ਉਨ੍ਹਾਂ ਦੀ ਪ੍ਰੋਫਾਈਲ ਵੇਖੋ, ਚੈਟ ਕਰੋ ਜਾਂ ਕਾਲ ਕਰੋ।',
+    'उनकी प्रोफ़ाइल देखें, चैट करें या कॉल करें।',
+  ],
+  'Your reel is uploaded. Everyone can watch it in Reels now.': [
+    'ਤੁਹਾਡੀ ਰੀਲ ਅੱਪਲੋਡ ਹੋ ਗਈ। ਹੁਣ ਸਭ ਇਸ ਨੂੰ ਰੀਲਾਂ ਵਿੱਚ ਵੇਖ ਸਕਦੇ ਹਨ।',
+    'आपकी रील अपलोड हो गई। अब सब इसे रील्स में देख सकते हैं।',
+  ],
+  'Write a title for your reel first.': ['ਪਹਿਲਾਂ ਆਪਣੀ ਰੀਲ ਦਾ ਸਿਰਲੇਖ ਲਿਖੋ।', 'पहले अपनी रील का शीर्षक लिखें।'],
+  'Reels can be up to 1 minute long and are saved in 720p. Photos can be up to 10 MB.': [
+    'ਰੀਲ ਵੱਧ ਤੋਂ ਵੱਧ 1 ਮਿੰਟ ਦੀ ਹੋ ਸਕਦੀ ਹੈ ਅਤੇ 720p ਵਿੱਚ ਸੰਭਾਲੀ ਜਾਂਦੀ ਹੈ। ਫੋਟੋ 10 MB ਤੱਕ ਹੋ ਸਕਦੀ ਹੈ।',
+    'रील ज़्यादा से ज़्यादा 1 मिनट की हो सकती है और 720p में सेव होती है। फोटो 10 MB तक हो सकती है।',
+  ],
+  'Ringing...': ['ਘੰਟੀ ਵੱਜ ਰਹੀ ਹੈ...', 'घंटी बज रही है...'],
+  "Couldn't reach them. Their phone may be offline.": [
+    'ਸੰਪਰਕ ਨਹੀਂ ਹੋਇਆ। ਉਨ੍ਹਾਂ ਦਾ ਫ਼ੋਨ ਸ਼ਾਇਦ ਆਫ਼ਲਾਈਨ ਹੈ।',
+    'संपर्क नहीं हुआ। उनका फ़ोन शायद ऑफ़लाइन है।',
+  ],
+  'New reel': ['ਨਵੀਂ ਰੀਲ', 'नई रील'],
+  'For example: Bhangra night in Ludhiana': [
+    'ਜਿਵੇਂ: ਲੁਧਿਆਣਾ ਵਿੱਚ ਭੰਗੜਾ ਰਾਤ',
+    'जैसे: लुधियाना में भांगड़ा नाइट',
+  ],
+  Trim: ['ਕੱਟੋ', 'काटें'],
+  '{0} selected, 1 minute at most': ['{0} ਚੁਣਿਆ, ਵੱਧ ਤੋਂ ਵੱਧ 1 ਮਿੰਟ', '{0} चुना, ज़्यादा से ज़्यादा 1 मिनट'],
+  'Move the selected part': ['ਚੁਣਿਆ ਹਿੱਸਾ ਹਿਲਾਓ', 'चुना हुआ हिस्सा खिसकाएँ'],
+  Start: ['ਸ਼ੁਰੂ', 'शुरू'],
+  'Start 1 second earlier': ['1 ਸਕਿੰਟ ਪਹਿਲਾਂ ਸ਼ੁਰੂ ਕਰੋ', '1 सेकंड पहले शुरू करें'],
+  'End 1 second earlier': ['1 ਸਕਿੰਟ ਪਹਿਲਾਂ ਖ਼ਤਮ ਕਰੋ', '1 सेकंड पहले खत्म करें'],
+  'Start 1 second later': ['1 ਸਕਿੰਟ ਬਾਅਦ ਸ਼ੁਰੂ ਕਰੋ', '1 सेकंड बाद शुरू करें'],
+  'End 1 second later': ['1 ਸਕਿੰਟ ਬਾਅਦ ਖ਼ਤਮ ਕਰੋ', '1 सेकंड बाद खत्म करें'],
+  'This video is too short.': ['ਇਹ ਵੀਡੀਓ ਬਹੁਤ ਛੋਟੀ ਹੈ।', 'यह वीडियो बहुत छोटा है।'],
+  'Preparing video {0}%': ['ਵੀਡੀਓ ਤਿਆਰ ਹੋ ਰਹੀ ਹੈ {0}%', 'वीडियो तैयार हो रहा है {0}%'],
+  'Upload reel': ['ਰੀਲ ਅੱਪਲੋਡ ਕਰੋ', 'रील अपलोड करें'],
+  'Reels are saved in 720p, at most {0} seconds.': [
+    'ਰੀਲਾਂ 720p ਵਿੱਚ ਸੰਭਾਲੀਆਂ ਜਾਂਦੀਆਂ ਹਨ, ਵੱਧ ਤੋਂ ਵੱਧ {0} ਸਕਿੰਟ।',
+    'रील 720p में सेव होती हैं, ज़्यादा से ज़्यादा {0} सेकंड।',
+  ],
+  "This video can't be opened. Please choose another one.": [
+    'ਇਹ ਵੀਡੀਓ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਦੀ। ਕਿਰਪਾ ਕਰਕੇ ਕੋਈ ਹੋਰ ਚੁਣੋ।',
+    'यह वीडियो नहीं खुल सकता। कृपया कोई दूसरा चुनें।',
+  ],
+  "This video couldn't be prepared. Please choose another one.": [
+    'ਇਹ ਵੀਡੀਓ ਤਿਆਰ ਨਹੀਂ ਹੋ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਕੋਈ ਹੋਰ ਚੁਣੋ।',
+    'यह वीडियो तैयार नहीं हो सका। कृपया कोई दूसरा चुनें।',
+  ],
+  "This browser can't prepare this video. Use the latest Chrome or the Android app.": [
+    'ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਇਹ ਵੀਡੀਓ ਤਿਆਰ ਨਹੀਂ ਕਰ ਸਕਦਾ। ਨਵਾਂ Chrome ਜਾਂ Android ਐਪ ਵਰਤੋ।',
+    'यह ब्राउज़र यह वीडियो तैयार नहीं कर सकता। नया Chrome या Android ऐप इस्तेमाल करें।',
   ],
 };

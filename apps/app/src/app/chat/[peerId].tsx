@@ -512,17 +512,20 @@ export default function DirectChatScreen() {
                 {tr(notice)}
               </Text>
             )}
-            <View className="flex-row justify-end mb-2">
-              <Pressable
-                onPress={handleSendQuickContract}
-                className="flex-row items-center gap-1.5 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFC9D3] dark:border-[#E11D48]/40 px-3 py-1.5 active:opacity-80"
-              >
-                <FileText size={12} color="#E11D48" />
-                <Text className="text-[11px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
-                  {tr('Quick Contract')}
-                </Text>
-              </Pressable>
-            </View>
+            {/* Two artists have no booking to confirm. */}
+            {!(profile?.role === 'artist' && peerArtist) && (
+              <View className="flex-row justify-end mb-2">
+                <Pressable
+                  onPress={handleSendQuickContract}
+                  className="flex-row items-center gap-1.5 rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFC9D3] dark:border-[#E11D48]/40 px-3 py-1.5 active:opacity-80"
+                >
+                  <FileText size={12} color="#E11D48" />
+                  <Text className="text-[11px] font-bold text-[#E11D48] dark:text-[#FF8FA5]">
+                    {tr('Quick Contract')}
+                  </Text>
+                </Pressable>
+              </View>
+            )}
 
             <View className="flex-row items-center gap-2">
               <View className="flex-1 flex-row items-center rounded-full border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-2">

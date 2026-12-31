@@ -138,7 +138,7 @@ interface ShowWaleContextValue {
     title?: string,
     existingMedia?: MediaItem[],
     format?: 'reel' | 'standard'
-  ) => Promise<{ url?: string; error?: string }>;
+  ) => Promise<{ item?: MediaItem; error?: string }>;
   deletePortfolioMedia: (
     item: MediaItem,
     currentMedia?: MediaItem[]
@@ -1086,11 +1086,18 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
           format: resolvedFormat,
           ...(publicThumbUrl ? { thumbnail_url: publicThumbUrl } : {}),
         };
-        await saveMyPortfolio({
+        const saved = await saveMyPortfolio({
           media_urls: [newItem, ...baseMedia],
         });
+        if (saved.error) {
+          // Nothing points to these files, so don't leave them behind.
+          await supabase.storage
+            .from('portfolios')
+            .remove([objectPath, `${curr.id}/thumb-${ts}.jpg`]);
+          return { error: saved.error };
+        }
 
-        return { url: publicUrl };
+        return { item: newItem };
       } catch (err) {
         return {
           error: err instanceof Error ? err.message : 'Media upload failed',

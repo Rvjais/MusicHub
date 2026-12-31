@@ -9,6 +9,16 @@ self.addEventListener('push', (event) => {
   event.waitUntil(show(event.data ? event.data.json() : {}));
 });
 
+/** Lets the caller see "Ringing" instead of "Calling". */
+function reportRinging(msg) {
+  if (!msg.ack_url || !msg.ack_key) return Promise.resolve();
+  return fetch(msg.ack_url, {
+    method: 'POST',
+    headers: { apikey: msg.ack_key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_call: msg.call_id }),
+  }).catch(() => {});
+}
+
 async function show(msg) {
   const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   // The open page shows its own banner or call screen, except an SOS sent to an
@@ -47,6 +57,7 @@ async function show(msg) {
         ? [350, 200, 350, 200, 500]
         : [200, 100, 200],
   });
+  if (isCall) await reportRinging(msg);
 }
 
 async function clear(tag) {

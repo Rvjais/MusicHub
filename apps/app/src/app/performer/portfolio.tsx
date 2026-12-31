@@ -12,6 +12,7 @@ import {
 import React, { useState } from 'react';
 import {
   Image,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -39,6 +40,7 @@ import { StageReveal } from '@/components/MusicMotion';
 import { VerificationCard } from '@/components/VerificationCard';
 import { SelectField } from '@/components/SelectField';
 import { InlineReelModal } from '@/components/ReelPlayer';
+import { ReelEditor } from '@/components/ReelEditor';
 import { ServiceFeedbackModal } from '@/components/ServiceFeedbackModal';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { CONTENT_MAX_WIDTH, shadow, useTabBarSpace } from '@/theme/glass';
@@ -67,7 +69,7 @@ function PortfolioEditorForm({
     title?: string,
     existingMedia?: MediaItem[],
     format?: 'reel' | 'standard'
-  ) => Promise<{ url?: string; error?: string }>;
+  ) => Promise<{ item?: MediaItem; error?: string }>;
   onDeleteMedia: (
     item: MediaItem,
     currentMedia?: MediaItem[]
@@ -113,6 +115,8 @@ function PortfolioEditorForm({
   const [uploadingMedia, setUploadingMedia] = useState(false);
   const [deletingMediaUrl, setDeletingMediaUrl] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  /** The video being given a title and trimmed. */
+  const [newReel, setNewReel] = useState<{ uri: string; seconds: number } | null>(null);
   const [previewReel, setPreviewReel] = useState<MediaItem | null>(null);
   const [feedbackEvent, setFeedbackEvent] = useState<CompletedEventItem | null>(
     null
@@ -222,55 +226,58 @@ function PortfolioEditorForm({
 
     const picked = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: kind === 'reel' ? ['videos'] : ['images'],
-      allowsEditing: true,
-      aspect: kind === 'reel' ? [9, 16] : [16, 9],
-      quality: 0.85,
+      // Reels get their own screen for this.
+      allowsEditing: kind === 'image',
+      aspect: [16, 9],
+      quality: kind === 'reel' ? 1 : 0.85,
     });
 
     if (picked.canceled || !picked.assets?.[0]) return;
     const asset = picked.assets[0];
-    const mime =
-      asset.mimeType || (kind === 'reel' ? 'video/mp4' : 'image/jpeg');
-    const title =
-      asset.fileName ||
-      (kind === 'reel' ? 'Stage Vertical Reel (9:16)' : 'Stage Highlight Photo');
+    if (kind === 'reel') {
+      // Browsers count in seconds, phones in milliseconds.
+      const seconds = (asset.duration ?? 0) / (Platform.OS === 'web' ? 1 : 1000);
+      setNewReel({ uri: asset.uri, seconds: Number.isFinite(seconds) ? seconds : 0 });
+      return;
+    }
 
     setUploadingMedia(true);
     const res = await uploadPortfolioMedia(
       asset.uri,
-      mime,
-      title,
+      asset.mimeType || 'image/jpeg',
+      'Stage Highlight Photo',
       mediaUrls,
-      kind === 'reel' ? 'reel' : 'standard'
+      'standard'
     );
     setUploadingMedia(false);
+    const { item } = res;
+    if (item) setMediaUrls((prev) => [item, ...prev]);
+    setFeedback(
+      item
+        ? { ok: true, msg: tr('Stage photo uploaded to your gallery!') }
+        : { ok: false, msg: tr(res.error ?? "That didn't work. Please try again.") }
+    );
+  };
 
-    if (res.error) {
-      setFeedback({ ok: false, msg: res.error });
-    } else if (res.url) {
-      const nextItem: MediaItem = {
-        type: kind === 'reel' ? 'video' : 'image',
-        url: res.url,
-        title,
-        format: kind === 'reel' ? 'reel' : 'standard',
-      };
-      setMediaUrls((prev) => [nextItem, ...prev]);
-      setFeedback({
-        ok: true,
-        msg:
-          kind === 'reel'
-            ? '9:16 Stage Reel uploaded! Event Managers can now watch it in Reels.'
-            : tr('Stage photo uploaded to your gallery!'),
-      });
-    }
+  const handleUploadReel = async (file: string, title: string) => {
+    const { item, error } = await uploadPortfolioMedia(file, 'video/mp4', title, mediaUrls, 'reel');
+    if (!item) return { error: error ?? "That didn't work. Please try again." };
+    setMediaUrls((prev) => [item, ...prev]);
+    setNewReel(null);
+    setFeedback({ ok: true, msg: tr('Your reel is uploaded. Everyone can watch it in Reels now.') });
+    return {};
   };
 
   const handleAddReelUrl = () => {
     if (!videoUrl.trim()) return;
+    if (!videoTitle.trim()) {
+      setFeedback({ ok: false, msg: tr('Write a title for your reel first.') });
+      return;
+    }
     const nextItem: MediaItem = {
       type: 'video',
       url: videoUrl.trim(),
-      title: videoTitle.trim() || 'Stage Performance Reel (9:16)',
+      title: videoTitle.trim(),
       format: 'reel',
     };
     setMediaUrls((prev) => [nextItem, ...prev]);
@@ -458,7 +465,7 @@ function PortfolioEditorForm({
               </Text>
               <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
                 {tr(
-                  'Reels uploaded here autoplay in Event Manager Reels (max 50 MB video / 10 MB photo).'
+                  'Reels can be up to 1 minute long and are saved in 720p. Photos can be up to 10 MB.'
                 )}
               </Text>
             </View>
@@ -777,6 +784,15 @@ function PortfolioEditorForm({
           </Text>
         </GlassPressable>
       </View>
+
+      {newReel && (
+        <ReelEditor
+          uri={newReel.uri}
+          pickedSeconds={newReel.seconds}
+          onUpload={handleUploadReel}
+          onClose={() => setNewReel(null)}
+        />
+      )}
 
       <InlineReelModal
         visible={Boolean(previewReel)}

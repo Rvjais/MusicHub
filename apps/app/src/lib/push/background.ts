@@ -31,6 +31,8 @@ async function onPush(payload: Record<string, unknown>): Promise<void> {
 
   if (data.type === 'call' && !onScreen) {
     await showIncomingCall(call);
+    // The caller's screen changes from "Calling" to "Ringing".
+    await getSupabaseClient()?.rpc('call_ringing', { p_call: call.callId });
     // The push may have been delayed; don't ring for a call that already ended.
     const { data: row } =
       (await getSupabaseClient()

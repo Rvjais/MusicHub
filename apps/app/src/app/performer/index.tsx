@@ -2,12 +2,14 @@ import { useRouter } from 'expo-router';
 import {
   Calendar,
   CheckCircle2,
+  ChevronRight,
   Clapperboard,
   IndianRupee,
   MapPin,
   Radio,
   ShieldAlert,
   Sparkles,
+  UsersRound,
   Zap,
 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
@@ -192,6 +194,26 @@ export default function ArtistShowRadarScreen() {
               </View>
             )}
           </StageReveal>
+
+          <Pressable
+            onPress={() => router.push('/artists')}
+            accessibilityRole="button"
+            className="mb-5 flex-row items-center gap-3 rounded-3xl border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 p-4 active:opacity-85"
+            style={glassCard}
+          >
+            <View className="h-10 w-10 rounded-2xl bg-[#FFF0F3] dark:bg-[#E11D48]/20 items-center justify-center">
+              <UsersRound size={18} color={palette.brandStrong} />
+            </View>
+            <View className="flex-1">
+              <Text className="text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
+                {tr('Find other artists')}
+              </Text>
+              <Text className="mt-0.5 text-xs text-[#786C72] dark:text-[#A89BA1]">
+                {tr('See their profile, chat with them or call them.')}
+              </Text>
+            </View>
+            <ChevronRight size={16} color="#A89BA1" />
+          </Pressable>
 
           {requests.length > 0 && (
             <StageReveal delayMs={45}>

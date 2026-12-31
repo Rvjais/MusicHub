@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { MessageSquareText, Phone } from 'lucide-react-native';
+import { MessageSquareText, Phone, UsersRound } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { getInitials } from '@showwale/shared';
@@ -29,6 +29,18 @@ export function ChatInboxList({ title }: { title: string }) {
           className="w-full self-center"
           style={{ paddingBottom: tabBarSpace + 24, maxWidth: CONTENT_MAX_WIDTH }}
         >
+          {profile?.role === 'artist' && (
+            <Pressable
+              onPress={() => router.push('/artists')}
+              accessibilityRole="button"
+              className="mb-4 flex-row items-center justify-center gap-2 rounded-full border border-[#FFC9D3] dark:border-[#E11D48]/40 bg-[#FFF0F3] dark:bg-[#E11D48]/20 py-3 active:opacity-80"
+            >
+              <UsersRound size={15} color="#E11D48" />
+              <Text className="text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
+                {tr('Find other artists')}
+              </Text>
+            </Pressable>
+          )}
           {conversations.length === 0 ? (
             <View className="mt-10 items-center rounded-3xl border border-dashed border-[#DACFD4] dark:border-white/15 bg-white/70 dark:bg-white/[0.08] p-8">
               <View className="h-14 w-14 rounded-2xl bg-[#FFF0F3] dark:bg-[#E11D48]/20 items-center justify-center">

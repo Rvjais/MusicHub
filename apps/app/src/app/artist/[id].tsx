@@ -9,12 +9,14 @@ import {
   Heart,
   MapPin,
   MessageSquare,
+  Phone,
   Play,
   Share2,
   Star,
   X,
   Zap,
 } from 'lucide-react-native';
+import { useCalls } from '@/context/CallContext';
 import { useCoversApp } from '@/lib/calls/covering';
 import { GlassPressable } from '@/components/glass';
 import { InkIcon } from '@/components/InkIcon';
@@ -163,6 +165,18 @@ function ArtistDetailContent({
     const allowed = ensureSignedIn();
     if (!allowed) return;
     router.push(`/chat/${artist.artist_id}`);
+  };
+
+  const { startCall } = useCalls();
+  const [callError, setCallError] = useState<string | null>(null);
+  const handleCallArtist = async () => {
+    setCallError(null);
+    const { error } = await startCall({
+      id: artist.artist_id,
+      name: artist.stage_name,
+      avatar: artist.profile?.avatar_url ?? null,
+    });
+    if (error) setCallError(tr(error));
   };
 
   const handleShare = async () => {
@@ -824,6 +838,11 @@ function ArtistDetailContent({
           className="border-t border-white/60 dark:border-white/10 bg-white/70 dark:bg-white/[0.08] px-4 pt-3"
           style={{ paddingBottom: Math.max(insets.bottom + 6, 12) }}
         >
+          {callError && (
+            <Text className="mb-2.5 text-center text-xs font-bold text-[#C2390A] dark:text-[#FFAE8C]">
+              {callError}
+            </Text>
+          )}
           {!artist.is_available && (
             <Text className="mb-2.5 text-center text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
               {tr('{0} is not taking bookings right now.', artist.stage_name)}
@@ -841,6 +860,16 @@ function ArtistDetailContent({
               <Text className="text-xs font-bold text-white">{tr('Message')}</Text>
             </GlassPressable>
 
+            {profile?.role === 'artist' && (
+              <GlassPressable
+                onPress={() => void handleCallArtist()}
+                accessibilityRole="button"
+                className="flex-1 flex-row items-center justify-center gap-2 rounded-full bg-[#E11D48] py-3.5 active:opacity-90"
+              >
+                <Phone size={15} color="#FFFFFF" />
+                <Text className="text-xs font-bold text-white">{tr('Voice call')}</Text>
+              </GlassPressable>
+            )}
             {takesBookings && (
               <GlassPressable
                 onPress={() => openBookingWithPrice(artist.base_charge)}

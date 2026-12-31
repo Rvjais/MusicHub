@@ -28,7 +28,7 @@ function useStatusText(view: CallView): string {
     case 'incoming':
       return tr('MehfilAdda voice call');
     case 'outgoing':
-      return tr('Calling...');
+      return view.ringing ? tr('Ringing...') : tr('Calling...');
     case 'connecting':
       return tr('Connecting...');
     case 'reconnecting':

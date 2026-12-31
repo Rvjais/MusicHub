@@ -34,6 +34,8 @@ import { onPendingAction, takePendingAction } from '@/lib/push/pending';
 import { getSupabaseClient } from '@/lib/supabase';
 
 const RING_MS = 40_000;
+/** How long to keep trying a phone that hasn't started ringing. */
+const REACH_MS = 60_000;
 const CONNECT_MS = 30_000;
 const CHECK_MS = 5_000;
 const MAX_CALLS_KEPT = 200;
@@ -61,6 +63,8 @@ export type CallPhase =
 
 export interface CallView {
   phase: CallPhase;
+  /** Outgoing: their phone is online and ringing. */
+  ringing: boolean;
   /** Full call screen, or the small pop-up that leaves the app usable. */
   expanded: boolean;
   person: Person;
@@ -77,6 +81,8 @@ interface Session {
   call: Call | null;
   isCaller: boolean;
   answering: boolean;
+  /** Caller: the other phone has reported that it rings. */
+  ringing: boolean;
   microphone: MediaStream | null;
   peer: VoicePeer | null;
   ringTimer?: ReturnType<typeof setTimeout>;
@@ -181,7 +187,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
     }
     setView((prev) => (prev ? { ...prev, phase: 'ended', note } : prev));
     if (endedTimer.current) clearTimeout(endedTimer.current);
-    endedTimer.current = setTimeout(close, 1800);
+    endedTimer.current = setTimeout(close, 2500);
   }, []);
 
   const endOnServer = useCallback(
@@ -303,6 +309,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
           call,
           isCaller: false,
           answering: false,
+          ringing: false,
           microphone: null,
           peer: null,
         };
@@ -314,6 +321,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
         const onScreen = AppState.currentState === 'active';
         setView({
           phase: 'incoming',
+          ringing: false,
           // Someone using the app gets a pop-up. Someone who opened it from the
           // ringing notification or the lock screen came for the call.
           expanded:
@@ -334,6 +342,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
             callerName: person.name,
           }).catch(() => {});
         }
+        void supabase?.rpc('call_ringing', { p_call: call.id }).then();
         watch(next);
         next.ringTimer = setTimeout(() => {
           if (session.current === next && !next.answering) giveUp(null, true);
@@ -354,12 +363,23 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
         }
         return;
       }
-      if (isLive(call)) return;
+      if (isLive(call)) {
+        if (current.isCaller && call.ringing_at && !current.ringing) {
+          current.ringing = true;
+          patchView({ ringing: true });
+          startRingback();
+          clearTimeout(current.ringTimer);
+          current.ringTimer = setTimeout(() => {
+            if (session.current === current) giveUp('No answer', true);
+          }, RING_MS);
+        }
+        return;
+      }
       if (current.isCaller && call.status === 'declined') finish('Call declined');
       else if (current.isCaller && call.status === 'missed') finish('No answer');
       else finish(call.status === 'ended' ? 'Call ended' : null);
     },
-    [userId, deviceId, rememberCall, findPerson, watch, connect, finish, giveUp]
+    [supabase, userId, deviceId, rememberCall, findPerson, watch, connect, finish, giveUp, patchView]
   );
 
   useEffect(() => {
@@ -378,6 +398,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
         call: null,
         isCaller: true,
         answering: false,
+        ringing: false,
         microphone: null,
         peer: null,
       };
@@ -386,6 +407,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
       if (endedTimer.current) clearTimeout(endedTimer.current);
       setView({
         phase: 'outgoing',
+        ringing: false,
         expanded: true,
         person,
         since: null,
@@ -438,21 +460,27 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
         if (result.error === 'already_in_call') {
           return { error: "You're already on a call on another device." };
         }
+        // Between two artists only a block stands in the way.
+        const bothArtists =
+          profile?.role === 'artist' && artists.some((a) => a.artist_id === person.id);
         return {
-          error: 'You can call after you have both sent a message or share a booking.',
+          error: bothArtists
+            ? "You can't call this artist right now."
+            : 'You can call after you have both sent a message or share a booking.',
         };
       }
 
       current.call = result.call;
       notifyOther(supabase, 'call', result.call.id);
-      startRingback();
       watch(current);
       current.ringTimer = setTimeout(() => {
-        if (session.current === current) giveUp('No answer', true);
-      }, RING_MS);
+        if (session.current === current) {
+          giveUp("Couldn't reach them. Their phone may be offline.", true);
+        }
+      }, REACH_MS);
       return {};
     },
-    [supabase, userId, finish, endOnServer, rememberCall, giveUp, watch]
+    [supabase, userId, profile?.role, artists, finish, endOnServer, rememberCall, giveUp, watch]
   );
 
   const answer = useCallback(async () => {
@@ -557,7 +585,7 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
         (c) =>
           c.status === 'ringing' &&
           c.callee_id === userId &&
-          Date.now() - new Date(c.created_at).getTime() < 50_000
+          Date.now() - new Date(c.ringing_at ?? c.created_at).getTime() < REACH_MS
       );
       const current = rows.find((c) => c.id === session.current?.call?.id);
       if (current) await onCallChangeRef.current(current);

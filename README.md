@@ -42,6 +42,9 @@ ShowWale/
   - Discover Punjab artists by city, category, event type, INR budget range, and SOS availability.
   - Artist Profile view with gallery, performance video reels, pricing tiers, reviews, direct chat, and booking request modal.
   - Reels and photos can be liked, commented on, saved and shared by managers and artists (`media_likes`, `media_comments`, `media_saves`).
+  - Uploading a reel asks for a title and lets the artist trim it. The clip is cut to 1 minute and 720p at most on the device before upload (`modules/reel-trim` on Android, `mediabunny` in the browser).
+  - Artists can find other artists (`/artists`), open their profile, chat with them and call them.
+  - An outgoing call shows "Calling" until the other phone reports that it rings, then "Ringing" (`calls.ringing_at`).
   - Bookings tracker (`pending`, `confirmed`, `completed`, `cancelled`) with **Emergency SOS Backup** trigger directly on active events.
   - Emergency SOS Command Center (`/manager/sos`) broadcasting urgent shows via Supabase Realtime + `send-sos-push` Edge Function, which alerts every other account (only artists can accept).
 - **Artist Interface:**
