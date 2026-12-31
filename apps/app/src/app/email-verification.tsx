@@ -65,7 +65,7 @@ export default function EmailVerificationScreen() {
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
         className="flex-1 px-4 py-6"
       >
-        <View className="max-w-md w-full self-center rounded-3xl border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 p-6">
+        <View className="max-w-md w-full self-center px-2">
           <View
             className={`h-14 w-14 rounded-2xl items-center justify-center ${
               verified ? 'bg-[#ECFDF5] dark:bg-[#10B981]/15' : 'bg-[#FFF0F3] dark:bg-[#E11D48]/20'
@@ -85,9 +85,9 @@ export default function EmailVerificationScreen() {
               <GlassPressable
                 onPress={() => router.replace(profile ? '/' : '/login')}
                 accessibilityRole="button"
-                className="rounded-full bg-[#E11D48] py-3.5 items-center active:opacity-85"
+                className="rounded-full bg-[#E11D48] py-4 items-center active:opacity-85"
               >
-                <Text className="text-xs font-bold text-white">
+                <Text className="text-sm font-bold text-white">
                   {profile ? tr('Continue to MehfilAdda') : tr('Sign in')}
                 </Text>
               </GlassPressable>
@@ -116,7 +116,7 @@ export default function EmailVerificationScreen() {
                   accessibilityLabel={tr('Email address')}
                   placeholder="you@example.com"
                   placeholderTextColor="#A89BA1"
-                  className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-4"
+                  className="rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] px-4 py-3.5 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3.5"
                 />
               )}
               <GlassPressable
@@ -124,9 +124,9 @@ export default function EmailVerificationScreen() {
                   router.replace({ pathname: '/login', params: { role: params.role } })
                 }
                 accessibilityRole="button"
-                className="rounded-full bg-[#E11D48] py-3.5 items-center active:opacity-85"
+                className="rounded-full bg-[#E11D48] py-4 items-center active:opacity-85"
               >
-                <Text className="text-xs font-bold text-white">{tr('Go to sign in')}</Text>
+                <Text className="text-sm font-bold text-white">{tr('Go to sign in')}</Text>
               </GlassPressable>
               <Pressable
                 disabled={sending}

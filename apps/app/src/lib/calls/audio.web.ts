@@ -4,7 +4,7 @@ export const canSwitchSpeaker = false;
 let ringtone: HTMLAudioElement | null = null;
 let ringback: AudioContext | null = null;
 
-export function startRingtone(): void {
+export function startRingtone(_callId: string): void {
   stopRingtone();
   ringtone = new Audio(`${process.env.EXPO_BASE_URL ?? ''}/ringtone.wav`);
   ringtone.loop = true;

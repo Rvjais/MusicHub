@@ -6,6 +6,7 @@ import {
   Star,
 } from 'lucide-react-native';
 import { GlassPressable } from '@/components/glass';
+import { Expand } from '@/components/motion';
 import { InkIcon } from '@/components/InkIcon';
 import React, { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
@@ -221,8 +222,8 @@ export function BookingCard({
         </View>
       ) : null}
 
-      {offering && booking.status === 'pending' && (
-        <View className="mt-3">
+      <Expand open={offering && booking.status === 'pending'} style={{ paddingTop: 12 }}>
+        <View>
           <Text className="mb-1.5 text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
             {tr('Your price (₹)')}
           </Text>
@@ -247,7 +248,7 @@ export function BookingCard({
             </GlassPressable>
           </View>
         </View>
-      )}
+      </Expand>
 
       {error && (
         <Text

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable } from 'react-native';
+import { Tap } from '@/components/motion/Tap';
 import { GlassLayer } from '@/components/liquid-glass/glass-layer';
 import { useGlassReady } from '@/lib/glassReady.web';
 import type { GlassPressableProps } from './GlassPressable';
@@ -24,10 +25,10 @@ export function GlassPressable({
   const ready = useGlassReady();
   if (material === 'clear') {
     return (
-      <Pressable {...rest}>
+      <Tap {...rest}>
         <GlassShine strength={0.3} corner={corner} />
         {children}
-      </Pressable>
+      </Tap>
     );
   }
   return (

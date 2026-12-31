@@ -94,7 +94,7 @@ export function ProfileCompletenessMeter({
         shadowOffset: { width: 0, height: 8 },
       })}
     >
-      <View className="flex-row items-center justify-between mb-1.5">
+      <View className="flex-row items-center justify-between mb-3">
         <View className="flex-row items-center gap-2">
           <View className="h-7 w-7 rounded-xl bg-[#FFF0F3] dark:bg-[#E11D48]/20 items-center justify-center">
             <Sparkles size={14} color={palette.gold} />
@@ -107,10 +107,6 @@ export function ProfileCompletenessMeter({
           {pct}%
         </Text>
       </View>
-
-      <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mb-3">
-        {tr('Event Managers look for Reels, photos and clear pricing before they book.')}
-      </Text>
 
       {/* Progress bar */}
       <View

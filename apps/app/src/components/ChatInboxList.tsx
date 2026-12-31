@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { getInitials } from '@showwale/shared';
 import { AppHeader } from '@/components/AppHeader';
+import { GlassPressable } from '@/components/glass';
+import { Tap } from '@/components/motion';
 import { useCalls } from '@/context/CallContext';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { CONTENT_MAX_WIDTH, shadow, useResponsive, useTabBarSpace } from '@/theme/glass';
@@ -20,10 +22,7 @@ export function ChatInboxList({ title }: { title: string }) {
 
   return (
     <View className="flex-1">
-      <AppHeader
-        title={tr(title)}
-        subtitle={tr('Direct event logistics & backstage messaging')}
-      />
+      <AppHeader title={tr(title)} />
       <ScrollView className="flex-1 px-4 pt-4">
         <View
           className="w-full self-center"
@@ -49,11 +48,14 @@ export function ChatInboxList({ title }: { title: string }) {
               <Text className="mt-4 font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
                 {tr('No conversations yet')}
               </Text>
-              <Text className="mt-1 text-center text-sm text-[#786C72] dark:text-[#A89BA1]">
-                {profile?.role === 'manager'
-                  ? tr('Open any Punjab artist profile or Reel and tap Message to discuss setlists and rates.')
-                  : tr('Incoming manager inquiries and SOS show threads appear here automatically.')}
-              </Text>
+              {profile?.role === 'manager' && (
+                <GlassPressable
+                  onPress={() => router.push('/manager')}
+                  className="mt-4 rounded-full bg-[#E11D48] px-5 py-2.5"
+                >
+                  <Text className="text-xs font-bold text-white">{tr('Explore Artists')}</Text>
+                </GlassPressable>
+              )}
             </View>
           ) : (
             <View
@@ -72,8 +74,10 @@ export function ChatInboxList({ title }: { title: string }) {
                     key={thread.peer.id}
                     style={{ width: gridColumns === 1 ? '100%' : '48.8%' }}
                   >
-                <Pressable
+                <Tap
                   onPress={() => router.push(`/chat/${thread.peer.id}`)}
+                  pressScale={0.985}
+                  accessibilityRole="button"
                   className="flex-row items-center gap-3.5 bg-white/80 dark:bg-[#241B1F]/80 rounded-3xl border border-white/60 dark:border-white/10 p-4 mb-3 active:opacity-90"
                   style={shadow.sm}
                 >
@@ -155,7 +159,7 @@ export function ChatInboxList({ title }: { title: string }) {
                   >
                     <Phone size={16} color="#E11D48" />
                   </Pressable>
-                </Pressable>
+                </Tap>
                   </View>
                 );
               })}

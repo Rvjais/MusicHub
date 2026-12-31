@@ -8,14 +8,20 @@ interface ScreenBackgroundProps {
   style?: ViewStyle;
   /** Hide the decorative color orbs (e.g. behind dense content). */
   plain?: boolean;
+  /** For pages of a stack: the content fades up each time the page is shown. */
+  animate?: boolean;
 }
+
+// Browsers only (see global.css). On phones the stack navigator moves the page.
+const SCREEN_IN =
+  Platform.OS === 'web' ? ({ dataSet: { screenIn: '' } } as object) : null;
 
 /**
  * Full-bleed "Liquid Glass" backdrop: a soft blush→white→cream mesh gradient
  * with two low-opacity color orbs that give frosted surfaces something to
  * refract. Place once per screen, with the screen content as children.
  */
-export function ScreenBackground({ children, style, plain }: ScreenBackgroundProps) {
+export function ScreenBackground({ children, style, plain, animate }: ScreenBackgroundProps) {
   const theme = useAppTheme();
   return (
     <View style={[styles.root, { backgroundColor: theme.page }, style]}>
@@ -42,7 +48,9 @@ export function ScreenBackground({ children, style, plain }: ScreenBackgroundPro
           />
         </>
       )}
-      <View style={styles.content}>{children}</View>
+      <View style={styles.content} {...(animate ? SCREEN_IN : null)}>
+        {children}
+      </View>
     </View>
   );
 }

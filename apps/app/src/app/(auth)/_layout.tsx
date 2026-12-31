@@ -17,9 +17,11 @@ export default function AuthLayout() {
   // navigator's default grey card behind login / register).
   return (
     <Stack
-      screenOptions={{ headerShown: false }}
+      screenOptions={{ headerShown: false, animation: 'fade' }}
       screenLayout={({ children }) => (
-        <ScreenBackground>{children}</ScreenBackground>
+        <ScreenBackground plain animate>
+          {children}
+        </ScreenBackground>
       )}
     />
   );

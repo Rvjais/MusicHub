@@ -1,7 +1,8 @@
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { formatEventDate, formatMonth, toDayKey } from '@showwale/shared';
+import { Expand, TurnArrow } from '@/components/motion';
 import { tr } from '@/lib/i18n';
 
 export type DayMark = 'busy' | 'show';
@@ -160,7 +161,6 @@ export function DateField({
   children?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const Chevron = open ? ChevronUp : ChevronDown;
   const text = value ? formatEventDate(`${value}T12:00:00`) : tr('Choose a date');
 
   return (
@@ -182,10 +182,10 @@ export function DateField({
         >
           {tr(text)}
         </Text>
-        <Chevron size={16} color="#A89BA1" />
+        <TurnArrow open={open} />
       </Pressable>
-      {open && (
-        <View className="mt-1.5 rounded-2xl border border-[#ECE3E6] dark:border-white/10 bg-white dark:bg-[#2A2024] p-3">
+      <Expand open={open} style={{ paddingTop: 6 }}>
+        <View className="rounded-2xl border border-[#ECE3E6] dark:border-white/10 bg-white dark:bg-[#2A2024] p-3">
           <MonthCalendar
             selected={value || undefined}
             marks={marks}
@@ -197,7 +197,7 @@ export function DateField({
           />
           {children}
         </View>
-      )}
+      </Expand>
     </View>
   );
 }

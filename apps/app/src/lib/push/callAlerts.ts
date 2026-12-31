@@ -5,6 +5,7 @@ import notify, {
   AndroidVisibility,
 } from 'react-native-notify-kit';
 import { Platform } from 'react-native';
+import { CallScreen } from '../../../modules/call-screen';
 import { CHANNEL } from './channelIds';
 import { createCallChannel, createMissedCallChannel } from './channels';
 
@@ -21,10 +22,11 @@ export interface IncomingCallInfo {
   callerName: string;
 }
 
-/** Rings, and fills the screen when the phone is locked. */
-export async function showIncomingCall(call: IncomingCallInfo): Promise<void> {
-  if (Platform.OS !== 'android') return;
+/** Rings, and fills the screen when the phone is locked. False if the person turned it off. */
+export async function showIncomingCall(call: IncomingCallInfo): Promise<boolean> {
+  if (Platform.OS !== 'android') return false;
   await createCallChannel();
+  if (await notify.isChannelBlocked(CHANNEL.calls)) return false;
   await notify.displayNotification({
     id: incomingId(call.callId),
     title: call.callerName,
@@ -39,7 +41,8 @@ export async function showIncomingCall(call: IncomingCallInfo): Promise<void> {
       visibility: AndroidVisibility.PUBLIC,
       ongoing: true,
       autoCancel: false,
-      loopSound: true,
+      // Shown again when both the push and the live connection report the call.
+      onlyAlertOnce: true,
       timeoutAfter: 45_000,
       pressAction: { id: 'open-call', launchActivity: 'default' },
       // `mainComponent` marks this launch for modules/call-screen, which then
@@ -55,10 +58,20 @@ export async function showIncomingCall(call: IncomingCallInfo): Promise<void> {
       ],
     },
   });
+  CallScreen?.startRinging(call.callId, incomingId(call.callId));
+  return true;
 }
 
+/** The app is on screen now and rings by itself. */
+export async function hideIncomingCall(callId: string): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await notify.cancelNotification(incomingId(callId));
+}
+
+/** Stops ringing and takes the notification away. */
 export async function clearIncomingCall(callId: string): Promise<void> {
   if (Platform.OS !== 'android') return;
+  CallScreen?.stopRinging(callId);
   await notify.cancelNotification(incomingId(callId));
 }
 

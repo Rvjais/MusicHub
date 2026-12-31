@@ -1,14 +1,16 @@
 import InCallManager from 'react-native-incall-manager';
+import { CallScreen } from '../../../modules/call-screen';
 
 /** Phones can switch between the earpiece and the loudspeaker. */
 export const canSwitchSpeaker = true;
 
-export function startRingtone(): void {
-  InCallManager.startRingtone('_DEFAULT_', [0, 800, 700], 'default', 45);
+/** With the app on screen. Closed, it rings from push/callAlerts.ts, and goes on here. */
+export function startRingtone(callId: string): void {
+  CallScreen?.startRinging(callId, null);
 }
 
 export function stopRingtone(): void {
-  InCallManager.stopRingtone();
+  CallScreen?.stopRinging(null);
 }
 
 /** The "it's ringing" tone the caller hears. */
@@ -26,7 +28,7 @@ export function startCallAudio(): void {
 }
 
 export function stopCallAudio(): void {
-  InCallManager.stopRingtone();
+  stopRingtone();
   InCallManager.stopRingback();
   InCallManager.stop();
 }

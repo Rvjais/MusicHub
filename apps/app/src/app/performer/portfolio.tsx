@@ -35,6 +35,7 @@ import {
 } from '@showwale/shared';
 import { GlassPressable } from '@/components/glass';
 import { AppHeader } from '@/components/AppHeader';
+import { BannerEditor } from '@/components/BannerEditor';
 import { CompletedEventCard } from '@/components/CompletedEventCard';
 import { StageReveal } from '@/components/MusicMotion';
 import { VerificationCard } from '@/components/VerificationCard';
@@ -340,11 +341,9 @@ function PortfolioEditorForm({
             className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-4"
             style={shadow.md}
           >
-            <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mb-3.5">
-              {tr('Artist Profile Picture & Stage Identity')}
-            </Text>
+            <BannerEditor coverUrl={myPortfolio?.cover_url} />
 
-            <View className="flex-row items-center gap-4 rounded-2xl bg-white/60 dark:bg-white/[0.07] border border-white/50 dark:border-white/10 p-3.5 mb-4">
+            <View className="flex-row items-center gap-4 mb-4">
               {profile?.avatar_url ? (
                 <Image
                   source={{ uri: profile.avatar_url }}
@@ -360,24 +359,16 @@ function PortfolioEditorForm({
                 </View>
               )}
 
-              <View className="flex-1">
-                <Text className="text-xs font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                  {tr('Public Headshot (1:1)')}
+              <GlassPressable
+                disabled={uploadingAvatar}
+                onPress={() => void handlePickAvatar()}
+                className="flex-row items-center gap-2 rounded-full bg-[#E11D48] px-4 py-2.5 active:opacity-85"
+              >
+                <Camera size={14} color="#FFFFFF" />
+                <Text className="text-xs font-bold text-white">
+                  {uploadingAvatar ? tr('Uploading...') : tr('Set Profile Photo')}
                 </Text>
-                <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1] mt-0.5">
-                  {tr('Displayed on your artist card, Reels overlay & chats')}
-                </Text>
-                <GlassPressable
-                  disabled={uploadingAvatar}
-                  onPress={() => void handlePickAvatar()}
-                  className="self-start mt-2 flex-row items-center gap-1.5 rounded-full bg-[#E11D48] px-3.5 py-1.5 active:opacity-85"
-                >
-                  <Camera size={12} color="#FFFFFF" />
-                  <Text className="text-[11px] font-bold text-white">
-                    {uploadingAvatar ? tr('Uploading...') : tr('Set Profile Photo')}
-                  </Text>
-                </GlassPressable>
-              </View>
+              </GlassPressable>
             </View>
 
             <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
@@ -388,7 +379,7 @@ function PortfolioEditorForm({
               onChangeText={setStageName}
               placeholder={tr('e.g., Sandhu Live')}
               placeholderTextColor="#A89BA1"
-              className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
+              className="rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
             />
 
             <SelectField
@@ -421,7 +412,7 @@ function PortfolioEditorForm({
                   value={experienceYears}
                   onChangeText={setExperienceYears}
                   keyboardType="numeric"
-                  className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3]"
+                  className="rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3]"
                 />
               </View>
               <View className="flex-1">
@@ -432,13 +423,13 @@ function PortfolioEditorForm({
                   value={baseCharge}
                   onChangeText={setBaseCharge}
                   keyboardType="numeric"
-                  className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm font-extrabold text-[#E11D48] dark:text-[#FF8FA5]"
+                  className="rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] px-4 py-3 text-sm font-extrabold text-[#E11D48] dark:text-[#FF8FA5]"
                 />
               </View>
             </View>
 
             <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
-              {tr('Artist Bio & Technical Rider Summary')}
+              {tr('About')}
             </Text>
             <TextInput
               value={bio}
@@ -448,7 +439,7 @@ function PortfolioEditorForm({
               numberOfLines={4}
               placeholder={tr('Describe your ensemble, setlist style, and live experience...')}
               placeholderTextColor="#A89BA1"
-              className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] p-3.5 text-sm text-[#1C1418] dark:text-[#F7F1F3] min-h-24"
+              className="rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] p-3.5 text-sm text-[#1C1418] dark:text-[#F7F1F3] min-h-24"
             />
           </View>
         </StageReveal>
@@ -461,7 +452,7 @@ function PortfolioEditorForm({
           >
             <View className="mb-3">
               <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                {tr('Vertical Stage Reels (9:16) & Photos')}
+                {tr('Reels and photos')}
               </Text>
               <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5">
                 {tr(
@@ -478,7 +469,7 @@ function PortfolioEditorForm({
               >
                 <Clapperboard size={15} color="#FFFFFF" />
                 <Text className="text-xs font-bold text-white">
-                  {uploadingMedia ? tr('Uploading...') : tr('Upload Reel (9:16)')}
+                  {uploadingMedia ? tr('Uploading...') : tr('Upload Reel')}
                 </Text>
               </GlassPressable>
 
@@ -607,10 +598,6 @@ function PortfolioEditorForm({
             className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-4"
             style={shadow.md}
           >
-            <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mb-3">
-              {tr('Event Types & Punjab Coverage')}
-            </Text>
-
             <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-2">
               {tr('Supported Events')}
             </Text>
@@ -716,24 +703,14 @@ function PortfolioEditorForm({
             className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-4"
             style={shadow.md}
           >
-            <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
+            <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mb-3.5">
               {tr('Completed Events Portfolio ({0})', completedEvents.length)}
-            </Text>
-            <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] mt-0.5 mb-3.5">
-              {tr(
-                'Every completed show is added here automatically. Rate your service and share feedback so Event Managers can evaluate your work.'
-              )}
             </Text>
 
             {completedEvents.length === 0 ? (
               <View className="rounded-2xl border border-dashed border-white/60 dark:border-white/10 bg-white/50 dark:bg-white/[0.07] p-5 items-center">
                 <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4]">
                   {tr('No completed events in portfolio yet')}
-                </Text>
-                <Text className="text-[11px] text-[#786C72] dark:text-[#A89BA1] text-center mt-1">
-                  {tr(
-                    'Once you or an Event Manager mark a show Completed, it appears here automatically for rating & showcase.'
-                  )}
                 </Text>
               </View>
             ) : (
@@ -780,7 +757,7 @@ function PortfolioEditorForm({
           style={shadow.brand}
         >
           <Text className="text-xs font-bold text-white">
-            {saving ? tr('Saving Portfolio...') : tr('Save & Publish Portfolio')}
+            {saving ? tr('Saving...') : tr('Save')}
           </Text>
         </GlassPressable>
       </View>
@@ -839,10 +816,7 @@ export default function ArtistPortfolioEditorScreen() {
 
   return (
     <View className="flex-1">
-      <AppHeader
-        title={tr('Portfolio & Reels')}
-        subtitle={tr('Set your profile picture, upload 9:16 stage reels & pricing')}
-      />
+      <AppHeader title={tr('Portfolio')} />
       <PortfolioEditorForm
         key={`${myPortfolio?.id ?? 'default-portfolio'}-${profile?.avatar_url ?? ''}`}
         profile={profile}

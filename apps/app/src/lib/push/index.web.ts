@@ -132,3 +132,7 @@ export function leaveLockScreen(): void {}
 export function isPhoneLocked(): boolean {
   return false;
 }
+
+export function isScreenOff(): boolean {
+  return false;
+}

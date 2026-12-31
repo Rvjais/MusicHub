@@ -41,7 +41,7 @@ export default function ForgotPasswordScreen() {
       subtitle={
         sent
           ? tr('If {0} has an account, a link to set a new password is on its way. Check your spam folder too.', email.trim())
-          : tr('Enter your email and we’ll send you a link to set a new one.')
+          : tr('We’ll email you a link to set a new one.')
       }
     >
       {!sent && (

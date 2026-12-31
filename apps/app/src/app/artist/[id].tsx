@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   BadgeCheck,
   Calendar,
+  Camera,
   CheckCircle2,
   ExternalLink,
   Film,
@@ -46,9 +47,11 @@ import {
   type Review,
 } from '@showwale/shared';
 import { getArtistCoverUri } from '@/components/ArtistCard';
+import { useBannerUpload } from '@/components/BannerEditor';
 import { CalendarKey, DateField } from '@/components/MonthCalendar';
 import { CompletedEventCard } from '@/components/CompletedEventCard';
 import { PulsingDot, StageReveal } from '@/components/MusicMotion';
+import { Reveal } from '@/components/motion';
 import { isDirectVideoUrl } from '@/components/ReelPlayer';
 import {
   useShowWale,
@@ -134,6 +137,7 @@ function ArtistDetailContent({
   }, []);
 
   const coverUri = getArtistCoverUri(artist);
+  const banner = useBannerUpload();
   const avatarUri = artist.profile?.avatar_url || coverUri;
   // The database gives new artists a default score; only show earned ones.
   const ratingLabel =
@@ -371,6 +375,36 @@ function ArtistDetailContent({
                   <Text className="text-[11px] font-bold text-white">{tr('SOS Ready')}</Text>
                 </View>
               )}
+
+              {/* Only the artist sees this, on their own page */}
+              {isOwnPage && (
+                <View className="absolute bottom-4 right-4 items-end gap-1.5">
+                  {banner.error && (
+                    <View
+                      accessibilityLiveRegion="polite"
+                      className="rounded-2xl bg-black/80 px-3.5 py-2"
+                      style={{ maxWidth: 260 }}
+                    >
+                      <Text className="text-xs font-bold text-white">{banner.error}</Text>
+                    </View>
+                  )}
+                  <Pressable
+                    disabled={banner.busy}
+                    onPress={() => void banner.pick()}
+                    accessibilityRole="button"
+                    className="flex-row items-center gap-1.5 rounded-full bg-white/95 dark:bg-[#1D1519] border border-[#ECE3E6] dark:border-white/10 px-3.5 py-2 shadow-sm active:opacity-75"
+                  >
+                    <InkIcon icon={Camera} size={13} />
+                    <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
+                      {banner.busy
+                        ? tr('Uploading...')
+                        : artist.cover_url
+                          ? tr('Change Banner')
+                          : tr('Upload Banner')}
+                    </Text>
+                  </Pressable>
+                </View>
+              )}
             </View>
 
             <StageReveal delayMs={30}>
@@ -522,7 +556,7 @@ function ArtistDetailContent({
                         onPress={() => setActiveTab(tab.key)}
                         accessibilityRole="tab"
                         accessibilityState={{ selected: active }}
-                        className={`flex-1 pt-2 pb-3 items-center border-b-2 ${
+                        className={`flex-1 pt-2.5 pb-3 items-center border-b-2 active:opacity-70 ${
                           active ? 'border-[#E11D48]' : 'border-transparent'
                         }`}
                       >
@@ -539,7 +573,8 @@ function ArtistDetailContent({
                   })}
                 </View>
 
-                {/* Tab Panels */}
+                {/* Tab Panels: each one fades up as it is chosen */}
+                <Reveal key={activeTab}>
                 {activeTab === 'about' && (
                   <View>
                     <Text className="text-sm text-[#594E54] dark:text-[#DACFD4] leading-6 mb-5">
@@ -563,7 +598,7 @@ function ArtistDetailContent({
                     </View>
 
                     <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3] mb-2.5">
-                      {tr('Stage Reels & Gallery')}
+                      {tr('Reels')}
                     </Text>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                       <View className="flex-row gap-3 pb-2">
@@ -708,7 +743,7 @@ function ArtistDetailContent({
                 {activeTab === 'experience' && (
                   <View>
                     <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-3">
-                      {tr('Packages (Tap any tier to request booking)')}
+                      {tr('Packages')}
                     </Text>
                     {(artist.pricing_tiers && artist.pricing_tiers.length > 0
                       ? artist.pricing_tiers
@@ -826,6 +861,7 @@ function ArtistDetailContent({
                     )}
                   </View>
                 )}
+                </Reveal>
               </View>
             </StageReveal>
           </View>
@@ -877,7 +913,7 @@ function ArtistDetailContent({
                 style={shadow.brand}
               >
                 <Zap size={15} color="#FFFFFF" fill="#FFFFFF" />
-                <Text className="text-xs font-bold text-white">{tr('Instant Book')}</Text>
+                <Text className="text-xs font-bold text-white">{tr('Book Artist')}</Text>
               </GlassPressable>
             )}
           </View>
@@ -900,9 +936,6 @@ function ArtistDetailContent({
               <View className="flex-1 pr-3">
                 <Text className="font-display text-lg font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
                   {tr('Book {0}', artist.stage_name)}
-                </Text>
-                <Text className="text-xs text-[#786C72] dark:text-[#A89BA1]">
-                  {tr('Send an official offer & lock event stage logistics')}
                 </Text>
               </View>
               <GlassPressable
@@ -930,7 +963,7 @@ function ArtistDetailContent({
                 onChangeText={setVenueAddress}
                 placeholder={tr('e.g., Imperial Manor Resort, Ferozepur Rd')}
                 placeholderTextColor="#A89BA1"
-                className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
+                className="rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
                 style={
                   Platform.OS === 'web'
                     ? ({ outlineStyle: 'none' } as object)
@@ -994,7 +1027,7 @@ function ArtistDetailContent({
                 value={offerPrice}
                 onChangeText={setOfferPrice}
                 keyboardType="numeric"
-                className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm font-extrabold text-[#E11D48] dark:text-[#FF8FA5] mb-3"
+                className="rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] px-4 py-3 text-sm font-extrabold text-[#E11D48] dark:text-[#FF8FA5] mb-3"
                 style={
                   Platform.OS === 'web'
                     ? ({ outlineStyle: 'none' } as object)
@@ -1013,7 +1046,7 @@ function ArtistDetailContent({
                 numberOfLines={3}
                 placeholder={tr('Stage soundcheck timing, bridal entry tracks...')}
                 placeholderTextColor="#A89BA1"
-                className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] p-3.5 text-sm text-[#1C1418] dark:text-[#F7F1F3] min-h-20 mb-4"
+                className="rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] p-3.5 text-sm text-[#1C1418] dark:text-[#F7F1F3] min-h-20 mb-4"
                 style={
                   Platform.OS === 'web'
                     ? ({ outlineStyle: 'none' } as object)

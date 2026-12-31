@@ -116,7 +116,7 @@ function ServiceFeedbackForm({
           numberOfLines={4}
           placeholder={tr(placeholder)}
           placeholderTextColor="#A89BA1"
-          className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] p-3.5 text-sm text-[#1C1418] dark:text-[#F7F1F3] min-h-24 mb-4"
+          className="rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] p-3.5 text-sm text-[#1C1418] dark:text-[#F7F1F3] min-h-24 mb-4"
           style={
             Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined
           }

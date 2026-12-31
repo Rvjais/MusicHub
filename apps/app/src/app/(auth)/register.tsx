@@ -102,19 +102,16 @@ export default function RegisterScreen() {
       // A new page each time, so it opens scrolled to the top.
       key={`${role}-${step}`}
       role={role}
-      title={
-        !isArtist
-          ? tr('Create your manager account')
-          : step === 1
-            ? tr('Create your artist account')
-            : tr('Tell us about your act')
-      }
-      subtitle={
-        !isArtist
-          ? tr('Free to join. Start finding artists right away.')
-          : step === 1
-            ? tr('Free to join. It takes about a minute.')
-            : tr('This is how event managers will find you.')
+      title={isArtist && step === 2 ? tr('Tell us about your act') : tr('Create account')}
+      // Part-way through the artist form there is a Back button instead.
+      onSwitchRole={
+        isArtist && step === 2
+          ? undefined
+          : () => {
+              setErrorMsg(null);
+              setStep(1);
+              router.setParams({ role: isArtist ? 'manager' : 'artist' });
+            }
       }
     >
       {isArtist && (
@@ -265,15 +262,7 @@ export default function RegisterScreen() {
         </AuthButton>
       )}
 
-      <AuthFooter
-        page="register"
-        role={role}
-        onSwitchRole={() => {
-          setErrorMsg(null);
-          setStep(1);
-          router.setParams({ role: isArtist ? 'manager' : 'artist' });
-        }}
-      />
+      <AuthFooter page="register" role={role} />
     </AuthScreen>
   );
 }

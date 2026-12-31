@@ -53,7 +53,11 @@ export default function LoginScreen() {
     <AuthScreen
       key={role}
       role={role}
-      title={role === 'artist' ? tr('Artist sign in') : tr('Event manager sign in')}
+      title={tr('Sign in')}
+      onSwitchRole={() => {
+        setErrorMsg(null);
+        router.setParams({ role: role === 'artist' ? 'manager' : 'artist' });
+      }}
     >
       <AuthField
         label={tr('Email')}
@@ -96,14 +100,7 @@ export default function LoginScreen() {
       <AuthButton disabled={submitting} onPress={() => void handleEmailLogin()}>
         {submitting ? tr('Signing in...') : tr('Sign in')}
       </AuthButton>
-      <AuthFooter
-        page="login"
-        role={role}
-        onSwitchRole={() => {
-          setErrorMsg(null);
-          router.setParams({ role: role === 'artist' ? 'manager' : 'artist' });
-        }}
-      />
+      <AuthFooter page="login" role={role} />
     </AuthScreen>
   );
 }

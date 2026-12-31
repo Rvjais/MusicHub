@@ -53,7 +53,7 @@ export default function ResetPasswordScreen() {
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
         className="flex-1 px-4 py-6"
       >
-        <View className="max-w-md w-full self-center rounded-3xl border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 p-6">
+        <View className="max-w-md w-full self-center px-2">
           <BrandLogo size={48} radius={12} />
           <Text className="mt-4 font-display text-2xl font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
             {profile ? tr('Set a new password') : tr('This link has expired')}
@@ -74,7 +74,7 @@ export default function ResetPasswordScreen() {
                 accessibilityLabel={tr('New password')}
                 placeholder={tr('New password')}
                 placeholderTextColor="#A89BA1"
-                className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-4"
+                className="rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] px-4 py-3.5 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3.5"
               />
               <TextInput
                 value={again}
@@ -85,7 +85,7 @@ export default function ResetPasswordScreen() {
                 accessibilityLabel={tr('Repeat new password')}
                 placeholder={tr('Repeat new password')}
                 placeholderTextColor="#A89BA1"
-                className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-4"
+                className="rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] px-4 py-3.5 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3.5"
               />
             </>
           )}
@@ -100,9 +100,9 @@ export default function ResetPasswordScreen() {
               profile ? void handleSave() : router.replace('/forgot-password')
             }
             accessibilityRole="button"
-            className="rounded-full bg-[#E11D48] py-3.5 items-center active:opacity-85"
+            className="rounded-full bg-[#E11D48] py-4 items-center active:opacity-85"
           >
-            <Text className="text-xs font-bold text-white">
+            <Text className="text-sm font-bold text-white">
               {!profile
                 ? tr('Send a new link')
                 : saving

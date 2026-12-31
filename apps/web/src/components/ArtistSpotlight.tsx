@@ -11,6 +11,7 @@ const DEFAULT_COVER =
 function getArtistCovers(artist: ArtistListing): string[] {
   const media = artist.media_urls ?? [];
   const candidates = [
+    artist.cover_url,
     ...media.filter((m) => m.type === "image").map((m) => m.url),
     ...media.map((m) => m.thumbnail_url),
     artist.profile?.avatar_url,

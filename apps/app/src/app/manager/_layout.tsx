@@ -8,7 +8,7 @@ import {
   UserCircle,
 } from 'lucide-react-native';
 import React from 'react';
-import { ResponsiveTabBar } from '@/components/ResponsiveTabBar';
+import { ResponsiveTabBar, TAB_TRANSITION } from '@/components/ResponsiveTabBar';
 import { BrandedLoader } from '@/components/GlassSkeleton';
 import { ScreenBackground } from '@/components/glass';
 import { useShowWale } from '@/context/ShowWaleContext';
@@ -44,6 +44,9 @@ export default function ManagerTabsLayout() {
         headerShown: false,
         tabBarPosition: isDesktop ? 'left' : 'bottom',
         sceneStyle: { backgroundColor: theme.page },
+        // Switching tabs slides the new one in from its side.
+        animation: 'shift',
+        transitionSpec: TAB_TRANSITION,
         tabBarActiveTintColor: theme.accentText,
         tabBarInactiveTintColor: '#9E9197',
       }}

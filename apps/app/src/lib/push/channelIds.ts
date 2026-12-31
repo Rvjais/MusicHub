@@ -6,7 +6,7 @@
  * (app.json > expo-notifications > sounds).
  */
 export const CHANNEL = {
-  calls: 'calls-3',
+  calls: 'calls-4',
   missed: 'missed-calls-2',
   messages: 'messages-2',
   bookings: 'bookings-2',

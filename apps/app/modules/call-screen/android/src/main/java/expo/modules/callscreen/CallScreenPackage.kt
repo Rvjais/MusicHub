@@ -22,6 +22,9 @@ internal object LockScreen {
         WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
       if (visible) activity.window.addFlags(flags) else activity.window.clearFlags(flags)
     }
+    // Otherwise the locked phone's screen goes dark after a few seconds of ringing.
+    val awake = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+    if (visible) activity.window.addFlags(awake) else activity.window.clearFlags(awake)
   }
 
   /** The incoming-call notification sets this extra on its full-screen launch only. */

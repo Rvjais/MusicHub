@@ -31,6 +31,8 @@ import { initTheme, useAppTheme } from '@/theme/glass';
 
 void SplashScreen.preventAutoHideAsync();
 
+const FADE = { animation: 'fade' } as const;
+
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
     PlusJakartaSans_400Regular,
@@ -69,19 +71,25 @@ export default function RootLayout() {
               <Stack
                 key={language}
                 // Each stack screen paints its own opaque backdrop so the screen
-                // underneath can never show through.
-                screenLayout={({ children }) => <ScreenBackground>{children}</ScreenBackground>}
+                // underneath can never show through. In a browser its content
+                // also fades up when the page is shown.
+                screenLayout={({ children }) => (
+                  <ScreenBackground animate>{children}</ScreenBackground>
+                )}
                 screenOptions={{
                   headerShown: false,
                   contentStyle: { backgroundColor: 'transparent' },
+                  // Pages opened from another page slide in on phones.
+                  animation: 'slide_from_right',
                 }}
               >
-                <Stack.Screen name="index" />
-                <Stack.Screen name="(auth)" />
-                <Stack.Screen name="reset-password" />
-                <Stack.Screen name="email-verification" />
-                <Stack.Screen name="manager" />
-                <Stack.Screen name="performer" />
+                {/* Moving between signing in and the app itself is a soft fade. */}
+                <Stack.Screen name="index" options={FADE} />
+                <Stack.Screen name="(auth)" options={FADE} />
+                <Stack.Screen name="reset-password" options={FADE} />
+                <Stack.Screen name="email-verification" options={FADE} />
+                <Stack.Screen name="manager" options={FADE} />
+                <Stack.Screen name="performer" options={FADE} />
                 <Stack.Screen name="artist/[id]" />
                 <Stack.Screen name="artists" />
                 <Stack.Screen name="media/[artistId]" />

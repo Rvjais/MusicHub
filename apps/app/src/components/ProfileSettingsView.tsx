@@ -10,7 +10,7 @@ import {
   Trash2,
 } from 'lucide-react-native';
 import { GlassPressable } from '@/components/glass';
-import { InkIcon } from '@/components/InkIcon';
+import { Expand, Tap } from '@/components/motion';
 import { NotificationSettingsCard } from '@/components/NotificationSettingsCard';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { SocialLinks } from '@/components/SocialLinks';
@@ -136,9 +136,11 @@ function ProfileForm({
           style={shadow.md}
         >
           <View className="flex-row items-center gap-4">
-            <Pressable
+            <Tap
               disabled={uploadingPhoto}
               onPress={() => void handlePickAvatar()}
+              accessibilityRole="button"
+              accessibilityLabel={tr('Change Profile Picture')}
               className="relative"
             >
               {profile?.avatar_url ? (
@@ -158,7 +160,7 @@ function ProfileForm({
               <View className="absolute bottom-0 right-0 h-7 w-7 rounded-full bg-[#E11D48] border-2 border-white items-center justify-center">
                 <Camera size={13} color="#FFFFFF" />
               </View>
-            </Pressable>
+            </Tap>
 
             <View className="flex-1">
               <View className="self-start rounded-full bg-[#FFF0F3] dark:bg-[#E11D48]/20 px-2.5 py-0.5 mb-1">
@@ -177,29 +179,19 @@ function ProfileForm({
                   {tr(profile?.city || 'Punjab')}
                 </Text>
               </View>
+              {uploadingPhoto && (
+                <Text className="mt-1 text-xs font-bold text-[#E11D48] dark:text-[#FF8FA5]">
+                  {tr('Uploading Photo...')}
+                </Text>
+              )}
             </View>
           </View>
-
-          <Pressable
-            disabled={uploadingPhoto}
-            onPress={() => void handlePickAvatar()}
-            className="mt-4 flex-row items-center justify-center gap-2 rounded-full border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] py-2.5 active:opacity-80"
-          >
-            <InkIcon icon={Camera} size={14} />
-            <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
-              {uploadingPhoto ? tr('Uploading Photo...') : tr('Change Profile Picture')}
-            </Text>
-          </Pressable>
         </View>
 
         <View
           className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-4"
           style={shadow.md}
         >
-          <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mb-4">
-            {tr('Personal Details')}
-          </Text>
-
           <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
             {tr('Full Name')}
           </Text>
@@ -208,7 +200,7 @@ function ProfileForm({
             onChangeText={setFullName}
             placeholder={tr('e.g., Harpreet Singh Gill')}
             placeholderTextColor="#A89BA1"
-            className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
+            className="rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
           />
 
           <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
@@ -220,7 +212,7 @@ function ProfileForm({
             placeholder="+91 98140 11223"
             placeholderTextColor="#A89BA1"
             keyboardType="phone-pad"
-            className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
+            className="rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] px-4 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
           />
 
           <SelectField
@@ -256,17 +248,18 @@ function ProfileForm({
           <GlassPressable
             disabled={saving}
             onPress={() => void handleSave()}
-            className="rounded-full bg-[#1C1418] dark:bg-[#43393E] py-3.5 items-center active:opacity-85"
+            className="rounded-full bg-[#E11D48] py-3.5 items-center active:opacity-85"
           >
-            <Text className="text-xs font-bold text-white">
-              {saving ? tr('Saving...') : tr('Save Account Details')}
+            <Text className="text-sm font-bold text-white">
+              {saving ? tr('Saving...') : tr('Save')}
             </Text>
           </GlassPressable>
         </View>
 
         {isAdmin && (
-          <Pressable
+          <Tap
             onPress={() => router.push('/review-artists')}
+            pressScale={0.985}
             accessibilityRole="button"
             className="mb-4 flex-row items-center gap-3 rounded-3xl border border-white/60 dark:border-white/10 bg-white/80 dark:bg-[#241B1F]/80 p-5 active:opacity-85"
             style={shadow.md}
@@ -276,7 +269,7 @@ function ProfileForm({
               {tr('Check artists')}
             </Text>
             <ChevronRight size={18} color="#A89BA1" />
-          </Pressable>
+          </Tap>
         )}
 
         <View
@@ -303,8 +296,20 @@ function ProfileForm({
           </Text>
         </Pressable>
 
-        {confirmingDelete ? (
-          <View className="mt-4 rounded-3xl border border-[#FFD3BF] dark:border-[#F04E14]/40 bg-white/80 dark:bg-[#241B1F]/80 p-5">
+        {!confirmingDelete && (
+          <Pressable
+            onPress={() => setConfirmingDelete(true)}
+            accessibilityRole="button"
+            className="mt-2 flex-row items-center justify-center gap-2 py-3 active:opacity-70"
+          >
+            <Trash2 size={14} color="#786C72" />
+            <Text className="text-xs font-bold text-[#786C72] dark:text-[#A89BA1]">
+              {tr('Delete account')}
+            </Text>
+          </Pressable>
+        )}
+        <Expand open={confirmingDelete} style={{ paddingTop: 16 }}>
+          <View className="rounded-3xl border border-[#FFD3BF] dark:border-[#F04E14]/40 bg-white/80 dark:bg-[#241B1F]/80 p-5">
             <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
               {tr('Delete your account?')}
             </Text>
@@ -344,18 +349,7 @@ function ProfileForm({
               </Pressable>
             </View>
           </View>
-        ) : (
-          <Pressable
-            onPress={() => setConfirmingDelete(true)}
-            accessibilityRole="button"
-            className="mt-2 flex-row items-center justify-center gap-2 py-3 active:opacity-70"
-          >
-            <Trash2 size={14} color="#786C72" />
-            <Text className="text-xs font-bold text-[#786C72] dark:text-[#A89BA1]">
-              {tr('Delete account')}
-            </Text>
-          </Pressable>
-        )}
+        </Expand>
       </View>
     </FormScrollView>
   );
@@ -385,12 +379,7 @@ export function ProfileSettingsView() {
 
   return (
     <View className="flex-1">
-      <AppHeader
-        title={tr('Profile & Settings')}
-        subtitle={
-          profile?.role === 'artist' ? tr('Performing Artist') : tr('Event Manager')
-        }
-      />
+      <AppHeader title={tr('Profile')} />
       <ProfileForm
         key={`${profile?.id ?? 'anon'}-${profile?.role ?? 'none'}-${profile?.avatar_url ?? ''}`}
         profile={profile}

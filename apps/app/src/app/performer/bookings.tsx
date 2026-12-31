@@ -1,12 +1,13 @@
 import { useRouter } from 'expo-router';
 import { CalendarDays } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import type { Booking, BookingStatus } from '@showwale/shared';
 import { AppHeader } from '@/components/AppHeader';
 import { BookingCard } from '@/components/BookingCard';
 import { ServiceFeedbackModal } from '@/components/ServiceFeedbackModal';
 import { FormScrollView } from '@/components/keyboard';
+import { Tap } from '@/components/motion';
 import { ArtistCalendarCard } from '@/components/ArtistCalendarCard';
 import { useShowWale } from '@/context/ShowWaleContext';
 import { CONTENT_MAX_WIDTH, useResponsive, useTabBarSpace } from '@/theme/glass';
@@ -95,10 +96,7 @@ export default function ArtistBookingsScreen() {
 
   return (
     <View className="flex-1">
-      <AppHeader
-        title={tr('Bookings & Calendar')}
-        subtitle={tr('Completed shows automatically join your portfolio with service ratings')}
-      />
+      <AppHeader title={tr('Bookings')} />
 
       <FormScrollView className="flex-1 px-4 pt-4">
         <View
@@ -116,10 +114,12 @@ export default function ArtistBookingsScreen() {
               {TABS.map((t) => {
                 const active = tab === t.key;
                 return (
-                  <Pressable
+                  <Tap
                     key={t.key}
                     onPress={() => setTab(t.key)}
-                    className={`rounded-full px-4 py-1.5 border ${
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    className={`rounded-full px-4 py-2 border ${
                       active
                         ? 'bg-[#E11D48] border-[#E11D48]'
                         : 'bg-white/70 dark:bg-white/[0.08] border-white/60 dark:border-white/10'
@@ -132,7 +132,7 @@ export default function ArtistBookingsScreen() {
                     >
                       {tr(t.label)}
                     </Text>
-                  </Pressable>
+                  </Tap>
                 );
               })}
             </View>
@@ -143,9 +143,6 @@ export default function ArtistBookingsScreen() {
               <CalendarDays size={28} color="#A89BA1" />
               <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mt-3">
                 {tr('No shows in this view')}
-              </Text>
-              <Text className="text-xs text-[#786C72] dark:text-[#A89BA1] text-center mt-1">
-                {tr('New client requests and SOS claims appear here automatically.')}
               </Text>
             </View>
           ) : (

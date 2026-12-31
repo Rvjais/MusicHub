@@ -65,7 +65,7 @@ Copy `.env.example` to `.env.local` in `apps/web` and `.env` in `apps/app`, then
 Run the migrations in order via Supabase SQL Editor or Supabase CLI:
 1. `supabase/migrations/0001_initial_schema.sql`
 2. `supabase/migrations/0002_storage_and_triggers.sql`
-3. `supabase/migrations/0003_…` to `0011_…` (never re-run an older file after 0006)
+3. `supabase/migrations/0003_…` to `0014_…` (never re-run an older file after 0006)
 4. Deploy the Edge Functions: `supabase functions deploy send-sos-push notify call-ice show-reminders`. Do this before running `0011`, which calls `show-reminders` every 15 minutes
 5. Set up calls and notifications (below)
 

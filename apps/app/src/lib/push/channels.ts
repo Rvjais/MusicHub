@@ -14,6 +14,7 @@ import { CHANNEL } from './channelIds';
 const RETIRED = [
   'incoming-calls',
   'calls-2',
+  'calls-3',
   'missed-calls',
   'messages',
   'bookings',
@@ -23,13 +24,9 @@ const RETIRED = [
 const NOTIFY_SOUND = 'mehfil_notify.wav';
 const SOS_SOUND = 'mehfil_sos.wav';
 
-/** Android's address for whichever ringtone the person chose for normal calls. */
-const PHONE_RINGTONE = 'content://settings/system/ringtone';
-
 /**
- * Rings with the phone's own ringtone. Made with notify-kit because
- * expo-notifications only accepts sounds built into the APK. notify-kit always
- * uses the notification volume; the ring volume would need native code.
+ * Silent on purpose: modules/call-screen rings instead. Android stops a
+ * notification's own sound as soon as the person touches the phone.
  */
 export async function createCallChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
@@ -38,9 +35,7 @@ export async function createCallChannel(): Promise<void> {
     name: 'Incoming calls',
     importance: CallImportance.HIGH,
     visibility: AndroidVisibility.PUBLIC,
-    sound: PHONE_RINGTONE,
-    vibration: true,
-    vibrationPattern: [800, 700, 800, 700],
+    vibration: false,
   });
 }
 

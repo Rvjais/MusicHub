@@ -97,7 +97,6 @@ export const TRANSLATIONS: Record<string, readonly [punjabi: string, hindi: stri
   ],
   Block: ['ਬਲੌਕ ਕਰੋ', 'ब्लॉक करें'],
   'Book Artist': ['ਕਲਾਕਾਰ ਬੁੱਕ ਕਰੋ', 'कलाकार बुक करें'],
-  'Book the stage.': ['ਸਟੇਜ ਬੁੱਕ ਕਰੋ।', 'स्टेज बुक करें।'],
   'Book {0}': ['{0} ਨੂੰ ਬੁੱਕ ਕਰੋ', '{0} को बुक करें'],
   Booking: ['ਬੁਕਿੰਗ', 'बुकिंग'],
   'Booking cancelled': ['ਬੁਕਿੰਗ ਰੱਦ ਹੋ ਗਈ', 'बुकिंग रद्द हो गई'],
@@ -140,6 +139,7 @@ export const TRANSLATIONS: Record<string, readonly [punjabi: string, hindi: stri
   'Choose a city': ['ਸ਼ਹਿਰ ਚੁਣੋ', 'शहर चुनें'],
   'Choose a date': ['ਤਾਰੀਖ਼ ਚੁਣੋ', 'तारीख़ चुनें'],
   'Choose a time': ['ਸਮਾਂ ਚੁਣੋ', 'समय चुनें'],
+  'Choose an event type': ['ਪ੍ਰੋਗਰਾਮ ਦੀ ਕਿਸਮ ਚੁਣੋ', 'कार्यक्रम का प्रकार चुनें'],
   'Choose at least one event you perform at.': [
     'ਘੱਟੋ-ਘੱਟ ਇੱਕ ਪ੍ਰੋਗਰਾਮ ਚੁਣੋ ਜਿੱਥੇ ਤੁਸੀਂ ਪੇਸ਼ਕਾਰੀ ਦਿੰਦੇ ਹੋ।',
     'कम से कम एक कार्यक्रम चुनें जहाँ आप प्रस्तुति देते हैं।',
@@ -220,10 +220,6 @@ export const TRANSLATIONS: Record<string, readonly [punjabi: string, hindi: stri
   'Direct event logistics & backstage messaging': [
     'ਪ੍ਰੋਗਰਾਮ ਬਾਰੇ ਸਿੱਧੀ ਗੱਲਬਾਤ',
     'कार्यक्रम के बारे में सीधी बातचीत',
-  ],
-  'Discover singers, DJs, dhol players & bands — watch real stage reels, compare pricing, and book or SOS-rescue in minutes.': [
-    'ਗਾਇਕ, ਡੀਜੇ, ਢੋਲੀ ਅਤੇ ਬੈਂਡ ਲੱਭੋ। ਸਟੇਜ ਦੀਆਂ ਅਸਲੀ ਰੀਲਾਂ ਦੇਖੋ, ਕੀਮਤਾਂ ਮਿਲਾਓ ਅਤੇ ਮਿੰਟਾਂ ਵਿੱਚ ਬੁੱਕ ਕਰੋ।',
-    'गायक, डीजे, ढोली और बैंड खोजें। स्टेज की असली रील देखें, कीमतें मिलाएँ और मिनटों में बुक करें।',
   ],
   Dismiss: ['ਹਟਾਓ', 'हटाएँ'],
   'Dismiss Alert': ['ਅਲਰਟ ਹਟਾਓ', 'अलर्ट हटाएँ'],
@@ -367,7 +363,6 @@ export const TRANSLATIONS: Record<string, readonly [punjabi: string, hindi: stri
   'Live Performer': ['ਲਾਈਵ ਕਲਾਕਾਰ', 'लाइव कलाकार'],
   'Live SOS Dispatch': ['SOS ਭੇਜੋ', 'SOS भेजें'],
   'Live Stage Reel': ['ਲਾਈਵ ਸਟੇਜ ਰੀਲ', 'लाइव स्टेज रील'],
-  'Live acts across Punjab': ['ਪੂਰੇ ਪੰਜਾਬ ਦੇ ਲਾਈਵ ਕਲਾਕਾਰ', 'पूरे पंजाब के लाइव कलाकार'],
   'Loading Punjab artist booking studio…': ['MehfilAdda ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…', 'MehfilAdda खुल रहा है…'],
   'Loading your Punjab stage…': ['ਤੁਹਾਡੀ ਸਟੇਜ ਤਿਆਰ ਹੋ ਰਹੀ ਹੈ…', 'आपका स्टेज तैयार हो रहा है…'],
   'Lock song requests, soundcheck times, green room access, or urgent dispatch logistics in real time.': [
@@ -764,7 +759,6 @@ export const TRANSLATIONS: Record<string, readonly [punjabi: string, hindi: stri
     'ਇਵੈਂਟ ਮੈਨੇਜਰ ਦੇ ਜਵਾਬ ਦੀ ਉਡੀਕ ਹੈ।',
     'इवेंट मैनेजर के जवाब का इंतज़ार है।',
   ],
-  'Watch Reels': ['ਰੀਲਾਂ ਦੇਖੋ', 'रील देखें'],
   'Watch the video': ['ਵੀਡੀਓ ਦੇਖੋ', 'वीडियो देखें'],
   'We sent a link to {0}. Open it to verify your account, then sign in. Check your spam folder too.': [
     "ਅਸੀਂ {0} 'ਤੇ ਲਿੰਕ ਭੇਜਿਆ ਹੈ। ਖਾਤੇ ਦੀ ਪੁਸ਼ਟੀ ਲਈ ਉਸਨੂੰ ਖੋਲ੍ਹੋ, ਫਿਰ ਸਾਈਨ ਇਨ ਕਰੋ। ਸਪੈਮ ਫੋਲਡਰ ਵੀ ਦੇਖੋ।",
@@ -1274,6 +1268,29 @@ export const TRANSLATIONS: Record<string, readonly [punjabi: string, hindi: stri
   'Search by name, city or category': ['ਨਾਮ, ਸ਼ਹਿਰ ਜਾਂ ਸ਼੍ਰੇਣੀ ਨਾਲ ਖੋਜੋ', 'नाम, शहर या श्रेणी से खोजें'],
   'No artists found': ['ਕੋਈ ਕਲਾਕਾਰ ਨਹੀਂ ਮਿਲਿਆ', 'कोई कलाकार नहीं मिला'],
   'Find other artists': ['ਹੋਰ ਕਲਾਕਾਰ ਲੱਭੋ', 'दूसरे कलाकार खोजें'],
+  'Book live artists for your event': [
+    'ਆਪਣੇ ਪ੍ਰੋਗਰਾਮ ਲਈ ਕਲਾਕਾਰ ਬੁੱਕ ਕਰੋ',
+    'अपने कार्यक्रम के लिए कलाकार बुक करें',
+  ],
+  'Get booked for shows near you': [
+    'ਆਪਣੇ ਨੇੜੇ ਦੇ ਸ਼ੋਅ ਲਈ ਬੁਕਿੰਗ ਲਓ',
+    'अपने आस-पास के शो के लिए बुकिंग पाएँ',
+  ],
+  'We’ll email you a link to set a new one.': [
+    'ਅਸੀਂ ਤੁਹਾਨੂੰ ਨਵਾਂ ਪਾਸਵਰਡ ਬਣਾਉਣ ਦਾ ਲਿੰਕ ਈਮੇਲ ਕਰਾਂਗੇ।',
+    'हम आपको नया पासवर्ड बनाने का लिंक ईमेल करेंगे।',
+  ],
+  'Clear search': ['ਖੋਜ ਮਿਟਾਓ', 'खोज मिटाएँ'],
+  Filters: ['ਫ਼ਿਲਟਰ', 'फ़िल्टर'],
+  'Send an alert to every artist at once.': [
+    'ਸਾਰੇ ਕਲਾਕਾਰਾਂ ਨੂੰ ਇੱਕੋ ਵਾਰ ਅਲਰਟ ਭੇਜੋ।',
+    'सभी कलाकारों को एक साथ अलर्ट भेजें।',
+  ],
+  'Send SOS alert': ['SOS ਅਲਰਟ ਭੇਜੋ', 'SOS अलर्ट भेजें'],
+  'No confirmed show yet': ['ਅਜੇ ਕੋਈ ਪੱਕਾ ਸ਼ੋਅ ਨਹੀਂ', 'अभी कोई पक्का शो नहीं'],
+  'No SOS alerts right now': ['ਇਸ ਵੇਲੇ ਕੋਈ SOS ਅਲਰਟ ਨਹੀਂ', 'अभी कोई SOS अलर्ट नहीं'],
+  'Reels and photos': ['ਰੀਲਾਂ ਅਤੇ ਫ਼ੋਟੋਆਂ', 'रील्स और फ़ोटो'],
+  'Upload Reel': ['ਰੀਲ ਪਾਓ', 'रील डालें'],
   'See their profile, chat with them or call them.': [
     'ਉਨ੍ਹਾਂ ਦੀ ਪ੍ਰੋਫਾਈਲ ਵੇਖੋ, ਚੈਟ ਕਰੋ ਜਾਂ ਕਾਲ ਕਰੋ।',
     'उनकी प्रोफ़ाइल देखें, चैट करें या कॉल करें।',
@@ -1320,6 +1337,10 @@ export const TRANSLATIONS: Record<string, readonly [punjabi: string, hindi: stri
     'ਇਹ ਵੀਡੀਓ ਤਿਆਰ ਨਹੀਂ ਹੋ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਕੋਈ ਹੋਰ ਚੁਣੋ।',
     'यह वीडियो तैयार नहीं हो सका। कृपया कोई दूसरा चुनें।',
   ],
+  'No banner yet': ['ਹਾਲੇ ਕੋਈ ਬੈਨਰ ਨਹੀਂ', 'अभी कोई बैनर नहीं'],
+  'Upload Banner': ['ਬੈਨਰ ਪਾਓ', 'बैनर डालें'],
+  'Change Banner': ['ਬੈਨਰ ਬਦਲੋ', 'बैनर बदलें'],
+  Remove: ['ਹਟਾਓ', 'हटाएँ'],
   "This browser can't prepare this video. Use the latest Chrome or the Android app.": [
     'ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਇਹ ਵੀਡੀਓ ਤਿਆਰ ਨਹੀਂ ਕਰ ਸਕਦਾ। ਨਵਾਂ Chrome ਜਾਂ Android ਐਪ ਵਰਤੋ।',
     'यह ब्राउज़र यह वीडियो तैयार नहीं कर सकता। नया Chrome या Android ऐप इस्तेमाल करें।',

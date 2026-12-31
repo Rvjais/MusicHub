@@ -14,6 +14,46 @@ button:focus-visible,
   border-radius: 10px;
 }
 
+/* Web-only motion. (Phones get the same from the stack navigator and from
+   components/motion, which is why these use selectors only a browser has.) */
+
+/* A page fades up into place each time it is shown: the navigator hides the
+   other pages with display:none, and showing one again restarts this. */
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+[data-screen-in] {
+  animation: screen-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Buttons, chips and rows ease into their pressed and selected looks. */
+[tabindex='0'],
+[role='button'],
+[role='tab'],
+[role='radio'],
+[role='checkbox'] {
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 160ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+/* Tap (components/motion) gives a little while held. Large cards give less. */
+[data-tap]:active {
+  transform: scale(0.96);
+}
+[data-tap='soft']:active {
+  transform: scale(0.985);
+}
+
 /* Respect users who prefer reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   * {

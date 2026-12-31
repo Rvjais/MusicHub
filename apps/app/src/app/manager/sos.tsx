@@ -8,19 +8,14 @@ import {
   ShieldAlert,
 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import {
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Text, TextInput, View } from 'react-native';
 import {
   ARTIST_CATEGORIES,
   EVENT_TYPES,
   PUNJAB_CITIES,
   formatINR,
 } from '@showwale/shared';
+import { AppHeader } from '@/components/AppHeader';
 import { GlassPressable } from '@/components/glass';
 import { AppAudioBars, PulsingDot } from '@/components/MusicMotion';
 import { useShowWale } from '@/context/ShowWaleContext';
@@ -60,9 +55,7 @@ function SosBroadcastForm({
   const [venueAddress, setVenueAddress] = useState<string>(initialVenue);
   const [eventType, setEventType] = useState<string>(initialEventType);
   const [offeredPrice, setOfferedPrice] = useState<string>(initialPrice);
-  const [notes, setNotes] = useState<string>(
-    'Tonight, Urgent — Sound rig ready at main stage!'
-  );
+  const [notes, setNotes] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
   const [statusBanner, setStatusBanner] = useState<{
     type: 'ok' | 'err';
@@ -113,77 +106,38 @@ function SosBroadcastForm({
 
   return (
     <View>
-      <View className="rounded-3xl bg-[#FFF3EC] dark:bg-[#F04E14]/15 border border-[#FFD3BF] dark:border-[#F04E14]/40 p-4 mb-4 flex-row items-center gap-3">
-        <View className="h-10 w-10 rounded-2xl bg-[#F04E14] items-center justify-center">
-          <Radio size={18} color="#FFFFFF" />
-        </View>
+      <View className="rounded-2xl bg-[#FFF3EC] dark:bg-[#F04E14]/15 border border-[#FFD3BF] dark:border-[#F04E14]/40 px-4 py-3 mb-4 flex-row items-center gap-3">
+        <PulsingDot size={9} color="#F04E14" />
         <View className="flex-1">
-          <Text className="font-display text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
+          <Text className="text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
             {tr('Artist No-Show?')}
           </Text>
           <Text className="text-xs text-[#7A2607] dark:text-[#FFD3BF] mt-0.5">
-            {tr('Blast an instant SOS alert to standby Punjab performers nearby.')}
+            {tr('Send an alert to every artist at once.')}
           </Text>
         </View>
       </View>
 
       <View className="rounded-3xl bg-white/80 dark:bg-[#241B1F]/80 border border-white/60 dark:border-white/10 p-5 mb-5" style={glassCard}>
-        <Text className="font-display text-base font-extrabold text-[#1C1418] dark:text-[#F7F1F3] mb-4">
-          {tr('Live SOS Dispatch')}
-        </Text>
 
-        <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
-          {tr('Event Type')}
-        </Text>
-        <View className="flex-row flex-wrap gap-1.5 mb-3">
-          {EVENT_TYPES.map((ev) => (
-            <Pressable
-              key={ev}
-              onPress={() => setEventType(ev)}
-              className={`rounded-full px-3.5 py-2 border ${
-                eventType === ev
-                  ? 'bg-[#E11D48] border-[#E11D48]'
-                  : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
-              }`}
-            >
-              <Text
-                className={`text-xs font-bold ${
-                  eventType === ev ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
-                }`}
-              >
-                {tr(ev)}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+        <SelectField
+          label={tr('Event Type')}
+          placeholder={tr('Choose an event type')}
+          options={EVENT_TYPES}
+          selected={[eventType]}
+          onChange={([next]) => setEventType(next)}
+        />
 
-        <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1.5">
-          {tr('Required Category')}
-        </Text>
-        <View className="flex-row flex-wrap gap-1.5 mb-3">
-          {ARTIST_CATEGORIES.map((cat) => (
-            <Pressable
-              key={cat}
-              onPress={() => {
-                setCategory(cat);
-                onCategoryChange(cat);
-              }}
-              className={`rounded-full px-3.5 py-2 border ${
-                category === cat
-                  ? 'bg-[#F04E14] border-[#F04E14]'
-                  : 'bg-white/60 dark:bg-white/[0.07] border-white/50 dark:border-white/10'
-              }`}
-            >
-              <Text
-                className={`text-xs font-bold ${
-                  category === cat ? 'text-white' : 'text-[#594E54] dark:text-[#DACFD4]'
-                }`}
-              >
-                {tr(cat)}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+        <SelectField
+          label={tr('Category')}
+          placeholder={tr('Choose a category')}
+          options={ARTIST_CATEGORIES}
+          selected={[category]}
+          onChange={([next]) => {
+            setCategory(next);
+            onCategoryChange(next);
+          }}
+        />
 
         <SelectField
           label={tr('City')}
@@ -201,7 +155,7 @@ function SosBroadcastForm({
           onChangeText={setVenueAddress}
           placeholder="Grand Heritage Palace, Ludhiana / Jalandhar"
           placeholderTextColor="#A89BA1"
-          className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-3.5 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
+          className="rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] px-3.5 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-3"
         />
 
         <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
@@ -213,7 +167,7 @@ function SosBroadcastForm({
           keyboardType="numeric"
           placeholder="55000"
           placeholderTextColor="#A89BA1"
-          className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-3.5 py-3 text-sm font-extrabold text-[#E11D48] dark:text-[#FF8FA5] mb-3"
+          className="rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] px-3.5 py-3 text-sm font-extrabold text-[#E11D48] dark:text-[#FF8FA5] mb-3"
         />
 
         <Text className="text-xs font-bold text-[#594E54] dark:text-[#DACFD4] mb-1">
@@ -226,18 +180,13 @@ function SosBroadcastForm({
           textAlignVertical="top"
           placeholder="Tonight, 7:30 PM (Urgent)"
           placeholderTextColor="#A89BA1"
-          className="rounded-2xl border border-white/50 dark:border-white/10 bg-white/60 dark:bg-white/[0.07] px-3.5 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-4"
+          className="rounded-2xl border border-[#E6DADF] dark:border-white/15 bg-white dark:bg-white/[0.07] px-3.5 py-3 text-sm text-[#1C1418] dark:text-[#F7F1F3] mb-4"
         />
 
         <View className="rounded-2xl bg-[#FFF0F3] dark:bg-[#E11D48]/20 border border-[#FFC9D3] dark:border-[#E11D48]/40 px-3.5 py-3 mb-4 flex-row items-center justify-between gap-2.5">
-          <View className="flex-1">
-            <Text className="text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
-              {tr('Standby artists online now: {0} ({1})', matchingStandbyCount, tr(category))}
-            </Text>
-            <Text className="text-[11px] font-semibold text-[#E11D48] dark:text-[#FF8FA5] mt-0.5">
-              {tr('Atomic First-to-Claim lock active')}
-            </Text>
-          </View>
+          <Text className="flex-1 text-xs font-bold text-[#1C1418] dark:text-[#F7F1F3]">
+            {tr('Standby artists online now: {0} ({1})', matchingStandbyCount, tr(category))}
+          </Text>
           <AppAudioBars bars={5} height={18} color="#F04E14" />
         </View>
 
@@ -270,8 +219,8 @@ function SosBroadcastForm({
           className="rounded-full bg-[#F04E14] py-4 flex-row items-center justify-center gap-2 active:opacity-85"
         >
           <Radio size={16} color="#FFFFFF" />
-          <Text className="text-xs font-bold text-white">
-            {submitting ? tr('Broadcasting SOS...') : tr('Trigger SOS Broadcast')}
+          <Text className="text-sm font-bold text-white">
+            {submitting ? tr('Broadcasting SOS...') : tr('Send SOS alert')}
           </Text>
         </GlassPressable>
       </View>
@@ -280,7 +229,6 @@ function SosBroadcastForm({
 }
 
 export default function ManagerSosScreen() {
-  const insets = useSafeAreaInsets();
   const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const params = useLocalSearchParams<{
@@ -310,36 +258,7 @@ export default function ManagerSosScreen() {
 
   return (
     <View className="flex-1">
-      <View
-        className="bg-white/70 dark:bg-white/[0.08] px-4 pb-3.5 border-b border-[#EEE5E8] dark:border-white/10"
-        style={{ paddingTop: insets.top + 14 }}
-      >
-        <View
-          className="w-full self-center flex-row items-center justify-between"
-          style={{ maxWidth: CONTENT_MAX_WIDTH }}
-        >
-          <View className="flex-row items-center gap-2.5">
-            <View className="h-9 w-9 rounded-xl bg-[#F04E14] items-center justify-center">
-              <Radio size={16} color="#FFFFFF" />
-            </View>
-            <View>
-              <Text className="font-display text-sm font-extrabold text-[#1C1418] dark:text-[#F7F1F3]">
-                {tr('SOS Dispatch Board')}
-              </Text>
-              <Text className="text-[11px] font-semibold text-[#C2390A] dark:text-[#FFAE8C]">
-                {tr('Emergency Stage Rescue')}
-              </Text>
-            </View>
-          </View>
-
-          <View className="flex-row items-center gap-1.5 rounded-full bg-[#FFF3EC] dark:bg-[#F04E14]/15 border border-[#FFD3BF] dark:border-[#F04E14]/40 px-3 py-1">
-            <PulsingDot size={7} color="#F04E14" />
-            <Text className="text-[11px] font-bold text-[#C2390A] dark:text-[#FFAE8C]">
-              {tr('Live')}
-            </Text>
-          </View>
-        </View>
-      </View>
+      <AppHeader title={tr('SOS Alert')} />
 
       <FormScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16 }}>
         <View

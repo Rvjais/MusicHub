@@ -207,5 +207,10 @@ export function isPhoneLocked(): boolean {
   return CallScreen?.isPhoneLocked() ?? false;
 }
 
+/** The person pressed the power button, or the screen went dark by itself. */
+export function isScreenOff(): boolean {
+  return CallScreen?.isScreenOff() ?? false;
+}
+
 /** Browsers only. */
 export function linkWebManifest(): void {}

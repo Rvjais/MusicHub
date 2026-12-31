@@ -22,10 +22,11 @@ import {
 } from '@/lib/calls/audio';
 import { VoicePeer } from '@/lib/calls/peer';
 import { callsSupported, closeStream, openMicrophone } from '@/lib/calls/webrtc';
-import { isPhoneLocked, leaveLockScreen, listenForNotificationTaps } from '@/lib/push';
+import { isPhoneLocked, isScreenOff, leaveLockScreen, listenForNotificationTaps } from '@/lib/push';
 import {
   clearIncomingCall,
   clearOngoingCall,
+  hideIncomingCall,
   showIncomingCall,
   showOngoingCall,
 } from '@/lib/push/callAlerts';
@@ -334,7 +335,9 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
           note: null,
         });
 
-        if (Platform.OS === 'web' || onScreen) startRingtone();
+        if (Platform.OS === 'web' || onScreen) startRingtone(call.id);
+        // Opened while the notification was already ringing.
+        if (Platform.OS !== 'web' && onScreen) void hideIncomingCall(call.id).catch(() => {});
         if (Platform.OS === 'web' || !onScreen) {
           void showIncomingCall({
             callId: call.id,
@@ -629,9 +632,9 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
         const person = personRef.current;
         if (!ringing || !person || ringing.status !== 'ringing') return;
         if (before.isCaller || before.answering) return;
-        // Left the app while it rang: the notification takes over. Turning the
-        // screen off just silences it.
-        stopRingtone();
+        // The power button silences it. Leaving the app doesn't: it rings on,
+        // with the notification to answer from.
+        if (isScreenOff()) stopRingtone();
         if (isPhoneLocked()) return;
         void showIncomingCall({
           callId: ringing.id,
@@ -648,8 +651,8 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
         if (current.call?.status !== 'ringing') return;
         // Opened from the ringing notification: the app takes over from here.
         if (Platform.OS !== 'web') patchView({ expanded: true });
-        void clearIncomingCall(current.call.id).catch(() => {});
-        if (Platform.OS !== 'web') startRingtone();
+        void hideIncomingCall(current.call.id).catch(() => {});
+        if (Platform.OS !== 'web') startRingtone(current.call.id);
       });
     });
 

@@ -1,10 +1,11 @@
 import { BlurView } from 'expo-blur';
 import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/build/react-navigation/bottom-tabs/types';
 import { BrandLogo } from '@/components/BrandLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { FloatingTabBar } from '@/components/glass/FloatingTabBar';
+import { Tap } from '@/components/motion';
 import { palette, radius, SIDEBAR_WIDTH, useAppTheme, useTabBarOffset } from '@/theme/glass';
 import { tr } from '@/lib/i18n';
 
@@ -13,6 +14,12 @@ interface ResponsiveTabBarProps extends BottomTabBarProps {
 }
 
 const INACTIVE = '#9E9197';
+
+/** How a tab slides in. (The navigator's own preset is a hurried 150 ms.) */
+export const TAB_TRANSITION = {
+  animation: 'timing',
+  config: { duration: 220, easing: Easing.out(Easing.cubic) },
+} as const;
 
 /**
  * One nav component, two shapes:
@@ -70,9 +77,12 @@ export function ResponsiveTabBar({
 
         <View style={styles.navList}>
           {items.map((it) => (
-            <Pressable
+            <Tap
               key={it.route.key}
               onPress={() => navigateToTab(it.route.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: it.focused }}
+              pressScale={0.98}
               className="active:opacity-80"
               style={[
                 styles.navItem,
@@ -99,15 +109,12 @@ export function ResponsiveTabBar({
                   <Text style={styles.navBadgeText}>{it.badge}</Text>
                 </View>
               )}
-            </Pressable>
+            </Tap>
           ))}
         </View>
 
         <View style={styles.sidebarFooter}>
           <ThemeToggle label />
-          <Text style={[styles.footerNote, { color: theme.faint }]}>
-            {tr('Punjab live events · SOS rescue')}
-          </Text>
         </View>
       </BlurView>
     );
@@ -187,12 +194,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     fontFamily: 'PlusJakartaSans_800ExtraBold',
   },
-  sidebarFooter: { gap: 12, paddingHorizontal: 4 },
-  footerNote: {
-    fontSize: 10.5,
-    fontFamily: 'PlusJakartaSans_500Medium',
-    textAlign: 'center',
-  },
+  sidebarFooter: { paddingHorizontal: 4 },
   // Bottom bar
   floating: {
     position: 'absolute',

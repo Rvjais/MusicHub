@@ -1,8 +1,8 @@
 import React from 'react';
-import { Pressable, type PressableProps } from 'react-native';
+import { Tap, type TapProps } from '@/components/motion/Tap';
 import { GlassShine } from './GlassShine';
 
-export interface GlassPressableProps extends Omit<PressableProps, 'children'> {
+export interface GlassPressableProps extends TapProps {
   children?: React.ReactNode;
   /** `tinted` keeps the button's own background colour; `clear` shows the page through it. */
   material?: 'tinted' | 'clear';
@@ -14,8 +14,9 @@ export interface GlassPressableProps extends Omit<PressableProps, 'children'> {
  * A Pressable made of glass, for actions (not chips or rows).
  *
  * This is the Android/iOS version: a painted shine and rim over the button's
- * own colour. The web version (GlassPressable.web.tsx) uses the Liquid Glass UI
- * kit, whose WebGL renderer only exists in browsers.
+ * own colour, and it gives a little while held. The web version
+ * (GlassPressable.web.tsx) uses the Liquid Glass UI kit, whose WebGL renderer
+ * only exists in browsers.
  */
 export function GlassPressable({
   children,
@@ -24,9 +25,9 @@ export function GlassPressable({
   ...rest
 }: GlassPressableProps) {
   return (
-    <Pressable {...rest}>
+    <Tap {...rest}>
       <GlassShine strength={material === 'tinted' ? 0.14 : 0.5} corner={corner} />
       {children}
-    </Pressable>
+    </Tap>
   );
 }

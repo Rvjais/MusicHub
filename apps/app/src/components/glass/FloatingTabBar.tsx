@@ -1,6 +1,8 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { EASE_OUT, Tap } from '@/components/motion';
 import { palette, shadow, TAB_BAR_HEIGHT, useAppTheme } from '@/theme/glass';
 
 export interface FloatingTabItem {
@@ -34,10 +36,45 @@ const SLIDE = (WEB
     }
   : null) as ViewStyle | null;
 
+/** The highlight behind the chosen tab on phones: slides to it, like the web one. */
+function SlidingSelection({
+  index,
+  count,
+  rowWidth,
+  color,
+}: {
+  index: number;
+  count: number;
+  rowWidth: number;
+  color: string;
+}) {
+  const width = rowWidth / count;
+  const x = useSharedValue(index * width);
+  const placed = useRef(false);
+  useEffect(() => {
+    if (rowWidth === 0) return;
+    // Starts in place; only later changes of tab slide.
+    x.value = placed.current
+      ? withTiming(index * width, { duration: 280, easing: EASE_OUT })
+      : index * width;
+    placed.current = true;
+  }, [index, width, rowWidth, x]);
+  const animated = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+
+  if (rowWidth === 0) return null;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[styles.selection, { width, backgroundColor: color }, animated]}
+    />
+  );
+}
+
 /** Floating glass capsule of section tabs. */
 export function FloatingTabBar({ items, activeKey, onSelect }: FloatingTabBarProps) {
   const theme = useAppTheme();
   const active = items.findIndex((it) => it.key === activeKey);
+  const [rowWidth, setRowWidth] = useState(0);
   return (
     <View
       accessibilityRole="tablist"
@@ -53,8 +90,19 @@ export function FloatingTabBar({ items, activeKey, onSelect }: FloatingTabBarPro
         colors={[theme.highlight, 'rgba(255,255,255,0)']}
         style={[StyleSheet.absoluteFill, styles.shine]}
       />
-      <View style={styles.row}>
-        {active >= 0 && (
+      <View
+        style={styles.row}
+        onLayout={WEB ? undefined : (event) => setRowWidth(event.nativeEvent.layout.width)}
+      >
+        {active >= 0 && !WEB && (
+          <SlidingSelection
+            index={active}
+            count={items.length}
+            rowWidth={rowWidth}
+            color={theme.brandSoft}
+          />
+        )}
+        {active >= 0 && WEB && (
           <View
             pointerEvents="none"
             style={[
@@ -71,8 +119,9 @@ export function FloatingTabBar({ items, activeKey, onSelect }: FloatingTabBarPro
         {items.map((it) => {
           const focused = it.key === activeKey;
           return (
-            <Pressable
+            <Tap
               key={it.key}
+              pressScale={0.9}
               onPress={() => onSelect(it.key)}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
@@ -98,7 +147,7 @@ export function FloatingTabBar({ items, activeKey, onSelect }: FloatingTabBarPro
               >
                 {it.label}
               </Text>
-            </Pressable>
+            </Tap>
           );
         })}
       </View>

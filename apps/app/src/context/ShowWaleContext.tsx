@@ -143,6 +143,10 @@ interface ShowWaleContextValue {
     item: MediaItem,
     currentMedia?: MediaItem[]
   ) => Promise<{ error?: string }>;
+  /** Sets the banner at the top of the artist's profile; null removes it. */
+  savePortfolioCover: (
+    image: { uri: string; mimeType: string } | null
+  ) => Promise<{ error?: string }>;
   createBooking: (input: CreateBookingInput) => Promise<{ booking?: Booking; error?: string }>;
   updateBookingStatus: (
     bookingId: string,
@@ -1143,6 +1147,54 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     [supabase, myPortfolio, saveMyPortfolio]
   );
 
+  const savePortfolioCover = useCallback(
+    async (image: { uri: string; mimeType: string } | null) => {
+      const curr = profileRef.current;
+      if (!curr || curr.role !== 'artist') {
+        return { error: 'Artist account required' };
+      }
+      if (!supabase) return { error: UNAVAILABLE_MSG };
+
+      const bucket = supabase.storage.from('portfolios');
+      const previous = myPortfolio?.cover_url;
+      let objectPath: string | null = null;
+      let publicUrl: string | null = null;
+
+      try {
+        if (image) {
+          const payload = await readValidatedUploadBuffer(image.uri, MAX_IMAGE_UPLOAD_BYTES);
+          if (payload.error || !payload.buffer) {
+            return { error: payload.error || 'Could not validate media file.' };
+          }
+          const ext = image.mimeType.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
+          objectPath = `${curr.id}/cover-${Date.now()}.${ext}`;
+          const { error: uploadError } = await bucket.upload(objectPath, payload.buffer, {
+            contentType: image.mimeType,
+            upsert: false,
+          });
+          if (uploadError) return { error: uploadError.message };
+          publicUrl = bucket.getPublicUrl(objectPath).data.publicUrl;
+        }
+
+        const saved = await saveMyPortfolio({ cover_url: publicUrl });
+        if (saved.error) {
+          // Nothing points to the new file, so don't leave it behind.
+          if (objectPath) await bucket.remove([objectPath]);
+          return { error: saved.error };
+        }
+
+        const previousPath = previous
+          ? extractStoragePathFromPublicUrl(previous, 'portfolios')
+          : null;
+        if (previousPath?.startsWith(`${curr.id}/`)) void bucket.remove([previousPath]);
+        return {};
+      } catch (err) {
+        return { error: err instanceof Error ? err.message : 'Media upload failed' };
+      }
+    },
+    [supabase, myPortfolio, saveMyPortfolio]
+  );
+
   const toggleShortlist = useCallback(
     async (artistId: string) => {
       const curr = profileRef.current;
@@ -1675,6 +1727,7 @@ export function ShowWaleProvider({ children }: { children: React.ReactNode }) {
     uploadProfileAvatar,
     uploadPortfolioMedia,
     deletePortfolioMedia,
+    savePortfolioCover,
     createBooking,
     updateBookingStatus,
     markBookingAdvancePaid,

@@ -57,6 +57,8 @@ export interface ArtistPortfolio {
   event_types: string[];
   cities_covered: string[];
   media_urls: MediaItem[];
+  /** The banner at the top of the profile. Missing until migration 0014 has run. */
+  cover_url?: string | null;
   /** Takes new bookings. Doesn't affect their reels. */
   is_available: boolean;
   /** Missing until migration 0012 has run. */

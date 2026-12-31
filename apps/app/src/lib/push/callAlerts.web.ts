@@ -51,6 +51,8 @@ export async function clearIncomingCall(callId: string): Promise<void> {
   shown.filter((n) => n.requireInteraction).forEach((n) => n.close());
 }
 
+export const hideIncomingCall = clearIncomingCall;
+
 export async function showMissedCall(call: IncomingCallInfo): Promise<void> {
   await showInBackground(
     'Missed call',

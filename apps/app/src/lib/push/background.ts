@@ -30,9 +30,10 @@ async function onPush(payload: Record<string, unknown>): Promise<void> {
   const onScreen = AppState.currentState === 'active';
 
   if (data.type === 'call' && !onScreen) {
-    await showIncomingCall(call);
     // The caller's screen changes from "Calling" to "Ringing".
-    await getSupabaseClient()?.rpc('call_ringing', { p_call: call.callId });
+    if (await showIncomingCall(call)) {
+      await getSupabaseClient()?.rpc('call_ringing', { p_call: call.callId });
+    }
     // The push may have been delayed; don't ring for a call that already ended.
     const { data: row } =
       (await getSupabaseClient()
@@ -49,6 +50,9 @@ async function onPush(payload: Record<string, unknown>): Promise<void> {
 }
 
 export async function onNotificationEvent({ type, detail }: Event): Promise<void> {
+  // Swiping the call away silences it.
+  const dismissed = type === EventType.DISMISSED && detail.notification?.data?.callId;
+  if (typeof dismissed === 'string') return clearIncomingCall(dismissed);
   if (type !== EventType.ACTION_PRESS && type !== EventType.PRESS) return;
   const data = detail.notification?.data ?? {};
   const callId = typeof data.callId === 'string' ? data.callId : null;

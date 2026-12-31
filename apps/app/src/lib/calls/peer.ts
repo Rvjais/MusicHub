@@ -14,8 +14,14 @@ interface SignalRow {
 
 const DIRECT_ONLY: RTCIceServer[] = [{ urls: 'stun:stun.cloudflare.com:3478' }];
 
+/** A slow server must not use up the time allowed for connecting. */
+const ICE_WAIT_MS = 8_000;
+
 async function getIceServers(supabase: SupabaseClient, callId: string): Promise<RTCIceServer[]> {
-  const { data } = await supabase.functions.invoke('call-ice', { body: { call_id: callId } });
+  const { data } = await Promise.race([
+    supabase.functions.invoke('call-ice', { body: { call_id: callId } }),
+    new Promise<{ data: null }>((done) => setTimeout(() => done({ data: null }), ICE_WAIT_MS)),
+  ]);
   const servers = (data as { iceServers?: RTCIceServer[] } | null)?.iceServers;
   return servers?.length ? servers : DIRECT_ONLY;
 }
@@ -86,6 +92,8 @@ export class VoicePeer {
 
   /** Also called on a timer, so a dropped live update can't stall the call. */
   async catchUp(): Promise<void> {
+    // Read too early, the offer would count as seen and be lost.
+    if (!this.pc) return;
     const { data } = await this.options.supabase
       .from('call_signals')
       .select('id, sender_id, payload')
@@ -127,7 +135,7 @@ export class VoicePeer {
     if (!pc || this.closed) return;
 
     if (signal.type === 'ice') {
-      if (pc.remoteDescription) await pc.addIceCandidate(signal.candidate);
+      if (pc.remoteDescription) await this.addCandidate(pc, signal.candidate);
       else this.waitingIce.push(signal.candidate);
       return;
     }
@@ -137,12 +145,17 @@ export class VoicePeer {
     }
 
     await pc.setRemoteDescription({ type: signal.type, sdp: signal.sdp });
-    for (const candidate of this.waitingIce.splice(0)) await pc.addIceCandidate(candidate);
+    for (const candidate of this.waitingIce.splice(0)) await this.addCandidate(pc, candidate);
     if (signal.type === 'offer') {
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
       this.send({ type: 'answer', sdp: answer.sdp ?? '' });
     }
+  }
+
+  /** One address the device can't use must not stop the others, or the answer. */
+  private async addCandidate(pc: RTCPeerConnection, candidate: RTCIceCandidateInit): Promise<void> {
+    await pc.addIceCandidate(candidate).catch((err) => console.warn('Address ignored', err));
   }
 
   private async makeOffer(iceRestart: boolean): Promise<void> {
